@@ -31,16 +31,20 @@ import restoran_masalik_foto as R  # noqa: E402
 
 KESIK = os.path.join(M.KOK, "boyde_labs", "agac_susu", "kesik")
 INFO = json.load(open(os.path.join(KESIK, "kesik.json")))
-ZEMIN = np.array(INFO["_zemin"])
-SRC_PPM = (INFO["atkili_ayicik"]["boyut"][1] - 6) / 40.2
+
 EL = 78.0
 MASA = (243, 241, 237)
 I3 = np.c_[np.eye(3), np.zeros(3)]
 
 
+def ppm(key):
+    """Kaynak görselde bu figürün mm başına pikseli (iki kaynak farklı ölçekte)."""
+    return INFO[key]["ppm"]
+
+
 def boyut(key):
     w, h = INFO[key]["boyut"]
-    return w / SRC_PPM, h / SRC_PPM
+    return w / ppm(key), h / ppm(key)
 
 
 def rotz(a):
@@ -145,7 +149,7 @@ def masa(yerlesim, size, path, samples=96, alt=0.0, ust=0.0, fill=0.86, sus=True
         w, h = boyut(key)
         hx, hy, hr = INFO[key]["delik"]
         W0, H0 = INFO[key]["boyut"]
-        hole = np.array([x + (hx - W0 / 2) / SRC_PPM, y + (H0 / 2 - hy) / SRC_PPM, 2.0])
+        hole = np.array([x + (hx - W0 / 2) / ppm(key), y + (H0 / 2 - hy) / ppm(key), 2.0])
         V, f = ilmek(hole, aci + rng.uniform(-18, 18))
         AF.add(f"ip_{key}", V, f, S.mat("ip", S.IP, 0.85), I3, smooth=True)
         kutular.append(np.array([[x - w / 2, y - h / 2, 0], [x + w / 2, y + h / 2 + 18, 6]]))
@@ -204,7 +208,8 @@ def yapistir(path, konum, gren=2.2):
     H, W = im.shape[:2]
     kutular = []
     for key, p, ppm in konum:
-        s = ppm / SRC_PPM
+        s = ppm / INFO[key]["ppm"]
+        ZEMIN = np.array(INFO[key]["zemin"])
         cev = Image.open(os.path.join(KESIK, "cevre", f"{key}.png"))
         cw, ch = max(1, round(cev.width * s)), max(1, round(cev.height * s))
         rgb_im = cev.convert("RGB").resize((cw, ch), Image.LANCZOS)   # RGB ve alfa ayrı (önçarpım yok)
@@ -238,7 +243,8 @@ def yapistir(path, konum, gren=2.2):
     json.dump({"urunler": kutular, "boyut": [W, H]}, open(path[:-4] + ".json", "w"))
 
 
-SIRA = ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi", "atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye"]
+SIRA = ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi", "atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye",
+        "penguen", "yilbasi_topu", "yildiz", "hediye_kutusu"]                    # 11'li set
 
 
 def izgara(keys, sutun, ax=40.0, ay=50.0, kay=0.5):
@@ -273,21 +279,31 @@ T2 = ["ren_geyigi", "atkili_ayicik", "kutup_ayisi"]
 T3 = ["kutup_ayisi", "zencefilli_kurabiye", "noel_baba"]
 IKI = ["zencefilli_kurabiye", "kardan_adam"]
 YAKIN = ["ren_geyigi", "atkili_ayicik"]
+YENI = ["penguen", "yilbasi_topu", "yildiz", "hediye_kutusu"]               # sete sonradan eklenen dört figür
+K1 = ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi"]                 # 11'li set: satırlar 4 + 4 + 3
+K2 = ["penguen", "yilbasi_topu", "yildiz", "hediye_kutusu"]
+K3 = ["atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye"]
 
 
 def cekimler(out, samples):
     j = lambda n: os.path.join(out, n + ".jpg")  # noqa: E731
     sq, ig, st, ty = (1600, 1600), (1080, 1350), (1080, 1920), (1200, 1800)
     BAS = dict(alt=0.34, ust=0.20)                           # kare / gönderi: başlık şeridi ve logo payı
-    yield "kapak", lambda: masa(satirlar([SIRA[:4], SIRA[4:]]), sq, j("kapak"), samples, seed=1, **BAS)
-    yield "set_kare", lambda: masa(satirlar([SIRA[4:][::-1], SIRA[:4][::-1]]), sq, j("set_kare"), samples, seed=2,
-                                   **BAS)
-    yield "gonderi", lambda: masa(satirlar([SIRA[:4], SIRA[4:]]), ig, j("gonderi"), samples, seed=3, alt=0.40,
-                                  ust=0.22)
-    yield "hikaye", lambda: masa(satirlar([SIRA[:2], SIRA[2:5], SIRA[5:]]), st, j("hikaye"), samples, seed=4,
-                                 alt=0.30, ust=0.16)
-    yield "dikey", lambda: masa(satirlar([SIRA[:2], SIRA[2:5], SIRA[5:]]), ty, j("dikey"), samples, seed=5,
-                                alt=0.06, ust=0.06)
+    B11 = dict(alt=0.22, ust=0.06, fill=0.92)                 # 11 süs: grup ortada, köşeler (logo, rozet) boş kalır
+    sat = dict(ax=50.0, ay=60.0)                              # ipler üst satıra girmesin
+    yield "kapak", lambda: masa(satirlar([K1, K2, K3], **sat), sq, j("kapak"), samples, seed=1, **B11)
+    yield "set_kare", lambda: masa(satirlar([K3[::-1], K2[::-1], K1[::-1]], **sat), sq, j("set_kare"), samples,
+                                   seed=2, **B11)
+    yield "gonderi", lambda: masa(satirlar([K1, K2, K3], **sat), ig, j("gonderi"), samples, seed=3, alt=0.26,
+                                  ust=0.06, fill=0.92)
+    yield "hikaye", lambda: masa(satirlar([SIRA[:3], SIRA[3:6], SIRA[6:9], SIRA[9:]], ax=50.0, ay=58.0), st,
+                                 j("hikaye"), samples, seed=4, alt=0.20, ust=0.06, fill=0.92)
+    yield "dikey", lambda: masa(satirlar([SIRA[:3], SIRA[3:6], SIRA[6:9], SIRA[9:]], **sat), ty, j("dikey"), samples,
+                                seed=5, alt=0.04, ust=0.04)
+    yield "yeni_4", lambda: masa(satirlar([YENI[:2], YENI[2:]], ax=50.0, ay=58.0), sq, j("yeni_4"), samples, seed=6,
+                                 **B11)
+    yield "yeni_4_dikey", lambda: masa(satirlar([YENI[:2], YENI[2:]], ax=52.0, ay=62.0), ty, j("yeni_4_dikey"),
+                                       samples, seed=7, alt=0.14, ust=0.14)
     for k, (ad, keys) in enumerate((("uclu_1", T1), ("uclu_2", T2), ("uclu_3", T3))):
         yield ad, (lambda keys=keys, ad=ad, k=k: masa(satirlar([keys]), sq, j(ad), samples, seed=10 + k, **BAS))
         yield ad + "_dikey", (lambda keys=keys, ad=ad, k=k: masa(

@@ -1,8 +1,11 @@
 """Ağaç süslerini kullanıcının görselinden keser (3MF'leri gelmeyen figürler için).
 
-Kaynak: boyde_labs/agac_susu/kaynak_set.webp (kullanıcının 7 figürlük çizimi; 2. sürüm, kullanıcı şekilleri değiştirdi,
-2000 × 381; gri zeminde yatık, ışık sol
-üstten, gölge sağ alta). Zemin (#AEACA8 civarı) ve gölgeler (aynı renk tonunda, daha koyu) atılır: renkli ya da
+Kaynaklar (gri zeminde yatık, ışık sol üstten, gölge sağ alta):
+  boyde_labs/agac_susu/kaynak_set.webp   kullanıcının 7 figürlük çizimi (2. sürüm, 2000 × 381)
+  boyde_labs/agac_susu/kaynak_set_2.webp sete sonradan eklenen 4 figür (penguen, yılbaşı topu, yıldız, hediye kutusu;
+                                         2000 × 731, daha büyük ölçekte). Set 11 figür.
+Ölçek: her figür ~40,2 mm boyda (kullanıcının ayıcık 3MF'i; kaynak çizimlerde bütün figürler aynı boyda); her figürün
+mm başına pikseli (ppm) ve kaynağın zemin rengi kesik.json'a yazılır. Zemin (#AEACA8 civarı) ve gölgeler (aynı renk tonunda, daha koyu) atılır: renkli ya da
 zeminden belirgin açık ya da çok koyu pikseller figür. Figürün içindeki boşluklar (eklem araları) doldurulur; tepedeki
 asma deliği açık kalır. Kenar 1 piksel yumuşatılır.
 
@@ -19,13 +22,23 @@ from scipy import ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agac_susu_model as M  # noqa: E402
 
-KAYNAK = os.path.join(M.KOK, "boyde_labs", "agac_susu", "kaynak_set.webp")
-OUT = os.path.join(M.KOK, "boyde_labs", "agac_susu", "kesik")
-DELIK = {"noel_baba": (89.8, 20.7, 6.5), "kardan_adam": (102.8, 20.7, 5.5), "cam_agaci": (111.2, 19.3, 6.0),
-         "ren_geyigi": (115.0, 24.0, 7.5), "atkili_ayicik": (118.3, 24.0, 7.5), "kutup_ayisi": (113.3, 24.0, 6.0),
-         "zencefilli_kurabiye": (130.0, 21.7, 7.0)}   # asma deliği (kesikte merkez x, y, yarıçap; gözle büyütülüp okundu)
-CEVRE = 60                                                       # gölge için çevre payı (piksel)
-SIRA = ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi", "atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye"]
+D = os.path.join(M.KOK, "boyde_labs", "agac_susu")
+OUT = os.path.join(D, "kesik")
+BOY_MM = 40.2                                                    # figür boyu (ayıcık 3MF'inden)
+# (kaynak, soldan sağa figürler, asma deliği: kesikte merkez x, y, yarıçap; gözle büyütülüp okundu)
+KAYNAKLAR = [
+    (os.path.join(D, "kaynak_set.webp"),
+     ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi", "atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye"],
+     {"noel_baba": (89.8, 20.7, 6.5), "kardan_adam": (102.8, 20.7, 5.5), "cam_agaci": (111.2, 19.3, 6.0),
+      "ren_geyigi": (115.0, 24.0, 7.5), "atkili_ayicik": (118.3, 24.0, 7.5), "kutup_ayisi": (113.3, 24.0, 6.0),
+      "zencefilli_kurabiye": (130.0, 21.7, 7.0)}),
+    (os.path.join(D, "kaynak_set_2.webp"),
+     ["penguen", "yilbasi_topu", "yildiz", "hediye_kutusu"],
+     {"penguen": (147.8, 34.5, 15.5), "yilbasi_topu": (229.5, 35.5, 18.0), "yildiz": (207.5, 38.5, 17.5),
+      "hediye_kutusu": (214.0, 36.8, 18.5)}),
+]
+SIRA = [k for _, keys, _ in KAYNAKLAR for k in keys]
+CEVRE_MM = 9.2                                                   # gölge için çevre payı (mm; eski 60 piksel)
 
 
 def maske(a):
@@ -40,16 +53,27 @@ def maske(a):
 
 
 def main():
-    a = np.asarray(Image.open(KAYNAK).convert("RGB"), float)
+    os.makedirs(OUT, exist_ok=True)
+    info = {}
+    for kaynak, sira, delik in KAYNAKLAR:
+        isle(kaynak, sira, delik, info)
+    info["_zemin"] = info[SIRA[0]]["zemin"]
+    json.dump(info, open(os.path.join(OUT, "kesik.json"), "w"), indent=1)
+    denetim()
+
+
+def isle(kaynak, sira, DELIK, info):
+    a = np.asarray(Image.open(kaynak).convert("RGB"), float)
     m, bg = maske(a)
     lab, n = ndi.label(m)
     sizes = ndi.sum(m, lab, range(1, n + 1))
-    big = [i + 1 for i in np.argsort(sizes)[::-1][:7]]
+    big = [i + 1 for i in np.argsort(sizes)[::-1][:len(sira)]]
     sls = ndi.find_objects(lab)
     objs = sorted(((sls[i - 1], i) for i in big), key=lambda t: t[0][1].start)
-    os.makedirs(OUT, exist_ok=True)
-    info = {}
-    for key, (sl, i) in zip(SIRA, objs):
+    boylar = [sl[0].stop - sl[0].start for sl, _ in objs]
+    ppm = (boylar[sira.index("atkili_ayicik")] if "atkili_ayicik" in sira else float(np.mean(boylar))) / BOY_MM
+    CEVRE = int(round(CEVRE_MM * ppm))
+    for key, (sl, i) in zip(sira, objs):
         fm = lab == i
         dolu = ndi.binary_fill_holes(fm)
         ys, xs = np.nonzero(dolu)
@@ -99,17 +123,25 @@ def main():
         os.makedirs(os.path.join(OUT, "cevre"), exist_ok=True)
         cev.save(os.path.join(OUT, "cevre", f"{key}.png"))
         info[key] = {"boyut": [x1 - x0, y1 - y0], "cevre": [x0 - xa, y0 - ya],
-                     "delik": None if hole is None else [float(hole[0] - x0), float(hole[1] - y0), float(hole[2])]}
+                     "delik": None if hole is None else [float(hole[0] - x0), float(hole[1] - y0), float(hole[2])],
+                     "ppm": ppm, "zemin": [float(v) for v in bg]}
         print(key, info[key])
-    info["_zemin"] = [float(v) for v in bg]
-    json.dump(info, open(os.path.join(OUT, "kesik.json"), "w"), indent=1)
-    # denetim: beyaz ve koyu zeminde yan yana
-    W = sum(Image.open(os.path.join(OUT, f"{k}.png")).width + 10 for k in SIRA) + 10
+
+
+def denetim():
+    """Beyaz ve koyu zeminde yan yana, hepsi aynı ölçekte (mm)."""
+    info = json.load(open(os.path.join(OUT, "kesik.json")))
+    k0 = 6.5
+    ims = []
+    for k in SIRA:
+        im = Image.open(os.path.join(OUT, f"{k}.png"))
+        s = k0 / info[k]["ppm"]
+        ims.append(im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS))
+    W = sum(im.width + 10 for im in ims) + 10
     sheet = Image.new("RGB", (W, 2 * 300), (255, 255, 255))
     sheet.paste((40, 60, 45), (0, 300, W, 600))
     x = 10
-    for k in SIRA:
-        im = Image.open(os.path.join(OUT, f"{k}.png"))
+    for im in ims:
         sheet.paste(im, (x, 10), im)
         sheet.paste(im, (x, 310), im)
         x += im.width + 10
