@@ -138,6 +138,96 @@ def mantar():
     return r
 
 
+# ---------------------------------------------------------------- araç (SOYLU OTO LASTİK minibüsü)
+ARAC_EN = 100.0                         # mm; yazılar (bant, plaka) 3 mm'nin altına inmesin diye 100 mm
+# fotoğraftan (597 × 457) 3 kat büyütülmüş piksel koordinatları; düz kenarlı, köşeleri yuvarlatılmış çokgenler
+GOVDE = [(165, 75), (430, 42), (760, 38), (1100, 58), (1215, 125), (1300, 215), (1385, 330), (1462, 520),
+         (1560, 680), (1625, 840), (1650, 960), (1652, 1185), (1628, 1240), (1300, 1268), (700, 1282), (632, 1236),
+         (598, 1120), (588, 990), (562, 900), (520, 878), (482, 896), (458, 960), (444, 1052), (250, 905),
+         (244, 850), (228, 790), (198, 756), (165, 762), (142, 800), (128, 840), (122, 690), (130, 460), (145, 250)]
+ON_CAM = [(552, 250), (1280, 245), (1330, 330), (1395, 440), (1460, 548), (1440, 586), (1300, 602), (950, 602),
+          (780, 584), (690, 556), (640, 510), (600, 420), (570, 330)]
+YAN_CAM = [(415, 252), (500, 242), (545, 300), (560, 420), (548, 470), (505, 492), (445, 496), (430, 460)]
+AYNA = [(395, 498), (520, 490), (526, 640), (492, 666), (402, 662)]
+KAPUT_SIPER = [(730, 716), (900, 700), (1100, 690), (1300, 690), (1480, 680), (1566, 690), (1522, 732),
+               (1300, 770), (1000, 792), (960, 808), (900, 782), (760, 742)]
+FAR_SOL = [(640, 682), (660, 752), (702, 842), (860, 882), (906, 852), (906, 792), (872, 762), (762, 742)]
+FAR_SAG = [(1506, 722), (1560, 692), (1592, 742), (1600, 830), (1546, 852), (1502, 822)]
+IZGARA = [(946, 842), (1000, 782), (1430, 782), (1490, 822), (1506, 900), (1496, 982), (1440, 1002), (990, 1002),
+          (950, 982), (940, 900)]
+PLAKA = (1086, 1024, 1420, 1128)
+BASAMAK = [(232, 905), (252, 888), (472, 1064), (456, 1086)]
+
+
+def arac():
+    r = H.Rozet("ornek_arac", "Soylu minibüs", "Fotoğraftaki minibüs, temiz çizim: beyaz gövde, siyah camlar ve ızgara, "
+                "gümüş çubuklar ve farlar, ön camda SOYLU OTO LASTİK, plaka.")
+    s = ARAC_EN / (1652 - 122)
+    cx, cy = (1652 + 122) / 2, (38 + 1282) / 2
+
+    def mm(pts):
+        p = np.asarray(pts, float)
+        return np.c_[(p[:, 0] - cx) * s, -(p[:, 1] - cy) * s]
+
+    def sek(pts, rr=0.8):                                         # köşeleri yuvarlatılmış çokgen
+        return _kapali(mm(pts)).offset(-rr, H.J).offset(rr, H.J)
+
+    def kut(x0, y0, x1, y1, rr=0.6):
+        return sek([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], rr)
+
+    def elps(x, y, a, b, n=72):
+        t = np.linspace(0, 2 * math.pi, n, endpoint=False)
+        return _kapali(mm(np.c_[x + a * np.cos(t), y + b * np.sin(t)]))
+
+    lastik = A.union(elps(548, 1080, 80, 178), elps(186, 868, 48, 118))
+    jant = A.union(elps(552, 1080, 46, 118), elps(190, 868, 28, 78))
+    govde = sek(GOVDE, 1.2)
+    r.ekle(lastik, BLACK, 0.6)
+    r.ekle(jant, SILVER, 0.9)
+    r.ekle(govde, WHITE, 0.8)
+    r.ekle(sek(BASAMAK, 0.3), SILVER, 1.0)
+    r.ekle(sek(YAN_CAM, 0.8), BLACK, 1.0)
+    # gövde hatları: ön yüz ile yan yüzün ayrımı, kapı aralığı
+    cizgi = A.union(A.stroke(mm([(560, 300), (610, 520), (640, 690), (612, 860), (592, 990)]), 0.8),
+                    A.stroke(mm([(405, 500), (418, 700), (452, 880)]), 0.7))
+    r.ekle(cizgi, BLACK, 1.0)
+    # yan yüzdeki yazı: SOYLU (siyah) ve kırmızı şeritte OTO LASTİK
+    yan = H.yazi("SOYLU", 7.0, 0, 0, w=(400 - 200) * s, tracking=0.3, egik=0.2).translate(tuple(mm([(300, 250)])[0]))
+    r.ekle(yan, BLACK, 1.2)
+    r.ekle(kut(212, 336, 392, 372, 0.4), RED, 1.0)          # kırmızı şerit (yazı bu boyda basılamaz)
+    on = sek(ON_CAM, 1.2)
+    r.ekle(on, BLACK, 1.0)
+    # ön camın üstündeki bant yazısı (beyaz), fotoğraftaki gibi eğik
+    bant = H.yazi("SOYLU OTO LASTİK", 3.6, 0, 0, w=(1250 - 610) * s, tracking=0.25, egik=0.2)
+    bant = bant.translate(tuple(mm([(944, 300)])[0]))
+    r.ekle(bant, WHITE, 1.4)
+    ayna = sek(AYNA, 0.8)
+    r.ekle(ayna.offset(0.7, H.J), BLACK, 1.1)                                             # aynanın siyah kenarı
+    r.ekle(ayna, WHITE, 1.3)
+    r.ekle(A.union(kut(836, 624, 1080, 652), kut(1216, 614, 1414, 642)), BLACK, 1.0)          # kaput hava girişleri
+    r.ekle(sek(KAPUT_SIPER, 0.8), BLACK, 1.2)
+    r.ekle(A.union(sek(FAR_SOL, 1.0), sek(FAR_SAG, 0.8)), SILVER, 1.2)
+    izg = sek(IZGARA, 1.6)
+    r.ekle(izg, BLACK, 1.0)
+    cub = A.union(*[kut(985, y - 9, 1462, y + 9, 0.3) for y in (818, 878, 952)],
+                  *[kut(x - 9, 800, x + 9, 990, 0.3) for x in (1100, 1240, 1380)]) ^ izg.offset(-0.4, H.J)
+    r.ekle(cub, SILVER, 1.4)
+    r.ekle(kut(1050, 1134, 1416, 1170), BLACK, 1.0)                                          # tampon ızgarası
+    r.ekle(kut(1136, 1204, 1366, 1226), BLACK, 1.0)
+    r.ekle(A.union(kut(836, 1214, 1000, 1250), kut(1486, 1170, 1596, 1206)), SILVER, 1.2)      # gündüz farları
+    r.ekle(A.union(elps(778, 1118, 32, 34), elps(1612, 1070, 24, 28)), SILVER, 1.2)           # sis farları
+    x0, y0, x1, y1 = PLAKA
+    r.ekle(kut(x0, y0, x1, y1, 0.4), BLACK, 1.2)
+    r.ekle(kut(x0 + 10, y0 + 9, x1 - 10, y1 - 9, 0.3), WHITE, 1.3)
+    py = mm([((x0 + x1) / 2, (y0 + y1) / 2)])[0]
+    plaka = A.Font("BarlowCondensed-ExtraBold.ttf")
+    cap = plaka.fit_cap("07 CFP 015", 4.0, (x1 - x0 - 50) * s, 0.3)
+    r.ekle(plaka.text("07 CFP 015", cap, py[0], py[1], align="c", valign="m", tracking=0.3), BLACK, 1.5)
+    siluet = A.union(govde, lastik, sek(BASAMAK, 0.3), ayna.offset(0.7, H.J))
+    r.taban = siluet.offset(1.6, H.J).offset(-2.0, H.J).offset(2.0, H.J)
+    return r
+
+
 def onizle(r, path, k=14):
     """2B renkli önizleme (çözümlenmiş öğeler, rozet zemini siyah)."""
     from galeri_isik_anahtarlik import paint
@@ -155,7 +245,7 @@ def harf(ch):
     return r
 
 
-ORNEKLER = [mantar, lambda: harf("Y"), lambda: harf("K")]
+ORNEKLER = [mantar, lambda: harf("Y"), lambda: harf("K"), arac]
 
 
 def main():
@@ -165,9 +255,9 @@ def main():
     for i, r in enumerate(hepsi, 1):
         print(f"{r.key:16s} {'; '.join(r.kontrol()) or 'kontroller tamam'}")
         H.sayfa(r, i)
-        ust.append(render(H.parcalar(r), 1000, rotation(0, 0), margin=0.0))
+        ust.append(render(H.parcalar(r), 1000, rotation(0, 0), margin=0.0, flat=0.72))
     # müşteri sayfası: örneklerle yan yana
-    W = 1654
+    W = 60 + 520 * len(hepsi)
     im = Image.new("RGB", (W, 1500), (14, 14, 16))
     dr = ImageDraw.Draw(im)
     dr.text((60, 40), "HOPARLÖR ROZETLERİ · ÖRNEKLERİN 3D BASKI HÂLİ", font=K.fnt(44), fill=(245, 245, 245))

@@ -301,12 +301,12 @@ def sayfa(r, i):
     for k, (lab, R) in enumerate((("ÖNDEN", rotation(0, 0)), ("PERSPEKTİF", rotation(-20, -48)))):
         box = (40 + k * 480, 120, 40 + k * 480 + 460, 120 + 500)
         K.panel(dr, box)
-        im = A.fit_into(render(p, 1000, R, margin=0.02), 380, 400)
+        im = A.fit_into(render(p, 1000, R, margin=0.02, **({"flat": 0.72} if k == 0 else {})), 380, 400)
         K.paste_center(cv, im, (box[0], box[1] + 40, box[2], box[3]))
         dr.text((box[0] + 22, box[1] + 18), lab, fill=(120, 124, 134), font=K.fnt(17))
     box = (1000, 120, 1460, 620)
     K.panel(dr, box, fill=(12, 12, 14))
-    hp = hoparlor(render(p, 1000, rotation(0, 0), margin=0.0), 440)
+    hp = hoparlor(render(p, 1000, rotation(0, 0), margin=0.0, flat=0.72), 440)
     cv.paste(hp, (box[0] + 10, box[1] + 30))
     dr.text((box[0] + 22, box[1] + 10), "HOPARLÖRDE", fill=(200, 200, 206), font=K.fnt(17))
     x = 40
@@ -339,7 +339,7 @@ def musteri(rozetler):
         p = parcalar(r)
         a = A.fit_into(render(p, 900, rotation(-20, -48), margin=0.02), cw // 2 - 50, ch - 110)
         K.paste_center(im, a, (x0 + 20, y0 + 90, x0 + cw // 2, y0 + ch - 16))
-        hp = hoparlor(render(p, 900, rotation(0, 0), margin=0.0), min(cw // 2 - 40, ch - 110))
+        hp = hoparlor(render(p, 900, rotation(0, 0), margin=0.0, flat=0.72), min(cw // 2 - 40, ch - 110))
         im.paste(hp, (x0 + cw // 2 + 10, y0 + 96))
     foot = "Beğendiğiniz rozetin numarasını yazmanız yeterli. Yazı ve renkler değiştirilebilir."
     dr.rounded_rectangle((50, H - 130, W - 50, H - 50), 22, fill=(10, 10, 11))
