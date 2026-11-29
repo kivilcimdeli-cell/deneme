@@ -94,6 +94,7 @@ class Rozet:
     def __init__(self, key, ad, aciklama):
         self.key, self.ad, self.aciklama = key, ad, aciklama
         self.ogeler = []                             # [(şekil, renk, kabartma mm)]; sonraki öncekinin üstüne
+        self.taban = None                            # None: Ø70 yuvarlak; yoksa figürün kendi silueti (kesik rozet)
 
     def ekle(self, cs, col, h=1.0):
         self.ogeler.append((cs, col, h))
@@ -109,7 +110,7 @@ class Rozet:
 
     def kontrol(self):
         sorun = []
-        ic = disk(ICI + 0.4)
+        ic = disk(ICI + 0.4) if self.taban is None else self.taban.offset(-0.9, J)
         for i, (cs, col, h) in enumerate(self.cozumle()):
             if (cs - ic).area() > 0.05:
                 sorun.append(f"öğe {i} rozetten taşıyor")
@@ -120,11 +121,16 @@ class Rozet:
         return sorun
 
     def katilar(self):
-        govde = m3.Manifold.extrude(disk(R0), GOVDE)
-        cer = m3.Manifold.extrude(halka(R0 - 1.6, R0), CERCEVE).translate((0, 0, GOVDE))
-        out = [(govde + cer, BLACK)]
+        if self.taban is not None:                   # kesik rozet: siluet, kenarda ince siyah çerçeve
+            out = [(m3.Manifold.extrude(self.taban, GOVDE), BLACK)]
+            ic = self.taban.offset(-0.9, J)
+        else:
+            govde = m3.Manifold.extrude(disk(R0), GOVDE)
+            cer = m3.Manifold.extrude(halka(R0 - 1.6, R0), CERCEVE).translate((0, 0, GOVDE))
+            out = [(govde + cer, BLACK)]
+            ic = disk(ICI + 0.4)
         for cs, col, h in self.cozumle():
-            out.append((m3.Manifold.extrude(cs ^ (disk(ICI + 0.4)), h).translate((0, 0, GOVDE)), col))
+            out.append((m3.Manifold.extrude(cs ^ ic, h).translate((0, 0, GOVDE)), col))
         return out
 
     def renkler(self):
@@ -285,8 +291,12 @@ def sayfa(r, i):
     dr = ImageDraw.Draw(cv)
     dr.text((40, 26), f"{i:02d}  {r.ad.upper()}", fill=(24, 26, 30), font=K.fnt(34))
     dr.text((40, 72), r.aciklama, fill=(96, 100, 110), font=K.fnt(20))
-    dr.text((W - 40 - dr.textlength(f"Ø{D:.0f} × {GOVDE + 1.2:.1f} mm", font=K.fnt(20)), 34),
-            f"Ø{D:.0f} × {GOVDE + 1.2:.1f} mm", fill=(96, 100, 110), font=K.fnt(20))
+    if r.taban is None:
+        olcu = f"Ø{D:.0f} × {GOVDE + 1.2:.1f} mm"
+    else:
+        b_ = r.taban.bounds()
+        olcu = f"{b_[2] - b_[0]:.0f} × {b_[3] - b_[1]:.0f} × {GOVDE + 1.6:.1f} mm"
+    dr.text((W - 40 - dr.textlength(olcu, font=K.fnt(20)), 34), olcu, fill=(96, 100, 110), font=K.fnt(20))
     for k, (lab, R) in enumerate((("ÖNDEN", rotation(0, 0)), ("PERSPEKTİF", rotation(-20, -48)))):
         box = (40 + k * 480, 120, 40 + k * 480 + 460, 120 + 500)
         K.panel(dr, box)
