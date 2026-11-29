@@ -103,6 +103,7 @@ class Rozet:
         out, alinan = [], A.empty()
         for cs, col, h in reversed(self.ogeler):
             parca = (cs - alinan).offset(-0.31, J).offset(0.31, J)   # 0,6 mm'den ince uç ve kıymıklar basılamaz
+            parca = A.union(*[q for q in parca.decompose() if q.area() > 1.0] or [A.empty()])   # kırıntılar
             alinan = alinan + cs
             if parca.area() > 0.05:
                 out.append((parca, col, h))

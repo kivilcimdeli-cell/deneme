@@ -65,81 +65,74 @@ def kanat(x0, x1, y0, y1, wmax, tepe=0.35, us=1.4, n=80):
 
 KAYNAK = os.path.join(H.OUT, "kaynak", "mantar_ornek.png")      # kullanıcının gönderdiği örnek (122 × 126 px)
 BOY_MM = 58.0                                                   # mantarın boyu (rozet hoparlörün ortasına)
+# Temiz çizim: her biçim, örnek görselden okunan geçiş noktalarından (kaynak piksel) geçen kapalı düzgün eğri.
+SAPKA = [(30.6, 70.0), (29.2, 60.0), (32.6, 49.0), (39.0, 41.4), (47.0, 37.0), (56.0, 36.2), (64.5, 38.6),
+         (72.5, 42.0), (79.0, 46.0), (82.6, 50.6), (82.0, 54.4), (78.0, 53.4), (70.0, 51.2), (60.0, 51.6),
+         (50.6, 54.4), (42.6, 58.8), (37.0, 64.4), (34.0, 70.6), (32.2, 72.4)]
+ALT = [(31.5, 66.0), (40.0, 50.0), (60.0, 46.0), (79.0, 48.0), (80.4, 56.0), (79.0, 60.2), (70.0, 61.4),
+       (60.0, 62.2), (54.0, 64.0), (50.4, 68.6), (48.0, 74.4), (43.0, 77.6), (37.0, 77.4), (32.8, 74.4)]
+KAFA = [(56.5, 60.5), (63.0, 59.6), (70.0, 60.0), (73.4, 66.0), (75.0, 75.0), (75.4, 85.0), (73.6, 93.4),
+        (67.4, 98.4), (60.4, 98.2), (53.4, 95.2), (49.4, 89.0), (50.0, 81.6), (52.2, 73.8), (54.6, 66.0)]
+AGIZ = [(59.4, 77.8), (65.6, 77.4), (72.2, 76.6), (71.6, 82.2), (69.4, 86.8), (65.8, 89.4), (62.0, 88.6),
+        (59.6, 84.6), (59.0, 80.6)]
+# beyaz benekler: (x, y, yarı en, yarı boy, açı) – şapkanın kubbesinde, kenara doğru basık
+BENEK = [(37.6, 44.6, 2.4, 1.9, 35), (34.0, 52.0, 1.5, 1.9, 60), (44.6, 39.8, 1.7, 1.3, 20),
+         (55.4, 41.6, 3.6, 2.1, 5), (64.8, 40.4, 1.6, 1.2, -10), (71.0, 45.0, 2.6, 1.7, -25),
+         (78.0, 49.4, 1.5, 1.3, -40), (48.6, 46.6, 2.0, 1.6, 10), (60.8, 47.0, 2.0, 1.3, -5),
+         (40.6, 51.4, 1.6, 1.3, 30), (68.4, 49.0, 1.3, 0.9, -15), (53.0, 49.8, 1.2, 0.9, 0),
+         (32.6, 60.6, 1.0, 1.5, 75)]
+MERKEZ = (56.4, 67.4)                                           # kaynak piksel; rozetin ortası
 
 
-def _maskeler(k=8):
-    """Örnek görselden bölgeler (kırpım x 25–88, y 33–100 piksel; k kat büyütülmüş). Şapka, benekler, alt yüz ve baş
-    renkten; gözlük ve ağız örnekten ölçülerek (renk ayrımı bu küçük görselde yetmiyor)."""
-    from scipy import ndimage as ndi
-    X0, Y0 = 25, 33
-    im = Image.open(KAYNAK).convert("RGB").crop((X0, Y0, 88, 100))
-    a = np.asarray(im.resize((im.width * k, im.height * k), Image.BICUBIC)).astype(float)
-    Rc, Gc = a[..., 0], a[..., 1]
-    L = a.mean(2)
-    sat = a.max(2) - a.min(2)
-    yy, xx = np.mgrid[0:L.shape[0], 0:L.shape[1]]
-    x, y = xx / k + X0, yy / k + Y0
-
-    def yumus(m, s=3.0):
-        return ndi.gaussian_filter(m.astype(float), s) > 0.5
-
-    def buyuk(m, oran=0.04):
-        lab, n = ndi.label(m)
-        sz = ndi.sum(m, lab, range(1, n + 1))
-        return np.isin(lab, [i + 1 for i in range(n) if sz[i] > oran * sz.max()])
-
-    def elp(cx, cy, ax, ay, deg, p=3.0):
-        t = math.radians(deg)
-        u = (x - cx) * math.cos(t) + (y - cy) * math.sin(t)
-        v = -(x - cx) * math.sin(t) + (y - cy) * math.cos(t)
-        return (np.abs(u) / ax) ** p + (np.abs(v) / ay) ** p < 1
-
-    red = (Rc > 120) & (Rc - Gc > 60)
-    govde = buyuk(yumus(ndi.binary_fill_holes(ndi.binary_opening(L >= 58, iterations=3)), 4))
-    gozluk = elp(61.5, 69.5, 6.6, 4.8, -8) | elp(76.5, 66.2, 5.6, 4.4, -14) | ((x > 66) & (x < 72) & (y > 65.6)
-                                                                              & (y < 68.4))
-    boyun = y > 64 - (x - 52) * (4 / 22)
-    sapka = buyuk(ndi.binary_fill_holes(ndi.binary_closing(red & (y < 80), iterations=12)), 0.5)
-    sapka = yumus(ndi.binary_opening(sapka, iterations=3), 5.0)               # parlama lekeleri: alt kenar düzgün
-    kafa = ndi.binary_fill_holes(yumus((govde & boyun & (x > 48) & ~sapka) | (gozluk & (x < 72)), 3))
-    benek = yumus((L > 165) & (sat < 70) & ndi.binary_erosion(sapka, iterations=6), 2.0)
-    alt = yumus(govde & ~sapka & ~kafa, 2.5)
-    agiz = elp(65.4, 79.6, 6.4, 7.6, -4, p=2.4) & (y > 77.0 - (x - 59) * 0.08)       # üst kenarı düz, altı yuvarlak
-    dil = elp(64.8, 86.0, 3.8, 2.6, -4, p=2.0) & agiz
-    dis = agiz & (y < 79.4 - (x - 59) * 0.08)
-    return dict(alt=alt, kafa=kafa, sapka=sapka, benek=benek, gozluk=gozluk, agiz=agiz, dil=dil, dis=dis), (X0, Y0, k)
+def _egri(noktalar, n=240):
+    """Geçiş noktalarından kapalı, düzgün (periyodik kübik) eğri."""
+    from scipy.interpolate import splev, splprep
+    p = np.asarray(noktalar, float)
+    tck, _ = splprep([np.r_[p[:, 0], p[0, 0]], np.r_[p[:, 1], p[0, 1]]], s=0, per=1)
+    x, y = splev(np.linspace(0, 1, n, endpoint=False), tck)
+    return np.c_[x, y]
 
 
-def _kesit(mask, donus):
-    import paloma_logo as PL
-    H_, W_ = mask.shape
-    egriler = [p for _, p in PL.trace(mask) if len(p) > 2 and p[:, 0].min() > 2 and p[:, 1].min() > 2
-               and p[:, 0].max() < W_ - 2 and p[:, 1].max() < H_ - 2]       # görüntü kenarındaki çerçeve eğrisi atılır
-    polys = [donus(pts) for pts in egriler]
-    return A.empty() if not polys else m3.CrossSection(polys, m3.FillRule.EvenOdd)
+def _kapali(pts):
+    return m3.CrossSection([np.asarray(pts)], m3.FillRule.NonZero)
 
 
 def mantar():
-    r = H.Rozet("ornek_mantar", "Gözlüklü mantar", "Örnekteki mantar: kırmızı şapka, beyaz benekler, gri alt yüz; güneş "
-                "gözlüklü, ağzı açık gülen krem baş. Rozet mantarın kendi biçiminde kesik.")
-    M, (X0, Y0, k) = _maskeler()
-    hepsi = np.zeros_like(M["kafa"])
-    for m in M.values():
-        hepsi |= m
-    ys, xs = np.nonzero(hepsi)
-    s = BOY_MM / ((ys.max() - ys.min()) / k)                   # mm / kaynak piksel
-    cx, cy = (xs.min() + xs.max()) / 2 / k, (ys.min() + ys.max()) / 2 / k
+    r = H.Rozet("ornek_mantar", "Gözlüklü mantar", "Örnekteki mantar, temiz çizim: kırmızı şapka, 13 beyaz benek, gri "
+                "alt yüz; güneş gözlüklü, ağzı açık gülen krem baş. Rozet mantarın kendi biçiminde kesik.")
+    s = BOY_MM / (98.4 - 36.2)                                  # mm / kaynak piksel
 
-    def donus(pts):
+    def mm(pts):
         p = np.asarray(pts, float)
-        return np.c_[(p[:, 0] / k - cx) * s, -(p[:, 1] / k - cy) * s]
+        return np.c_[(p[:, 0] - MERKEZ[0]) * s, -(p[:, 1] - MERKEZ[1]) * s]
 
-    cs = {ad: _kesit(m, donus) for ad, m in M.items()}
-    for ad, col, h in (("alt", GRAY, 0.6), ("kafa", KREM, 1.0), ("sapka", RED, 1.2), ("benek", WHITE, 1.4),
-                       ("gozluk", BLACK, 1.6), ("agiz", BLACK, 1.2), ("dil", RED, 1.4), ("dis", WHITE, 1.4)):
-        r.ekle(cs[ad], col, h)
-    siluet = A.union(*[c for c in cs.values()])
-    r.taban = siluet.offset(1.6, H.J).offset(-1.0, H.J).offset(1.0, H.J)    # 1,6 mm siyah kenar, girintiler dolu
+    def kp(x, y):
+        return mm([(x, y)])[0]
+
+    sapka = _kapali(mm(_egri(SAPKA)))
+    alt = _kapali(mm(_egri(ALT)))
+    kafa = _kapali(mm(_egri(KAFA)))
+    t = np.linspace(0, 2 * math.pi, 64, endpoint=False)
+    benek = A.union(*[H.dondur(_kapali(np.c_[a * s * np.cos(t), b * s * np.sin(t)]), -aci).translate(tuple(kp(x, y)))
+                      for x, y, a, b, aci in BENEK]) ^ sapka.offset(-0.9, H.J)
+
+    def cam(x, y, w, h, deg, p=3.2):                          # wayfarer: köşeleri yuvarlak, üstü daha düz
+        c, sn = np.cos(t), np.sin(t)
+        e = np.c_[w / 2 * np.sign(c) * np.abs(c) ** (2 / p), h / 2 * np.sign(sn) * np.abs(sn) ** (2 / p)]
+        e[:, 1] = np.where(e[:, 1] > 0, e[:, 1] * 0.86, e[:, 1])
+        return H.dondur(_kapali(e), deg).translate(tuple(kp(x, y)))
+    kopru = A.stroke([kp(67.4, 68.2), kp(69.4, 67.2), kp(71.6, 66.6)], 1.4 * s)
+    gozluk = A.union(cam(61.4, 69.6, 15.0 * s, 10.6 * s, -7), cam(77.0, 66.6, 12.6 * s, 9.6 * s, -13), kopru)
+    agiz = _kapali(mm(_egri(AGIZ)))
+    ic = agiz.offset(-0.7, H.J)
+    dis = A.rect(-30, kp(0, 79.2)[1], 30, 30) ^ ic                         # üstte diş bandı
+    dil = _kapali(np.c_[3.6 * s * np.cos(t), 2.5 * s * np.sin(t)]).translate(tuple(kp(64.8, 86.2))) ^ ic
+    # sıra: baş, gri alt yüz (başın tepesi altından çıkar), şapka, benekler, gözlük, ağız
+    for cs, col, h in ((kafa, KREM, 1.0), (alt, GRAY, 0.6), (sapka, RED, 1.2), (benek, WHITE, 1.4),
+                       (gozluk, BLACK, 1.6), (agiz, BLACK, 1.2), (dil, RED, 1.4), (dis, WHITE, 1.4)):
+        r.ekle(cs, col, h)
+    siluet = A.union(alt, kafa, sapka, gozluk)
+    r.taban = siluet.offset(1.6, H.J).offset(-2.0, H.J).offset(2.0, H.J)    # 1,6 mm siyah kenar, girintiler dolu
     return r
 
 
