@@ -121,8 +121,10 @@ def mantar():
         e = np.c_[w / 2 * np.sign(c) * np.abs(c) ** (2 / p), h / 2 * np.sign(sn) * np.abs(sn) ** (2 / p)]
         e[:, 1] = np.where(e[:, 1] > 0, e[:, 1] * 0.86, e[:, 1])
         return H.dondur(_kapali(e), deg).translate(tuple(kp(x, y)))
-    kopru = A.stroke([kp(67.4, 68.2), kp(69.4, 67.2), kp(71.6, 66.6)], 1.4 * s)
-    gozluk = A.union(cam(61.4, 69.6, 15.0 * s, 10.6 * s, -7), cam(77.0, 66.6, 12.6 * s, 9.6 * s, -13), kopru)
+    # iki cam aynı boyda, aynı hizada, düz; köprü yatay (yamuk durmasın)
+    gy, gw, gh = 68.8, 12.6 * s, 9.6 * s                      # yüzün ortasında, iki yana biraz taşar
+    kopru = A.stroke([kp(62.4, gy - 2.0), kp(65.4, gy - 2.0)], 1.6 * s)
+    gozluk = A.union(cam(57.0, gy, gw, gh, 0), cam(70.8, gy, gw, gh, 0), kopru)
     agiz = _kapali(mm(_egri(AGIZ)))
     ic = agiz.offset(-0.7, H.J)
     dis = A.rect(-30, kp(0, 79.2)[1], 30, 30) ^ ic                         # üstte diş bandı
