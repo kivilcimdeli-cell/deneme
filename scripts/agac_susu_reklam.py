@@ -95,12 +95,12 @@ ROZET_W, ROZET_H = 214, 54
 SERIT_H = 120                                            # başlık şeridi: alttan 28 px yukarıda
 
 
-def rozet(right=44, top=40, size=24):
+def rozet(right=44, top=40, size=24, yazi=f"{ADET}'Lİ SET"):
     return (f'<span style="position:absolute;right:{right}px;top:{top}px;padding:12px 22px;border-radius:99px;'
-            f'background:{ORANGE};color:#fff;font-size:{size}px;font-weight:800;letter-spacing:.06em">{ADET}\'Lİ SET</span>')
+            f'background:{ORANGE};color:#fff;font-size:{size}px;font-weight:800;letter-spacing:.06em">{yazi}</span>')
 
 
-def sayfa(photo, baslik, W=1200, H=1200, k=1.0):
+def sayfa(photo, baslik, W=1200, H=1200, k=1.0, rozet_yazi=f"{ADET}'Lİ SET"):
     """Bütün sayfaların tek düzeni: fotoğraf tam kadraj; sol üstte logo, sağ üstte 11'Lİ SET; altta buzlu cam şeritte
     yalnız başlık (turuncu çizgi + manşet)."""
     return f"""<div style="position:relative;width:{W}px;height:{H}px;overflow:hidden">
@@ -108,7 +108,7 @@ def sayfa(photo, baslik, W=1200, H=1200, k=1.0):
       <div style="position:absolute;left:{30 * k:.0f}px;top:{28 * k:.0f}px;padding:{12 * k:.0f}px {16 * k:.0f}px;
         border-radius:{18 * k:.0f}px;background:rgba(255,255,255,.66);backdrop-filter:blur(18px)">
         {K.logo("acik", int(250 * k), int(56 * k))}</div>
-      {rozet(int(44 * k), int(40 * k), int(24 * k))}
+      {rozet(int(44 * k), int(40 * k), int(24 * k), rozet_yazi) if rozet_yazi else ""}
       <div style="position:absolute;left:{28 * k:.0f}px;right:{28 * k:.0f}px;bottom:{28 * k:.0f}px;height:{SERIT_H * k:.0f}px;
         display:flex;align-items:center;gap:{22 * k:.0f}px;padding:0 {32 * k:.0f}px 0 {28 * k:.0f}px;border-radius:{26 * k:.0f}px;
         background:rgba(255,255,255,.66);backdrop-filter:blur(22px) saturate(1.3);
