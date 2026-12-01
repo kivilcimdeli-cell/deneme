@@ -117,7 +117,7 @@ class Rozet:
         sorun = []
         ic = disk(ICI + 0.4) if self.taban is None else self.taban.offset(-0.9, J)
         if self.serbest:                             # zeminsiz: köprülerle tek parça olmalı
-            ic = disk(R0 + 6.0)
+            ic = disk(1000.0)                        # zeminsiz: ölçü serbest (rozet çemberi yok)
             _, g = self.kopru()
             if g is None:
                 sorun.append("köprülerle tek parça olmuyor")
