@@ -245,7 +245,23 @@ def harf(ch):
     return r
 
 
-ORNEKLER = [mantar, lambda: harf("Y"), lambda: harf("K"), arac]
+def soylu():
+    """Örnekteki orta rozet: SOYLU / OTO (kırmızı) / LASTİK üç satır, kalın eğik yazı, altında kırmızı swoosh; hepsi
+    sağa doğru hafif yükselir."""
+    r = H.Rozet("ornek_soylu", "SOYLU OTO LASTİK", "Üç satır kalın eğik yazı: gümüş SOYLU ve LASTİK, kırmızı OTO; altında "
+                "kırmızı çift kanatlı swoosh (örnekteki gibi).")
+    f = A.Font("Poppins-ExtraBoldItalic.ttf")
+    aci = 4.0
+    satirlar = [("SOYLU", 13.6, SILVER), ("OTO", 1.2, RED), ("LASTİK", -11.2, SILVER)]
+    cap = min(f.fit_cap(t, 10.6, 49.0, 0.1) for t, _, _ in satirlar)
+    sw = A.union(kanat(-23.0, 24.0, -23.0, -16.5, 4.8), kanat(-15.0, 8.0, -26.0, -21.0, 3.2, tepe=0.45))
+    r.ekle(H.dondur(sw, aci), RED, 0.8)
+    for t, y, col in satirlar:
+        r.ekle(H.dondur(f.text(t, cap, 0.0, y, align="c", valign="m", tracking=0.1), aci), col, 1.4)
+    return r
+
+
+ORNEKLER = [mantar, lambda: harf("Y"), lambda: harf("K"), soylu, arac]
 
 
 def main():
