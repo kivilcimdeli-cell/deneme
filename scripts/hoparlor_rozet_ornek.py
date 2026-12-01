@@ -235,34 +235,81 @@ def onizle(r, path, k=14):
     paint(items, (230, 230, 232), k, pad=2).save(path)
 
 
+def _temas(a, b, yon, esik, adim=0.08, en_cok=40.0):
+    """b'yi yon (birim vektör) doğrultusunda a'ya doğru kaydırır; kesişim alanı esik mm²'ye ulaşınca durur. b başta
+    a'dan uzakta olmalı. Döner: kaydırılmış b."""
+    d = np.asarray(yon, float)
+    for k in range(int(en_cok / adim)):
+        bb = b.translate(tuple(d * k * adim))
+        if (a ^ bb).area() >= esik:
+            return bb
+    raise ValueError("temas bulunamadı")
+
+
+def yapisik_kelime(f, kelime, cap, esik=0.8):
+    """Harfleri tek tek dizer: her harf bir öncekine değene (kesişim esik mm²) kadar sola kayar. Tek parça kelime;
+    yatayda ortalı, büyük harf ortası y = 0."""
+    out = None
+    for ch in kelime:
+        g = f.text(ch, cap, 0.0, 0.0, align="l", valign="m")
+        if len(g.decompose()) > 1:                       # İ, Ö, Ü...: nokta gövdeye değsin (tek parça)
+            for d in np.arange(0.4, 3.01, 0.2):
+                kapa = g.offset(d, H.J).offset(-d, H.J)
+                if len(kapa.decompose()) == 1:
+                    g = kapa
+                    break
+        if out is None:
+            out, son = g, g
+            continue
+        g = g.translate((son.bounds()[2] + 3.0 - g.bounds()[0], 0.0))
+        g = _temas(son, g, (-1.0, 0.0), esik)
+        out, son = out + g, g
+    b = out.bounds()
+    return out.translate((-(b[0] + b[2]) / 2, 0.0))
+
+
+def _ust_uste(ust, alt_, esik):
+    """alt_'ı ust'ün altından yukarı kaydırıp değdirir."""
+    alt_ = alt_.translate((0.0, ust.bounds()[1] - alt_.bounds()[3] - 2.0))
+    return _temas(ust, alt_, (0.0, 1.0), esik)
+
+
 def harf(ch):
-    """Zeminsiz: gümüş eğik harf ve altına değen kırmızı swoosh, tek parça; üstü pahlı kabartma."""
-    r = H.Rozet(f"ornek_{ch.lower()}", f"{ch} harfi", f"Gümüş, eğik, kalın {ch}; altında kırmızı çift kanatlı swoosh. "
-                "Zemin yok: harf ve swoosh alçak köprüyle birleşik, tek parça.")
+    """Zeminsiz: gümüş eğik harf ve altına yapışık kırmızı swoosh, tek parça; üstü pahlı kabartma."""
+    r = H.Rozet(f"ornek_{ch.lower()}", f"{ch} harfi", f"Gümüş, eğik, kalın {ch}; altında ona yapışık kırmızı çift kanatlı "
+                "swoosh. Zemin yok, tek parça.")
     r.serbest = True
-    sw = A.union(kanat(-26.0, 25.0, -19.0, -10.4, 6.4), kanat(-17.0, 7.0, -23.0, -16.4, 4.4, tepe=0.45))
-    r.ekle(sw, RED, 0.8)
     f = A.Font("Archivo-ExpandedBold.ttf")
-    r.ekle(H.yazi(ch, 31, 0.5, 6.5, font=f, egik=0.24), SILVER, 1.4)
+    h = H.yazi(ch, 31, 0.5, 6.5, font=f, egik=0.24)
+    sw = A.union(kanat(-26.0, 25.0, -19.0, -10.4, 6.4), kanat(-17.0, 7.0, -23.0, -16.4, 4.4, tepe=0.45))
+    sw = _ust_uste(h, sw, 4.0)
+    r.ekle(sw, RED, 0.8)
+    r.ekle(h, SILVER, 1.4)
     return r
 
 
 def soylu():
     """Örnekteki orta rozet: SOYLU / OTO (kırmızı) / LASTİK üç satır, kalın eğik yazı, altında kırmızı swoosh; hepsi
-    sağa doğru hafif yükselir. Zemin yok: aradaki dar boşluklar alçak gümüş köprüyle dolar, tek parça."""
+    sağa doğru hafif yükselir. Zemin yok: harfler yan yana, satırlar üst üste birbirine yapışık, tek parça."""
     r = H.Rozet("ornek_soylu", "SOYLU OTO LASTİK", "Üç satır kalın eğik yazı: gümüş SOYLU ve LASTİK, kırmızı OTO; altında "
-                "kırmızı swoosh. Zemin yok: harfler alçak köprüyle birleşik, tek parça.")
+                "kırmızı swoosh. Zemin yok: harfler ve satırlar birbirine yapışık, tek parça.")
     r.serbest = True
     f = A.Font("Poppins-ExtraBoldItalic.ttf")
-    aci, iz = 4.0, 0.0
-    cap = min(f.fit_cap(t, 11.0, 50.0, iz) for t in ("SOYLU", "OTO", "LASTİK"))
-    adim = cap + 2.2                                          # İ noktası OTO'ya değmesin
-    satirlar = [("SOYLU", adim, SILVER), ("OTO", 0.0, RED), ("LASTİK", -adim, SILVER)]
-    alt = -adim - cap / 2                                     # LASTİK'in taban çizgisi
-    sw = A.union(kanat(-23.0, 24.0, alt - 6.4, alt - 1.4, 5.0), kanat(-15.0, 8.0, alt - 9.0, alt - 4.6, 3.4, tepe=0.45))
-    r.ekle(H.dondur(sw.translate((0, 3.0)), aci), RED, 0.8)
-    for t, y, col in satirlar:
-        r.ekle(H.dondur(f.text(t, cap, 0.0, y + 3.0, align="c", valign="m", tracking=iz), aci), col, 1.4)
+    aci, cap = 4.0, 11.0
+    s1 = yapisik_kelime(f, "SOYLU", cap)
+    s2 = _ust_uste(s1, yapisik_kelime(f, "OTO", cap), 1.2)
+    s3 = _ust_uste(s2, yapisik_kelime(f, "LASTİK", cap), 1.2)
+    sw = A.union(kanat(-24.0, 25.0, -6.4, 0.0, 5.0), kanat(-16.0, 8.0, -9.0, -3.6, 3.4, tepe=0.45))
+    sw = _ust_uste(s3, sw, 2.0)
+    hepsi = A.union(s1, s2, s3, sw)
+    b = hepsi.bounds()
+    k = min(1.0, 52.0 / (b[2] - b[0]))                        # en çok 52 mm en
+    merk = (-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)
+    yer = lambda cs: H.dondur(cs.translate(merk).scale((k, k)), aci)  # noqa: E731
+    r.ekle(yer(sw), RED, 0.8)
+    r.ekle(yer(s1), SILVER, 1.4)
+    r.ekle(yer(s3), SILVER, 1.4)
+    r.ekle(yer(s2), RED, 1.4)
     return r
 
 

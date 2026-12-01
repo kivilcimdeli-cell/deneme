@@ -107,7 +107,7 @@ class Rozet:
         out, alinan = [], A.empty()
         for cs, col, h in reversed(self.ogeler):
             parca = (cs - alinan).offset(-0.31, J).offset(0.31, J)   # 0,6 mm'den ince uç ve kıymıklar basılamaz
-            parca = A.union(*[q for q in parca.decompose() if q.area() > 1.0] or [A.empty()])   # kırıntılar
+            parca = A.union(*[q for q in parca.decompose() if q.area() > 2.0] or [A.empty()])   # kırıntılar
             alinan = alinan + cs
             if parca.area() > 0.05:
                 out.append((parca, col, h))
@@ -134,6 +134,8 @@ class Rozet:
         """Zeminsiz yazıda harfler ve satırlar arasındaki boşlukları dolduran alçak bağlantı (kapama: dış hat değişmez,
         yalnız aradaki dar boşluklar dolar). En küçük yeterli genişlikle; döner (köprü şekli, g mm)."""
         U = A.union(*[cs for cs, _, _ in self.cozumle()])
+        if len([q for q in U.decompose() if q.area() > 1.0]) == 1:
+            return A.empty(), 0.0                    # harfler zaten birbirine yapışık: köprü yok
         for g in np.arange(0.6, 4.01, 0.2):
             Kp = U.offset(g, J).offset(-g, J) + U
             if len([q for q in Kp.decompose() if q.area() > 1.0]) == 1:
