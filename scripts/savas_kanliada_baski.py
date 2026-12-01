@@ -5,7 +5,8 @@ arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
 
   * Ölçü 36 × 54 mm (katalogda 32 × 48; ilk baskı dosyası 40 × 60 idi, müşteri bir tık küçülttü): SK işaretinin pencere ızgarası, çatı ile harfler arası boşluk ve SAVAŞ /
     KANLIADA yazısı 0,4 nozulla net basılsın diye büyütüldü (yeniden çizildi, ölçeklenmedi).
-  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA iç ene sığan en büyük boyda, üstte SK işareti çerçeveye 1 mm,
+  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA (Poppins SemiBold: A, D, Ş içleri açık) iç ene sığan en büyük
+    boyda; çatının sol bacağı düz (logodan kalan uç basamağı yok); üstte SK işareti çerçeveye 1 mm,
     deliğe 2,6 mm kalana kadar büyütülür (çatının tepesi sağda: deliğin yanındaki boşluk kullanılır), yatayda
     ortalı. Hepsi 1,0 mm (5 katman) kabartma.
   * Arka yüz (tablaya bakan): çerçeve ve iki telefon, her biri iki satır büyük rakam, arada düz çizgi; logo yok
@@ -22,6 +23,7 @@ import sys
 import zipfile
 
 import manifold3d as m3
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anahtarlik as A  # noqa: E402
@@ -50,6 +52,24 @@ P.COL.update({S.ANT: ANT, S.WHITE: A.WHITE, S.RED: A.RED})
 J = m3.JoinType.Round
 
 
+def duz_cati(items, h):
+    """Çatının sol alt ucundaki basamak (logodan çizerken kalan) düzeltilir: çatı açılıp kapanır (küçük çıkıntı ve
+    girintiler gider), pencere aynı kalır; kırmızı harfler yeni çatıdan aynı boşlukla yeniden kesilir."""
+    (k, kc), (b, bc) = items
+    parca = sorted(b.decompose(), key=lambda q: -q.area())
+    cati = parca[0]
+    P_ = np.vstack([np.asarray(q) for q in cati.to_polygons()])
+    tepe_x = P_[P_[:, 1].argmax(), 0]                           # çatının tepesi
+    b_ = cati.bounds()
+    sol = A.rect(b_[0] - 1.0, b_[1] - 1.0, tepe_x - 0.6, b_[3] + 1.0)
+    cati = cati + ((cati ^ sol).hull() ^ sol)                 # sol bacak düz bant: uçtaki basamak dolar
+    r = max(0.35, 0.018 * h)
+    cati = cati.offset(r, J).offset(-2 * r, J).offset(r, J)
+    beyaz = A.union(cati, *parca[1:])
+    k = (k - beyaz.offset(max(0.7, 0.02 * h), J)).offset(-0.31, J).offset(0.31, J)
+    return [(k, kc), (beyaz, bc)]
+
+
 def buyuk_logo(tag, hole, kenar=1.0, delik_payi=2.6):
     """Ön yüz: altta SAVAŞ / KANLIADA çerçevenin iç enine sığan en büyük boyda; üstte SK işareti, kalan boşluğa
     (deliğe `delik_payi`, çerçeveye `kenar` mm kalana kadar) sığan en büyük boyda. Çatının tepesi sağda olduğundan
@@ -57,17 +77,18 @@ def buyuk_logo(tag, hole, kenar=1.0, delik_payi=2.6):
     ic = tag.offset(-(2.0 + 1.0 + kenar), J)                   # çerçevenin iç kenarından kenar kadar içeride
     yasak = A.circle(S.HOLE_R + delik_payi, *hole)
     gen = W - 2 * (3.0 + kenar) - 0.6
-    alt = -H / 2 + 3.0 + kenar + 0.8
-    a2, c = S.ad_sigdir("KANLIADA", 6.0, gen)
-    a1, c = S.ad_sigdir("SAVAŞ", c, gen)
-    a2, _ = S.ad_sigdir("KANLIADA", c, gen)
+    alt = -H / 2 + 3.0 + kenar + 2.0                           # çerçevenin yuvarlak köşelerinden uzak
+    f = A.Font("Poppins-SemiBold.ttf")                      # ince harf: A, D, Ş içleri baskıda kapanmasın
+    c = f.fit_cap("KANLIADA", 6.0, gen, 0.3)                # (ExtraBold + kalınlaştırmada A'nın içi ~0,2 mm idi;
+    a1 = f.text("SAVAŞ", c, 0.0, 0.0, align="c", valign="m", tracking=0.3)      # SemiBold'da ~0,75 mm, çizgi 0,7)
+    a2 = f.text("KANLIADA", c, 0.0, 0.0, align="c", valign="m", tracking=0.3)
     a2 = a2.translate((0.0, alt - a2.bounds()[1]))
     a1 = a1.translate((0.0, a2.bounds()[3] + 0.75 * c - a1.bounds()[1]))
     adlar = [(a1, S.DARK["ad"]), (a2, S.DARK["ad"])]
     taban = a1.bounds()[3] + max(1.0, 0.3 * c)                  # işaretin alt sınırı
 
     def isaret(h):
-        it = S.sk_mark(h, 0.0, 0.0, S.DARK)
+        it = duz_cati(S.sk_mark(h, 0.0, 0.0, S.DARK), h)
         b = A.union(*[cs for cs, _ in it]).bounds()
         it = [(cs.translate((-(b[0] + b[2]) / 2, taban - b[1])), col) for cs, col in it]
         u = A.union(*[cs for cs, _ in it])
