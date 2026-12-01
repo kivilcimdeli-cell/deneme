@@ -1,13 +1,13 @@
 """Hoparlör rozetleri – müşterinin istediği ölçülerde baskıya hazır Bambu Lab X2D 3MF dosyaları.
 
-Müşteri: Y ve K harfi 10 × 10 cm; SOYLU üstte 8 cm uzunluk, 3 cm en; OTO LASTİK altta 13 cm uzunluk, 2,5 cm en;
+Müşteri: Y ve K harfi 10 × 10 cm; SOYLU OTO LASTİK görseldeki gibi üç satır, SOYLU 8 cm uzunlukta;
 mantar 10 × 10 cm. SOYLU OTO LASTİK'ten 2 adet (tek tablaya sığarsa), mantardan 2 adet.
 
   * Y ve K: zeminsiz, yalnız harf ve ona yapışık kırmızı swoosh; 10 × 10 cm kutuya sığar. Gövde 3,4 mm + 0,6 mm pah
     (4 mm). Gümüş (Silk Silver) ve kırmızı. İkisi tek tablada.
-  * SOYLU OTO LASTİK: iki satır; SOYLU (gümüş) 80 × 30 mm, altında OTO (kırmızı) LASTİK (gümüş) 130 × 25 mm. Ölçüye
-    yakın oran için yoğun (condensed) kalın yazı (Saira Condensed Black, eğik). Harfler yan yana, satırlar üst üste
-    yapışık: tek parça, zemin yok. 4 mm. İki adet tek tablada.
+  * SOYLU OTO LASTİK: görseldeki gibi üç satır (SOYLU / kırmızı OTO / LASTİK) ve altında kırmızı swoosh, kalın eğik
+    yazı (Poppins ExtraBold Italic), sağa doğru hafif yükselir. SOYLU satırı 80 mm (müşteri seçimi: 3 satır, görseldeki
+    gibi). Harfler yan yana, satırlar üst üste yapışık: tek parça, zemin yok. 4 mm. İki adet tek tablada.
   * Mantar: temiz çizim, kendi biçiminde kesik; boyu 10 cm (en ~8,6 cm). Siyah gövde 3 mm, renkler üstte
     0,6–1,6 mm kabartma. Siyah, gri, krem (latte), kırmızı, beyaz. İki adet tek tablada.
   * Hepsi yüzü yukarı düz basılır, destek yok. Bambu standart 0,20 mm, Textured PEI, Generic PLA (her marka PLA).
@@ -21,7 +21,6 @@ import sys
 import zipfile
 
 import manifold3d as m3
-import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,10 +48,6 @@ RENK = {H.BLACK: A.BLACK, H.WHITE: A.WHITE, H.RED: A.RED, O.SILVER: SILVER, O.GR
 ANA_NOZUL = {A.BLACK, GRAY, SILVER}                      # ana nozul (1); ötekiler yardımcı nozul (2)
 GAP = 8.0                                               # nesne ile kule arası
 
-
-def egik(cs, k):
-    return m3.CrossSection([np.asarray(p) @ np.array([[1.0, 0.0], [k, 1.0]]) for p in cs.to_polygons()],
-                           m3.FillRule.EvenOdd)
 
 
 def olcekle(r, sx, sy=None):
@@ -84,40 +79,14 @@ def harf(ch):
     return r
 
 
-def soylu_iki_satir():
-    """SOYLU 80 × 30 mm üstte; OTO LASTİK 130 × 25 mm altta; satırlar birbirine yapışık, tek parça."""
-    r = H.Rozet("soylu_oto_lastik", "SOYLU OTO LASTİK", "İki satır: SOYLU 80 × 30, OTO LASTİK 130 × 25 mm.")
-    r.serbest = True
-    f = A.Font("SairaCondensed-Black.ttf")
-    cap, ek = 20.0, 0.16                                        # çizim boyu; eğiklik
-    ust = egik(O.yapisik_kelime(f, "SOYLU", cap, esik=1.0), ek)
-    oto = egik(O.yapisik_kelime(f, "OTO", cap, esik=1.0), ek)
-    las = egik(O.yapisik_kelime(f, "LASTİK", cap, esik=1.0), ek)
-    bo, bl = oto.bounds(), las.bounds()
-    las = las.translate((bo[2] + 0.34 * cap - bl[0], 0.0))      # kelime arası boşluk
-    alt = oto + las
-
-    def kutu(cs, w, h):
-        b = cs.bounds()
-        cs = cs.scale((w / (b[2] - b[0]), h / (b[3] - b[1])))
-        b = cs.bounds()
-        return cs.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)), (w / (b[2] - b[0]), h / (b[3] - b[1]))
-
-    ust, _ = kutu(ust, 80.0, 30.0)
-    b0 = alt.bounds()
-    sx, sy = 130.0 / (b0[2] - b0[0]), 25.0 / (b0[3] - b0[1])
-    oto = oto.scale((sx, sy))
-    las = las.scale((sx, sy))
-    b1 = (oto + las).bounds()
-    d = (-(b1[0] + b1[2]) / 2, -(b1[1] + b1[3]) / 2)
-    oto, las = oto.translate(d), las.translate(d)
-    alt = oto + las
-    dy = O._ust_uste(ust, alt, 6.0).bounds()[1] - alt.bounds()[1]   # alt satır üste değene kadar yukarı
-    oto, las = oto.translate((0.0, dy)), las.translate((0.0, dy))
-    r.ekle(ust, O.SILVER, 1.4)
-    r.ekle(las, O.SILVER, 1.4)
-    r.ekle(oto, H.RED, 1.4)
-    return ortala(r)
+def soylu_gorsel():
+    """Görseldeki gibi: SOYLU / OTO (kırmızı) / LASTİK üç satır, kalın eğik yazı, altında kırmızı swoosh; harfler ve
+    satırlar birbirine yapışık, tek parça. SOYLU satırı 80 mm uzunlukta (müşteri), gerisi orantılı."""
+    r = O.soylu()
+    b = r.ogeler[1][0].bounds()                                  # SOYLU satırı (sıra: swoosh, SOYLU, LASTİK, OTO)
+    r = ortala(olcekle(r, 80.0 / (b[2] - b[0])))
+    r.key = "soylu_oto_lastik"
+    return r
 
 
 def mantar():
@@ -203,19 +172,19 @@ def main():
     template = zipfile.ZipFile(A.TEMPLATE)
     tfiles = {n: template.read(n) for n in template.namelist()}
     y, k = harf("Y"), harf("K")
-    s1, s2 = soylu_iki_satir(), soylu_iki_satir()
+    s1, s2 = soylu_gorsel(), soylu_gorsel()
     m1, m2 = mantar(), mantar()
     for r in (y, k, s1, m1):
         b = (r.taban if r.taban is not None else A.union(*[cs for cs, _, _ in r.cozumle()])).bounds()
         print(f"{r.key:18s} {b[2] - b[0]:5.1f} × {b[3] - b[1]:5.1f} mm  {'; '.join(r.kontrol()) or 'kontroller tamam'}")
-    sb = A.union(*[cs for cs, _, _ in s1.cozumle()])
-    us, al = s1.ogeler[0][0].bounds(), A.union(s1.ogeler[1][0], s1.ogeler[2][0]).bounds()
-    print(f"  SOYLU {us[2] - us[0]:.1f} × {us[3] - us[1]:.1f} mm, OTO LASTİK {al[2] - al[0]:.1f} × {al[3] - al[1]:.1f} mm")
-    h_s = sb.bounds()[3] - sb.bounds()[1]
+    sb = A.union(*[cs for cs, _, _ in s1.cozumle()]).bounds()
+    us = s1.ogeler[1][0].bounds()
+    print(f"  SOYLU satırı {us[2] - us[0]:.1f} mm; bütün rozet {sb[2] - sb[0]:.1f} × {sb[3] - sb[1]:.1f} mm")
+    w_s = sb[2] - sb[0]
     tablalar = [
         ("yk_x2d", "HOPARLÖR ROZETİ · Y VE K · 10 × 10 cm · X2D", [y, k], [(-56.0, 0.0), (56.0, 0.0)]),
         ("soylu_oto_lastik_x2d", "HOPARLÖR ROZETİ · SOYLU OTO LASTİK × 2 · X2D", [s1, s2],
-         [(0.0, h_s / 2 + 4.0), (0.0, -h_s / 2 - 4.0)]),
+         [(-w_s / 2 - 5.0, 0.0), (w_s / 2 + 5.0, 0.0)]),
         ("mantar_x2d", "HOPARLÖR ROZETİ · GÖZLÜKLÜ MANTAR × 2 · 10 cm · X2D", [m1, m2], [(-48.0, 0.0), (48.0, 0.0)]),
     ]
     for key, baslik, rs, of in tablalar:
