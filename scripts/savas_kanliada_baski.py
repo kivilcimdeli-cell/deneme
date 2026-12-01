@@ -5,7 +5,7 @@ arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
 
   * Ölçü 36 × 54 mm (katalogda 32 × 48; ilk baskı dosyası 40 × 60 idi, müşteri bir tık küçülttü): SK işaretinin pencere ızgarası, çatı ile harfler arası boşluk ve SAVAŞ /
     KANLIADA yazısı 0,4 nozulla net basılsın diye büyütüldü (yeniden çizildi, ölçeklenmedi).
-  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA (Poppins SemiBold: A, D, Ş içleri açık) iç ene sığan en büyük
+  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA (Poppins Bold, sık harf aralığı: A, D, Ş içleri açık) iç ene sığan en büyük
     boyda; çatının sol bacağı düz (logodan kalan uç basamağı yok); üstte SK işareti çerçeveye 1 mm,
     deliğe 2,6 mm kalana kadar büyütülür (çatının tepesi sağda: deliğin yanındaki boşluk kullanılır), yatayda
     ortalı. Hepsi 1,0 mm (5 katman) kabartma.
@@ -78,12 +78,13 @@ def buyuk_logo(tag, hole, kenar=1.0, delik_payi=2.6):
     yasak = A.circle(S.HOLE_R + delik_payi, *hole)
     gen = W - 2 * (3.0 + kenar) - 0.6
     alt = -H / 2 + 3.0 + kenar + 2.0                           # çerçevenin yuvarlak köşelerinden uzak
-    f = A.Font("Poppins-SemiBold.ttf")                      # ince harf: A, D, Ş içleri baskıda kapanmasın
-    c = f.fit_cap("KANLIADA", 6.0, gen, 0.3)                # (ExtraBold + kalınlaştırmada A'nın içi ~0,2 mm idi;
-    a1 = f.text("SAVAŞ", c, 0.0, 0.0, align="c", valign="m", tracking=0.3)      # SemiBold'da ~0,75 mm, çizgi 0,7)
-    a2 = f.text("KANLIADA", c, 0.0, 0.0, align="c", valign="m", tracking=0.3)
+    f = A.Font("Poppins-Bold.ttf")                          # A, D, Ş içleri açık kalsın (ExtraBold + kalınlaştırmada
+    iz = 0.12                                               # A'nın içi ~0,2 mm idi; Bold'da ~0,65 mm, çizgi ~0,85)
+    c = f.fit_cap("KANLIADA", 6.0, gen, iz)                 # harfler sık (müşteri: birbirine yaklaşsın)
+    a1 = f.text("SAVAŞ", c, 0.0, 0.0, align="c", valign="m", tracking=iz)
+    a2 = f.text("KANLIADA", c, 0.0, 0.0, align="c", valign="m", tracking=iz)
     a2 = a2.translate((0.0, alt - a2.bounds()[1]))
-    a1 = a1.translate((0.0, a2.bounds()[3] + 0.75 * c - a1.bounds()[1]))
+    a1 = a1.translate((0.0, a2.bounds()[3] + 0.45 * c - a1.bounds()[1]))     # satırlar da yakın
     adlar = [(a1, S.DARK["ad"]), (a2, S.DARK["ad"])]
     taban = a1.bounds()[3] + max(1.0, 0.3 * c)                  # işaretin alt sınırı
 
