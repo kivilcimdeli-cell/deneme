@@ -180,11 +180,11 @@ def main():
     sb = A.union(*[cs for cs, _, _ in s1.cozumle()]).bounds()
     us = s1.ogeler[1][0].bounds()
     print(f"  SOYLU satırı {us[2] - us[0]:.1f} mm; bütün rozet {sb[2] - sb[0]:.1f} × {sb[3] - sb[1]:.1f} mm")
-    w_s = sb[2] - sb[0]
+    h_s = sb[3] - sb[1]
     tablalar = [
         ("yk_x2d", "HOPARLÖR ROZETİ · Y VE K · 10 × 10 cm · X2D", [y, k], [(-56.0, 0.0), (56.0, 0.0)]),
         ("soylu_oto_lastik_x2d", "HOPARLÖR ROZETİ · SOYLU OTO LASTİK × 2 · X2D", [s1, s2],
-         [(-w_s / 2 - 5.0, 0.0), (w_s / 2 + 5.0, 0.0)]),
+         [(0.0, h_s / 2 + 3.0), (0.0, -h_s / 2 - 3.0)]),
         ("mantar_x2d", "HOPARLÖR ROZETİ · GÖZLÜKLÜ MANTAR × 2 · 10 cm · X2D", [m1, m2], [(-48.0, 0.0), (48.0, 0.0)]),
     ]
     for key, baslik, rs, of in tablalar:

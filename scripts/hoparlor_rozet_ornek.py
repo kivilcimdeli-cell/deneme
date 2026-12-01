@@ -246,26 +246,47 @@ def _temas(a, b, yon, esik, adim=0.08, en_cok=40.0):
     raise ValueError("temas bulunamadı")
 
 
-def yapisik_kelime(f, kelime, cap, esik=0.8):
-    """Harfleri tek tek dizer: her harf bir öncekine değene (kesişim esik mm²) kadar sola kayar. Tek parça kelime;
-    yatayda ortalı, büyük harf ortası y = 0."""
+def _noktali(f, ch, cap, esik=1.0):
+    """İ, Ö, Ü...: noktalar temiz kalır, yalnızca aşağı kayıp gövdeye hafifçe değer (tek parça)."""
+    g = f.text(ch, cap, 0.0, 0.0, align="l", valign="m")
+    parca = sorted(g.decompose(), key=lambda q: -q.area())
+    if len(parca) == 1:
+        return g
+    govde = parca[0]
+    for nokta in parca[1:]:
+        govde = govde + _temas(govde, nokta, (0.0, -1.0), esik, adim=0.04)
+    return govde
+
+
+def yapisik_kelime(f, kelime, cap, esik=0.8, aralik=None):
+    """Harfleri tek tek dizer: her harf bir öncekine değene (kesişim esik mm²) kadar sola kayar. aralik verilirse
+    değdiği yerden o kadar geri açılır (harfler ayrı durur, okunaklı). Yatayda ortalı, büyük harf ortası y = 0."""
     out = None
     for ch in kelime:
-        g = f.text(ch, cap, 0.0, 0.0, align="l", valign="m")
-        if len(g.decompose()) > 1:                       # İ, Ö, Ü...: nokta gövdeye değsin (tek parça)
-            for d in np.arange(0.4, 3.01, 0.2):
-                kapa = g.offset(d, H.J).offset(-d, H.J)
-                if len(kapa.decompose()) == 1:
-                    g = kapa
-                    break
+        g = _noktali(f, ch, cap)
         if out is None:
             out, son = g, g
             continue
         g = g.translate((son.bounds()[2] + 3.0 - g.bounds()[0], 0.0))
-        g = _temas(son, g, (-1.0, 0.0), esik)
+        g = _temas(son, g, (-1.0, 0.0), esik if aralik is None else 0.01)
+        if aralik is not None:
+            g = g.translate((aralik, 0.0))
         out, son = out + g, g
     b = out.bounds()
     return out.translate((-(b[0] + b[2]) / 2, 0.0))
+
+
+def alt_swoosh(kelime, ust_pay=1.6):
+    """Kelimenin altına yapışık kırmızı swoosh: üst kenarı düz (bütün harflerin tabanına değer), altı solda kalın,
+    sağa doğru incelir; altında ikinci küçük kanat."""
+    b = kelime.bounds()
+    x0, x1, ust = b[0] - 3.0, b[2] + 7.0, b[1] + ust_pay
+    u = np.linspace(0.0, 1.0, 60)
+    x = x0 + (x1 - x0) * u
+    w = np.where(u < 0.3, 3.4 + 2.8 * (u / 0.3) ** 0.7, 1.2 + 5.0 * ((1 - u) / 0.7) ** 0.9)
+    serit_ = A.polygon(list(zip(x, np.full_like(x, ust))) + list(zip(x[::-1], (ust - w)[::-1])))
+    ikinci = kanat(x0 + 5.0, x0 + 0.55 * (x1 - x0), ust - 8.6, ust - 5.0, 3.6, tepe=0.45)
+    return A.union(serit_, ikinci).offset(-0.3, H.J).offset(0.3, H.J)
 
 
 def _ust_uste(ust, alt_, esik):
@@ -298,9 +319,8 @@ def soylu():
     aci, cap = 4.0, 11.0
     s1 = yapisik_kelime(f, "SOYLU", cap)
     s2 = _ust_uste(s1, yapisik_kelime(f, "OTO", cap), 1.2)
-    s3 = _ust_uste(s2, yapisik_kelime(f, "LASTİK", cap), 1.2)
-    sw = A.union(kanat(-24.0, 25.0, -6.4, 0.0, 5.0), kanat(-16.0, 8.0, -9.0, -3.6, 3.4, tepe=0.45))
-    sw = _ust_uste(s3, sw, 2.0)
+    s3 = _ust_uste(s2, yapisik_kelime(f, "LASTİK", cap, aralik=0.9), 1.2)   # LASTİK harfleri ayrı (K okunur)
+    sw = alt_swoosh(s3)                                       # LASTİK'in harflerini alttan birleştirir
     hepsi = A.union(s1, s2, s3, sw)
     b = hepsi.bounds()
     k = min(1.0, 52.0 / (b[2] - b[0]))                        # en çok 52 mm en
