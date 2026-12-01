@@ -308,10 +308,10 @@ def hoparlor(rozet_ust, size=900):
         x, y = c + (Rg + 18 * s) * math.cos(math.radians(a)), c + (Rg + 18 * s) * math.sin(math.radians(a))
         dr.ellipse((x - 3 * s, y - 3 * s, x + 3 * s, y + 3 * s), fill=(250, 250, 250))
     rz = A.fit_into(rozet_ust, int(1.45 * Rg), int(1.45 * Rg))
-    gol = Image.new("L", (W, W), 0)
-    ImageDraw.Draw(gol).ellipse((c - rz.width / 2 + 10 * s, c - rz.height / 2 + 16 * s, c + rz.width / 2 + 10 * s,
-                                 c + rz.height / 2 + 16 * s), fill=170)
-    gol = gol.filter(ImageFilter.GaussianBlur(14 * s))
+    gol = Image.new("L", (W, W), 0)                         # gölge rozetin kendi biçiminde (yuvarlak değil)
+    gol.paste(rz.getchannel("A").point(lambda v: 150 if v > 20 else 0),
+              (int(c - rz.width / 2 + 8 * s), int(c - rz.height / 2 + 12 * s)))
+    gol = gol.filter(ImageFilter.GaussianBlur(8 * s))
     im = Image.composite(Image.new("RGB", (W, W), (0, 0, 0)), im, gol)
     im.paste(rz, (int(c - rz.width / 2), int(c - rz.height / 2)), rz)
     return im.resize((size, size), Image.LANCZOS)

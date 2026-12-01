@@ -329,7 +329,7 @@ def main():
     im = Image.new("RGB", (W, 1500), (14, 14, 16))
     dr = ImageDraw.Draw(im)
     dr.text((60, 40), "HOPARLÖR ROZETLERİ · ÖRNEKLERİN 3D BASKI HÂLİ", font=K.fnt(44), fill=(245, 245, 245))
-    dr.text((62, 104), "Ø70 mm · siyah gövde, renkli kabartma · ızgaranın ortasına çift taraflı bantla yapıştırılır",
+    dr.text((62, 104), "Renkli kabartma, tek parça · ızgaranın ortasına çift taraflı bantla yapıştırılır",
             font=K.fnt(24), fill=(190, 190, 196))
     for k, (r, u) in enumerate(zip(hepsi, ust)):
         hp = H.hoparlor(u, 500)
