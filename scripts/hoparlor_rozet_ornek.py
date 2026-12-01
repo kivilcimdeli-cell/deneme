@@ -236,9 +236,11 @@ def onizle(r, path, k=14):
 
 
 def harf(ch):
-    r = H.Rozet(f"ornek_{ch.lower()}", f"{ch} harfi", f"Gümüş, eğik, kalın {ch}; altında kırmızı çift kanatlı swoosh "
-                "(örnekteki gibi).")
-    sw = A.union(kanat(-26.0, 25.0, -19.0, -9.0, 6.4), kanat(-17.0, 7.0, -23.5, -16.5, 4.4, tepe=0.45))
+    """Zeminsiz: gümüş eğik harf ve altına değen kırmızı swoosh, tek parça; üstü pahlı kabartma."""
+    r = H.Rozet(f"ornek_{ch.lower()}", f"{ch} harfi", f"Gümüş, eğik, kalın {ch}; altında kırmızı çift kanatlı swoosh. "
+                "Zemin yok: harf ve swoosh alçak köprüyle birleşik, tek parça.")
+    r.serbest = True
+    sw = A.union(kanat(-26.0, 25.0, -19.0, -10.4, 6.4), kanat(-17.0, 7.0, -23.0, -16.4, 4.4, tepe=0.45))
     r.ekle(sw, RED, 0.8)
     f = A.Font("Archivo-ExpandedBold.ttf")
     r.ekle(H.yazi(ch, 31, 0.5, 6.5, font=f, egik=0.24), SILVER, 1.4)
@@ -247,17 +249,20 @@ def harf(ch):
 
 def soylu():
     """Örnekteki orta rozet: SOYLU / OTO (kırmızı) / LASTİK üç satır, kalın eğik yazı, altında kırmızı swoosh; hepsi
-    sağa doğru hafif yükselir."""
+    sağa doğru hafif yükselir. Zemin yok: aradaki dar boşluklar alçak gümüş köprüyle dolar, tek parça."""
     r = H.Rozet("ornek_soylu", "SOYLU OTO LASTİK", "Üç satır kalın eğik yazı: gümüş SOYLU ve LASTİK, kırmızı OTO; altında "
-                "kırmızı çift kanatlı swoosh (örnekteki gibi).")
+                "kırmızı swoosh. Zemin yok: harfler alçak köprüyle birleşik, tek parça.")
+    r.serbest = True
     f = A.Font("Poppins-ExtraBoldItalic.ttf")
-    aci = 4.0
-    satirlar = [("SOYLU", 13.6, SILVER), ("OTO", 1.2, RED), ("LASTİK", -11.2, SILVER)]
-    cap = min(f.fit_cap(t, 10.6, 49.0, 0.1) for t, _, _ in satirlar)
-    sw = A.union(kanat(-23.0, 24.0, -23.0, -16.5, 4.8), kanat(-15.0, 8.0, -26.0, -21.0, 3.2, tepe=0.45))
-    r.ekle(H.dondur(sw, aci), RED, 0.8)
+    aci, iz = 4.0, 0.0
+    cap = min(f.fit_cap(t, 11.0, 50.0, iz) for t in ("SOYLU", "OTO", "LASTİK"))
+    adim = cap + 2.2                                          # İ noktası OTO'ya değmesin
+    satirlar = [("SOYLU", adim, SILVER), ("OTO", 0.0, RED), ("LASTİK", -adim, SILVER)]
+    alt = -adim - cap / 2                                     # LASTİK'in taban çizgisi
+    sw = A.union(kanat(-23.0, 24.0, alt - 6.4, alt - 1.4, 5.0), kanat(-15.0, 8.0, alt - 9.0, alt - 4.6, 3.4, tepe=0.45))
+    r.ekle(H.dondur(sw.translate((0, 3.0)), aci), RED, 0.8)
     for t, y, col in satirlar:
-        r.ekle(H.dondur(f.text(t, cap, 0.0, y, align="c", valign="m", tracking=0.1), aci), col, 1.4)
+        r.ekle(H.dondur(f.text(t, cap, 0.0, y + 3.0, align="c", valign="m", tracking=iz), aci), col, 1.4)
     return r
 
 

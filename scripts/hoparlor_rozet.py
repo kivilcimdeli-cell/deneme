@@ -34,6 +34,9 @@ AD = {BLACK: "siyah", WHITE: "beyaz", RED: "kırmızı"}
 D = 70.0
 R0 = D / 2
 GOVDE, CERCEVE = 3.0, 0.6
+SERBEST_H = 3.4                                     # zeminsiz yazı: gövde yüksekliği (+0,6 mm pah = 4 mm)
+KOPRU_H = 1.2                                       # zeminsiz yazıda harfleri birleştiren alçak köprü
+KOPRU_RENK = BLACK                                  # siyah: hoparlörün siyah ızgarasında görünmez, yalnız yazı görünür
 ICI = R0 - 2.6                                      # öğeler bu çemberin içinde (çerçeve 1,6 mm + pay)
 
 
@@ -95,6 +98,7 @@ class Rozet:
         self.key, self.ad, self.aciklama = key, ad, aciklama
         self.ogeler = []                             # [(şekil, renk, kabartma mm)]; sonraki öncekinin üstüne
         self.taban = None                            # None: Ø70 yuvarlak; yoksa figürün kendi silueti (kesik rozet)
+        self.serbest = False                         # True: zemin yok, yalnız yazı ve şekiller (tek parça, pahlı üst)
 
     def ekle(self, cs, col, h=1.0):
         self.ogeler.append((cs, col, h))
@@ -112,6 +116,11 @@ class Rozet:
     def kontrol(self):
         sorun = []
         ic = disk(ICI + 0.4) if self.taban is None else self.taban.offset(-0.9, J)
+        if self.serbest:                             # zeminsiz: köprülerle tek parça olmalı
+            ic = disk(R0 + 6.0)
+            _, g = self.kopru()
+            if g is None:
+                sorun.append("köprülerle tek parça olmuyor")
         for i, (cs, col, h) in enumerate(self.cozumle()):
             if (cs - ic).area() > 0.05:
                 sorun.append(f"öğe {i} rozetten taşıyor")
@@ -121,7 +130,27 @@ class Rozet:
                 sorun.append(f"öğe {i} ({AD[col]}) 0,6 mm'den ince {alan:.1f} mm²")
         return sorun
 
+    def kopru(self):
+        """Zeminsiz yazıda harfler ve satırlar arasındaki boşlukları dolduran alçak bağlantı (kapama: dış hat değişmez,
+        yalnız aradaki dar boşluklar dolar). En küçük yeterli genişlikle; döner (köprü şekli, g mm)."""
+        U = A.union(*[cs for cs, _, _ in self.cozumle()])
+        for g in np.arange(0.6, 4.01, 0.2):
+            Kp = U.offset(g, J).offset(-g, J) + U
+            if len([q for q in Kp.decompose() if q.area() > 1.0]) == 1:
+                return Kp - U, round(float(g), 1)
+        return A.empty(), None
+
     def katilar(self):
+        if self.serbest:                             # zeminsiz yazı: 3,2 mm gövde + iki basamak pah (kabartma görünüşü)
+            kp, _ = self.kopru()
+            out = [(m3.Manifold.extrude(kp, KOPRU_H), KOPRU_RENK)] if kp.area() > 0.05 else []
+            for cs, col, h in self.cozumle():
+                m = m3.Manifold.extrude(cs, SERBEST_H)
+                kat = cs.offset(-0.4, J)                                   # tek basamak pah
+                if kat.area() > 0.5:
+                    m = m + m3.Manifold.extrude(kat, 0.6).translate((0, 0, SERBEST_H))
+                out.append((m, col))
+            return out
         if self.taban is not None:                   # kesik rozet: siluet, kenarda ince siyah çerçeve
             out = [(m3.Manifold.extrude(self.taban, GOVDE), BLACK)]
             ic = self.taban.offset(-0.9, J)
@@ -135,7 +164,8 @@ class Rozet:
         return out
 
     def renkler(self):
-        return sorted({col for _, col, _ in self.ogeler} | {BLACK}, key=lambda c: list(AD).index(c))
+        renk = {col for _, col, _ in self.ogeler} | {BLACK}
+        return sorted(renk, key=lambda c: list(AD).index(c))
 
 
 # ---------------------------------------------------------------- 10 öneri
@@ -292,7 +322,10 @@ def sayfa(r, i):
     dr = ImageDraw.Draw(cv)
     dr.text((40, 26), f"{i:02d}  {r.ad.upper()}", fill=(24, 26, 30), font=K.fnt(34))
     dr.text((40, 72), r.aciklama, fill=(96, 100, 110), font=K.fnt(20))
-    if r.taban is None:
+    if r.serbest:
+        b_ = A.union(*[cs for cs, _, _ in r.cozumle()]).bounds()
+        olcu = f"{b_[2] - b_[0]:.0f} × {b_[3] - b_[1]:.0f} × {SERBEST_H + 0.6:.1f} mm"
+    elif r.taban is None:
         olcu = f"Ø{D:.0f} × {GOVDE + 1.2:.1f} mm"
     else:
         b_ = r.taban.bounds()
