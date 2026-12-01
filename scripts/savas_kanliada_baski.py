@@ -3,16 +3,16 @@
 Müşteri: 22'yi beğendi; logo ve ad ortalansın, ön yüze hafif kabartma, ölçüyü detaylar kaybolmayacak biçimde ayarla;
 arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
 
-  * Ölçü 40 × 60 mm (katalogda 32 × 48): SK işaretinin pencere ızgarası, çatı ile harfler arası boşluk ve SAVAŞ /
+  * Ölçü 36 × 54 mm (katalogda 32 × 48; ilk baskı dosyası 40 × 60 idi, müşteri bir tık küçülttü): SK işaretinin pencere ızgarası, çatı ile harfler arası boşluk ve SAVAŞ /
     KANLIADA yazısı 0,4 nozulla net basılsın diye büyütüldü (yeniden çizildi, ölçeklenmedi).
   * Ön yüz: ince beyaz çerçeve, ortada SK işareti ve iki satır SAVAŞ / KANLIADA; deliğin altındaki alanın tam
-    ortasında. Hepsi 0,6 mm (3 katman) hafif kabartma.
-  * Arka yüz (tablaya bakan): çerçeve ve iki telefon, her biri iki satır büyük rakam, arada çatılı çizgi; logo yok
+    ortasında. Hepsi 1,0 mm (5 katman) kabartma.
+  * Arka yüz (tablaya bakan): çerçeve ve iki telefon, her biri iki satır büyük rakam, arada düz çizgi; logo yok
     (küçük logo baskıda seçilmez). Hepsi beyaz, ilk 3 katmanda gömme (düz, keskin). Tek renk: filament değişimi az.
   * Gövde 3,2 mm antrasit (PLA Basic Dark Gray), kenarlarda 3 katmanlık pah. Beyaz (PLA Basic White) ve kırmızı (Elas
     PLA). Nozullar en az filament değişimi verecek biçimde seçilir. Bambu standart 0,20 mm, Textured PEI.
 
-Çıktı : anahtarlik/savas_kanliada/baski/kunye_x2d.3mf (tek), kunye_x2d_tabla.3mf (dolu tabla, 12 adet),
+Çıktı : anahtarlik/savas_kanliada/baski/kunye_x2d.3mf (tek), kunye_x2d_tabla.3mf (dolu tabla, 22 adet),
         onizleme.png, tabla_onizleme.png
 Kullanım: python3 scripts/savas_kanliada_baski.py
 """
@@ -30,7 +30,7 @@ import galeri_isik_anahtarlik as G  # noqa: E402
 import savas_kanliada_anahtarlik as S  # noqa: E402
 
 OUT_DIR = os.path.join(S.OUT_DIR, "baski")
-W, H = 40.0, 60.0
+W, H = 36.0, 54.0
 TELEFON = ("0506 101 68 98", "0544 664 07 54")
 ANT = 10                                                   # renk kimliği: antrasit
 A.COLOURS[ANT] = "#545454"                                 # Bambu PLA Basic Dark Gray
@@ -50,8 +50,8 @@ J = m3.JoinType.Round
 
 
 def kunye():
-    tag = A.rrect(W, H, 8.5)
-    hole = (0.0, H / 2 - 7.6)
+    tag = A.rrect(W, H, 7.6)
+    hole = (0.0, H / 2 - 7.0)
     c = S.card("22_kunye", "Künye", "Künye; ince beyaz çerçeve, ortada SK ve SAVAŞ / KANLIADA. Arkada iki telefon.",
                tag, hole, body=S.ANT)
     cerceve = (A.outline(tag, 1.0, inset=2.0) - A.circle(S.HOLE_R + 3.6, *hole)).offset(-0.35, J).offset(0.35, J)
@@ -72,7 +72,8 @@ def kunye():
         blok += [(yaz(ust, y), S.WHITE), (yaz(alt_, y - cap - ara), S.WHITE)]
         y -= 2 * cap + ara
         if k == 0:
-            blok.append((S.rule(-12.0, 12.0, y + cap / 2 - kural / 2 - 0.4), S.WHITE))
+            yc = y + cap / 2 - kural / 2 - 0.4                                  # düz çizgi (çatısız)
+            blok.append((A.rect(-11.0, yc - 0.45, 11.0, yc + 0.45), S.WHITE))
             y -= kural
     alan_arka = (-W / 2 + 5.0, -H / 2 + 5.0, W / 2 - 5.0, hole[1] - S.HOLE_R - 4.2)
     c.back += [(cerceve, S.WHITE)] + G.place(blok, 0.0, (alan_arka[1] + alan_arka[3]) / 2)
@@ -81,7 +82,7 @@ def kunye():
 
 
 def anahtarlik(dolu=False):
-    kc = P.Keychain(kunye(), keep_back_colours=True, raise_h=0.6)
+    kc = P.Keychain(kunye(), keep_back_colours=True, raise_h=1.0)
     kc.key = "kunye_x2d" + ("_tabla" if dolu else "")
     kc.title = "SAVAS_KANLIADA_kunye" + ("_tabla" if dolu else "")
     grup = kc.colour_changes()[0]                          # en az değişimli nozul gruplaması
@@ -92,12 +93,21 @@ def anahtarlik(dolu=False):
     kc.object_settings = {"enable_support": "0"}
     kc.project_overrides = {"curr_bed_type": "Textured PEI Plate"}
     kc.instances = None
-    if dolu:                                               # 3 sıra × 4 sütun, iki nozulun ortak alanında; kule sağda
-        gap = 4.0
-        x0 = KK.X_AUX + 2.0
-        kc.instances = [(round(x0 + W / 2 + i * (W + gap), 2), round(10.0 + H / 2 + j * (H + gap), 2), 0)
-                        for j in range(3) for i in range(4)]
-        kc.tower_xy = (x0 + 4 * W + 3 * gap + 6.0, 10.0 + 1.5 * H + gap - 20.0)
+    if dolu:                                               # yan yatık (54 × 36), 4 sütun × 6 sıra, aralar 4 mm;
+        gap = 4.0                                          # prime kulesi sol arkada 2 yerin yerine
+        x0, y0 = KK.X_AUX + 1.0, 2.0
+        kc.tower_xy = (x0 + 7.0, y0 + 4 * (W + gap) + 11.0)
+        kule = (kc.tower_xy[0] - 5.0, kc.tower_xy[1] - 5.0, kc.tower_xy[0] + KK.TOWER + 5.0,
+                kc.tower_xy[1] + KK.TOWER + 5.0)
+        yerler = []
+        for j in range(6):
+            for i in range(4):
+                x, y = x0 + H / 2 + i * (H + gap), y0 + W / 2 + j * (W + gap)
+                kutu = (x - H / 2, y - W / 2, x + H / 2, y + W / 2)
+                if kutu[0] < kule[2] and kutu[2] > kule[0] and kutu[1] < kule[3] and kutu[3] > kule[1]:
+                    continue                                           # kulenin yeri
+                yerler.append((round(x, 2), round(y, 2), 90))
+        kc.instances = yerler
         kc.project_overrides = {"curr_bed_type": "Textured PEI Plate",
                                 "wipe_tower_x": [f"{kc.tower_xy[0]:g}"], "wipe_tower_y": [f"{kc.tower_xy[1]:g}"]}
     return kc
@@ -138,7 +148,7 @@ def main():
         else:
             yol = os.path.join(OUT_DIR, "onizleme.png")
             P.preview(kc, parts, filaments, yol,
-                      title="SAVAŞ KANLIADA · 22 KÜNYE · ANTRASİT · 40 × 60 mm – BASKIYA HAZIR")
+                      title="SAVAŞ KANLIADA · 22 KÜNYE · ANTRASİT · 36 × 54 mm – BASKIYA HAZIR")
             from PIL import Image, ImageDraw                   # alt satır: dosyadaki nozul ataması
             im = Image.open(yol)
             dr = ImageDraw.Draw(im)
