@@ -5,8 +5,9 @@ arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
 
   * Ölçü 36 × 54 mm (katalogda 32 × 48; ilk baskı dosyası 40 × 60 idi, müşteri bir tık küçülttü): SK işaretinin pencere ızgarası, çatı ile harfler arası boşluk ve SAVAŞ /
     KANLIADA yazısı 0,4 nozulla net basılsın diye büyütüldü (yeniden çizildi, ölçeklenmedi).
-  * Ön yüz: ince beyaz çerçeve, ortada SK işareti ve iki satır SAVAŞ / KANLIADA; deliğin altındaki alanın tam
-    ortasında. Hepsi 1,0 mm (5 katman) kabartma.
+  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA iç ene sığan en büyük boyda, üstte SK işareti çerçeveye 1 mm,
+    deliğe 2,6 mm kalana kadar büyütülür (çatının tepesi sağda: deliğin yanındaki boşluk kullanılır), yatayda
+    ortalı. Hepsi 1,0 mm (5 katman) kabartma.
   * Arka yüz (tablaya bakan): çerçeve ve iki telefon, her biri iki satır büyük rakam, arada düz çizgi; logo yok
     (küçük logo baskıda seçilmez). Hepsi beyaz, ilk 3 katmanda gömme (düz, keskin). Tek renk: filament değişimi az.
   * Gövde 3,2 mm antrasit (PLA Basic Dark Gray), kenarlarda 3 katmanlık pah. Beyaz (PLA Basic White) ve kırmızı (Elas
@@ -49,6 +50,36 @@ P.COL.update({S.ANT: ANT, S.WHITE: A.WHITE, S.RED: A.RED})
 J = m3.JoinType.Round
 
 
+def buyuk_logo(tag, hole, kenar=1.0, delik_payi=2.6):
+    """Ön yüz: altta SAVAŞ / KANLIADA çerçevenin iç enine sığan en büyük boyda; üstte SK işareti, kalan boşluğa
+    (deliğe `delik_payi`, çerçeveye `kenar` mm kalana kadar) sığan en büyük boyda. Çatının tepesi sağda olduğundan
+    işaret deliğin yanlarına kadar çıkar. Hepsi yatayda ortalı."""
+    ic = tag.offset(-(2.0 + 1.0 + kenar), J)                   # çerçevenin iç kenarından kenar kadar içeride
+    yasak = A.circle(S.HOLE_R + delik_payi, *hole)
+    gen = W - 2 * (3.0 + kenar) - 0.6
+    alt = -H / 2 + 3.0 + kenar + 0.8
+    a2, c = S.ad_sigdir("KANLIADA", 6.0, gen)
+    a1, c = S.ad_sigdir("SAVAŞ", c, gen)
+    a2, _ = S.ad_sigdir("KANLIADA", c, gen)
+    a2 = a2.translate((0.0, alt - a2.bounds()[1]))
+    a1 = a1.translate((0.0, a2.bounds()[3] + 0.75 * c - a1.bounds()[1]))
+    adlar = [(a1, S.DARK["ad"]), (a2, S.DARK["ad"])]
+    taban = a1.bounds()[3] + max(1.0, 0.3 * c)                  # işaretin alt sınırı
+
+    def isaret(h):
+        it = S.sk_mark(h, 0.0, 0.0, S.DARK)
+        b = A.union(*[cs for cs, _ in it]).bounds()
+        it = [(cs.translate((-(b[0] + b[2]) / 2, taban - b[1])), col) for cs, col in it]
+        u = A.union(*[cs for cs, _ in it])
+        return it if (u - ic).area() < 1e-3 and (u ^ yasak).area() < 1e-3 else None
+
+    lo, hi = 6.0, 40.0
+    for _ in range(24):                                         # sığan en büyük işaret
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if isaret(mid) else (lo, mid)
+    return isaret(lo) + adlar
+
+
 def kunye():
     tag = A.rrect(W, H, 7.6)
     hole = (0.0, H / 2 - 7.0)
@@ -56,8 +87,7 @@ def kunye():
                tag, hole, body=S.ANT)
     cerceve = (A.outline(tag, 1.0, inset=2.0) - A.circle(S.HOLE_R + 3.6, *hole)).offset(-0.35, J).offset(0.35, J)
     c.front += [(cerceve, S.WHITE)]
-    alan = (-W / 2 + 5.0, -H / 2 + 5.0, W / 2 - 5.0, hole[1] - S.HOLE_R - 4.2)     # deliğin altı, çerçevenin içi
-    c.front += G.fit(lambda R: S.stack(R, S.DARK, iki=True), alan)[0]               # kutunun tam ortasında
+    c.front += buyuk_logo(tag, hole)
     # arka yüz (arkadan bakınca okunur hâli): yalnız iki telefon, her biri iki satır (büyük rakam), arada çatılı çizgi.
     # Logo yok: bu boyda arkadaki küçük logo baskıda seçilmez (müşteri).
     f = A.Font("Oswald-Bold.ttf")                         # dar ve kalın rakam: aynı enle daha büyük (6 mm)
