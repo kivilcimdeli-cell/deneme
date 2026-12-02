@@ -6,7 +6,8 @@ arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
   * Ölçü 28,75 × 49,5 × 3,8 mm: Fırat Tuygun anahtarlığıyla aynı (gövde 2,6 mm, ön kabartma 1,2 mm, arka gömme
     0,6 mm; müşteri: 36 × 54 × 4,2 çok büyük ve kalındı). Ø4,4 delik üstte, köşe yarıçapı 6 mm.
   * Ön yüz: ince beyaz çerçeve; SK işareti ve altında SAVAŞ / KANLIADA (Bebas Neue, iç ene sığan en büyük boy,
-    ~4,7 mm: ilk baskıda Poppins 2,9 mm okunmuyordu). İşaret ve yazı birlikte yukarı alınır: deliğin altındaki
+    ~4,5 mm: ilk baskıda Poppins 2,9 mm okunmuyordu). Harfler dıştan 0,13 mm kalın (çizgi ~1 mm, içler aynı),
+    aralar en az 0,6 mm; pencere tek parça ve çatıya bağlı (ayrı küçük kareler 1,2 mm kabartmada kopuyordu). İşaret ve yazı birlikte yukarı alınır: deliğin altındaki
     boşluk ile alttaki boşluk eşit (ilk baskıda logo aşağıda kalmıştı). Çatının sol bacağı düz.
   * Arka yüz (tablaya bakan): iki telefon, her biri iki satır büyük rakam (Bebas Neue: dar ama içleri açık, geniş aralık), arada düz
     çizgi; çerçeve ve logo yok (rakamlar büyük kalsın). Beyaz, ilk 3 katmanda gömme. İlk katman ince hat (0,42)
@@ -59,6 +60,8 @@ J = m3.JoinType.Round
 #  * Üst kabuk 6 katman: 1,2 mm kabartmanın tamamı dolu katman. Ütüleme YOK (müşteri istemiyor).
 #  * Duvar üstünden geçmeyen hareket (yüzde ip çekmesi azalır); kademeli dikiş.
 #  * Arka yüz rakamları ilk katmanda: ince hat (0,42) ve yavaş ilk katman.
+# küçük kabartma katmanları çabuk biter: katman en az 12 s sürsün (profilde 8), plastik soğuyup oturarak basılsın
+PLA = dict(A.GENERIC_PLA, slow_down_layer_time="12")
 NET_X2D = {
     "wall_generator": "arachne", "precise_outer_wall": "1", "reduce_crossing_wall": "1",
     "outer_wall_speed": ["60", "60", "60", "60"], "outer_wall_acceleration": ["2000", "2000", "1000", "1000"],
@@ -84,12 +87,37 @@ def duz_cati(items, h):
     cati = cati + ((cati ^ sol).hull() ^ sol)                 # sol bacak düz bant: uçtaki basamak dolar
     r = max(0.35, 0.018 * h)
     cati = cati.offset(r, J).offset(-2 * r, J).offset(r, J)
-    beyaz = A.union(cati, *parca[1:])
+    pencere = A.empty()
+    if len(parca) > 1:                                          # pencere: 4 ayrı küçük kare yerine tek parça (beyaz
+        wb = A.union(*parca[1:]).bounds()                       # çerçeve + artı, camlar gri). 0,9 mm'lik kareler
+        wx, wy = (wb[0] + wb[2]) / 2, (wb[1] + wb[3]) / 2      # 1,2 mm kabartmada tek tek kopuyordu (müşteri)
+        t, g = PENCERE
+        w = 3 * t + 2 * g
+        pencere = A.rect(wx - w / 2, wy - w / 2, wx + w / 2, wy + w / 2)
+        for i in (0, 1):
+            for j in (0, 1):
+                x, y = wx - w / 2 + t + i * (t + g), wy - w / 2 + t + j * (t + g)
+                pencere = pencere - A.rect(x, y, x + g, y + g)
+    beyaz = A.union(cati, pencere)
     k = (k - beyaz.offset(max(0.7, 0.02 * h), J)).offset(-0.31, J).offset(0.31, J)
     return [(k, kc), (beyaz, bc)]
 
 
-def buyuk_logo(tag, hole, kenar=0.8, delik_payi=2.1, yukari=0.5):
+PENCERE = (0.6, 0.7)                                       # pencere çizgisi ve cam eni (mm)
+KALIN = 0.13                                               # ad yazısı dıştan kalınlaştırma (her yanda, mm)
+
+
+def dis_kalin(cs, d):
+    """Harfi yalnız dış kenarından `d` kalınlaştırır; iç boşluklar (A, D, Ş içleri) aynı boyda kalır. Bebas'ın
+    0,74–0,8 mm'lik çizgileri ~1,0 mm olur: 1,2 mm kabartmada kopmaz, iki duvarla düzgün basılır."""
+    b = cs.bounds()
+    kutu = A.rect(b[0] - 1.0, b[1] - 1.0, b[2] + 1.0, b[3] + 1.0)
+    icler = [q for q in (kutu - cs).decompose() if q.bounds()[0] > b[0] - 0.5 and q.bounds()[2] < b[2] + 0.5
+             and q.bounds()[1] > b[1] - 0.5 and q.bounds()[3] < b[3] + 0.5]
+    return cs.offset(d, J) - A.union(*icler) if icler else cs.offset(d, J)
+
+
+def buyuk_logo(tag, hole, kenar=0.6, delik_payi=2.1, yukari=0.5):
     """Ön yüz: SK işareti ve altında SAVAŞ / KANLIADA. Yazı çerçevenin iç enine sığan en büyük boyda; işaret
     yazının üstünde, çerçeveye `kenar` mm kalana kadar büyük. Sonra ikisi birlikte yukarı kaydırılır: kayabileceği
     yolun `yukari` kadarı (0,5: üstteki ve alttaki boşluk eşit; deliğe `delik_payi` mm kalır). Hepsi yatayda ortalı.
@@ -100,10 +128,28 @@ def buyuk_logo(tag, hole, kenar=0.8, delik_payi=2.1, yukari=0.5):
     gen = W - 2 * (C_IC + C_EN + kenar) - 0.6
     alt = -H / 2 + C_IC + C_EN + kenar + 1.6                           # çerçevenin yuvarlak köşelerinden uzak
     f = A.Font("BebasNeue-Regular.ttf")
-    iz = 0.25                                                   # harfler ayrık, okunaklı
-    c = f.fit_cap("KANLIADA", 8.0, gen, iz)
-    a1 = f.text("SAVAŞ", c, 0.0, 0.0, align="c", valign="m", tracking=iz)
-    a2 = f.text("KANLIADA", c, 0.0, 0.0, align="c", valign="m", tracking=iz)
+    iz = 0.2                                                    # kalınlaştırmadan sonra harf arası
+
+    def yaz(t, c, en_az=0.6):                                   # harfler arası en az `en_az` mm (K-A gibi çiftler
+        harf = sorted(dis_kalin(f.text(t, c, 0.0, 0.0, align="c", valign="m", tracking=iz + 2 * KALIN),
+                                KALIN).decompose(), key=lambda q: q.bounds()[0])     # yaklaşmasın: baskıda yapışır)
+        out, kay = [harf[0]], 0.0
+        for onceki, h in zip(harf, harf[1:]):
+            lo, hi = 0.0, 3.0
+            for _ in range(16):
+                m = (lo + hi) / 2
+                lo, hi = (lo, m) if not (onceki.offset(m / 2, J) ^ h.offset(m / 2, J)).is_empty() else (m, hi)
+            kay += max(0.0, en_az - lo)
+            out.append(h.translate((kay, 0.0)))
+        u = A.union(*out)
+        b = u.bounds()
+        return u.translate((-(b[0] + b[2]) / 2, 0.0))
+
+    c = f.fit_cap("KANLIADA", 8.0, gen - 2 * KALIN, iz + 2 * KALIN)
+    for _ in range(5):                                          # aralık açılınca ene yeniden sığdır
+        b = yaz("KANLIADA", c).bounds()
+        c *= min(1.0, gen / (b[2] - b[0]))
+    a1, a2 = yaz("SAVAŞ", c), yaz("KANLIADA", c)
     a2 = a2.translate((0.0, alt - a2.bounds()[1]))
     a1 = a1.translate((0.0, a2.bounds()[3] + 0.3 * c - a1.bounds()[1]))
     taban = a1.bounds()[3] + max(1.2, 0.3 * c)                  # işaretin alt sınırı
@@ -169,7 +215,7 @@ def anahtarlik(dolu=False):
     if grup[ANT] != 1:                                     # gövde (antrasit) ana nozulda: yardımcı Bowden ipliklenir
         grup = {f: 3 - n for f, n in grup.items()}
     kc.nozzle_map = grup
-    kc.filament_profiles = {c: A.GENERIC_PLA for c in (ANT, A.WHITE, A.RED)}
+    kc.filament_profiles = {c: PLA for c in (ANT, A.WHITE, A.RED)}
     kc.object_settings = {"enable_support": "0"}
     kc.project_overrides = dict(NET_X2D)
     kc.instances = None
