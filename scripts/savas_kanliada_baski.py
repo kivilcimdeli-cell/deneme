@@ -3,18 +3,18 @@
 Müşteri: 22'yi beğendi; logo ve ad ortalansın, ön yüze hafif kabartma, ölçüyü detaylar kaybolmayacak biçimde ayarla;
 arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
 
-  * Ölçü 36 × 54 mm (katalogda 32 × 48; ilk baskı dosyası 40 × 60 idi, müşteri bir tık küçülttü): SK işaretinin pencere ızgarası, çatı ile harfler arası boşluk ve SAVAŞ /
-    KANLIADA yazısı 0,4 nozulla net basılsın diye büyütüldü (yeniden çizildi, ölçeklenmedi).
-  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA (Poppins Bold, sık harf aralığı: A, D, Ş içleri açık) iç ene sığan en büyük
-    boyda; çatının sol bacağı düz (logodan kalan uç basamağı yok); üstte SK işareti çerçeveye 1 mm,
-    deliğe 2,6 mm kalana kadar büyütülür (çatının tepesi sağda: deliğin yanındaki boşluk kullanılır), yatayda
-    ortalı. Hepsi 1,0 mm (5 katman) kabartma.
-  * Arka yüz (tablaya bakan): çerçeve ve iki telefon, her biri iki satır büyük rakam, arada düz çizgi; logo yok
-    (küçük logo baskıda seçilmez). Hepsi beyaz, ilk 3 katmanda gömme (düz, keskin). Tek renk: filament değişimi az.
-  * Gövde 3,2 mm antrasit (PLA Basic Dark Gray), kenarlarda 3 katmanlık pah. Beyaz (PLA Basic White) ve kırmızı (Elas
-    PLA). Nozullar en az filament değişimi verecek biçimde seçilir. Bambu standart 0,20 mm, Textured PEI.
+  * Ölçü 28,75 × 49,5 × 3,8 mm: Fırat Tuygun anahtarlığıyla aynı (gövde 2,6 mm, ön kabartma 1,2 mm, arka gömme
+    0,6 mm; müşteri: 36 × 54 × 4,2 çok büyük ve kalındı). Ø4,4 delik üstte, köşe yarıçapı 6 mm.
+  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA (Poppins Bold, sık harf aralığı) iç ene sığan en büyük
+    boyda; çatının sol bacağı düz; üstte SK işareti çerçeveye 0,8 mm, deliğe 2,1 mm kalana kadar büyütülür,
+    yatayda ortalı.
+  * Arka yüz (tablaya bakan): iki telefon, her biri iki satır büyük rakam (Bebas Neue: dar ama içleri açık, geniş aralık), arada düz
+    çizgi; çerçeve ve logo yok (rakamlar büyük kalsın). Beyaz, ilk 3 katmanda gömme. İlk katman ince hat (0,42)
+    ve yavaş: rakamlar net (varsayılan 0,5 hat rakam içlerini kapatıp bulanık gösteriyordu).
+  * Gövde antrasit (PLA Basic Dark Gray), beyaz (PLA Basic White), kırmızı (Elas PLA). Nozullar en az filament
+    değişimi verecek biçimde seçilir. Bambu standart 0,20 mm, Textured PEI.
 
-Çıktı : anahtarlik/savas_kanliada/baski/kunye_x2d.3mf (tek), kunye_x2d_tabla.3mf (dolu tabla, 22 adet),
+Çıktı : anahtarlik/savas_kanliada/baski/kunye_x2d.3mf (tek), kunye_x2d_tabla.3mf (dolu tabla, Fırat'ınki gibi 27 adet),
         onizleme.png, tabla_onizleme.png
 Kullanım: python3 scripts/savas_kanliada_baski.py
 """
@@ -33,7 +33,9 @@ import galeri_isik_anahtarlik as G  # noqa: E402
 import savas_kanliada_anahtarlik as S  # noqa: E402
 
 OUT_DIR = os.path.join(S.OUT_DIR, "baski")
-W, H = 36.0, 54.0
+W, H = 28.75, 49.5                                         # Fırat Tuygun kartıyla aynı ayak izi (dikey)
+KOSE, DELIK_Y = 6.0, 5.6                                   # köşe yarıçapı; deliğin üst kenardan uzaklığı
+C_IC, C_EN = 1.6, 0.8                                      # çerçeve: kenardan içeri, çizgi eni
 TELEFON = ("0506 101 68 98", "0544 664 07 54")
 ANT = 10                                                   # renk kimliği: antrasit
 A.COLOURS[ANT] = "#545454"                                 # Bambu PLA Basic Dark Gray
@@ -50,6 +52,10 @@ for _i in range(ANT):
 A.FLUSH[ANT - 1][ANT - 1] = 0
 P.COL.update({S.ANT: ANT, S.WHITE: A.WHITE, S.RED: A.RED})
 J = m3.JoinType.Round
+# arka yüz rakamları ilk katmanda basılır: ince hat (0,42; varsayılan 0,5 harf içlerini doldurup yazıyı bulanık
+# gösteriyordu) ve yavaş ilk katman (Fırat Tuygun dosyasındaki net yazı ayarı)
+NET_ILK = {k: KK.NET_YAZI[k] for k in ("initial_layer_line_width", "initial_layer_speed", "initial_layer_infill_speed",
+                                         "elefant_foot_compensation", "curr_bed_type")}
 
 
 def duz_cati(items, h):
@@ -70,14 +76,14 @@ def duz_cati(items, h):
     return [(k, kc), (beyaz, bc)]
 
 
-def buyuk_logo(tag, hole, kenar=1.0, delik_payi=2.6):
+def buyuk_logo(tag, hole, kenar=0.8, delik_payi=2.1):
     """Ön yüz: altta SAVAŞ / KANLIADA çerçevenin iç enine sığan en büyük boyda; üstte SK işareti, kalan boşluğa
     (deliğe `delik_payi`, çerçeveye `kenar` mm kalana kadar) sığan en büyük boyda. Çatının tepesi sağda olduğundan
     işaret deliğin yanlarına kadar çıkar. Hepsi yatayda ortalı."""
-    ic = tag.offset(-(2.0 + 1.0 + kenar), J)                   # çerçevenin iç kenarından kenar kadar içeride
+    ic = tag.offset(-(C_IC + C_EN + kenar), J)                   # çerçevenin iç kenarından kenar kadar içeride
     yasak = A.circle(S.HOLE_R + delik_payi, *hole)
-    gen = W - 2 * (3.0 + kenar) - 0.6
-    alt = -H / 2 + 3.0 + kenar + 2.0                           # çerçevenin yuvarlak köşelerinden uzak
+    gen = W - 2 * (C_IC + C_EN + kenar) - 0.6
+    alt = -H / 2 + C_IC + C_EN + kenar + 1.6                           # çerçevenin yuvarlak köşelerinden uzak
     f = A.Font("Poppins-Bold.ttf")                          # A, D, Ş içleri açık kalsın (ExtraBold + kalınlaştırmada
     iz = 0.12                                               # A'nın içi ~0,2 mm idi; Bold'da ~0,65 mm, çizgi ~0,85)
     c = f.fit_cap("KANLIADA", 6.0, gen, iz)                 # harfler sık (müşteri: birbirine yaklaşsın)
@@ -103,21 +109,22 @@ def buyuk_logo(tag, hole, kenar=1.0, delik_payi=2.6):
 
 
 def kunye():
-    tag = A.rrect(W, H, 7.6)
-    hole = (0.0, H / 2 - 7.0)
+    tag = A.rrect(W, H, KOSE)
+    hole = (0.0, H / 2 - DELIK_Y)
     c = S.card("22_kunye", "Künye", "Künye; ince beyaz çerçeve, ortada SK ve SAVAŞ / KANLIADA. Arkada iki telefon.",
                tag, hole, body=S.ANT)
-    cerceve = (A.outline(tag, 1.0, inset=2.0) - A.circle(S.HOLE_R + 3.6, *hole)).offset(-0.35, J).offset(0.35, J)
+    cerceve = (A.outline(tag, C_EN, inset=C_IC) - A.circle(S.HOLE_R + 2.9, *hole)).offset(-0.3, J).offset(0.3, J)
     c.front += [(cerceve, S.WHITE)]
     c.front += buyuk_logo(tag, hole)
-    # arka yüz (arkadan bakınca okunur hâli): yalnız iki telefon, her biri iki satır (büyük rakam), arada çatılı çizgi.
+    # arka yüz (arkadan bakınca okunur hâli): yalnız iki telefon, her biri iki satır (büyük rakam), arada düz çizgi.
     # Logo yok: bu boyda arkadaki küçük logo baskıda seçilmez (müşteri).
-    f = A.Font("Oswald-Bold.ttf")                         # dar ve kalın rakam: aynı enle daha büyük (6 mm)
+    f = A.Font("BebasNeue-Regular.ttf")                   # dar, kalın, içleri açık rakam (Oswald Bold içleri 0,5 mm: baskıda kapanıyordu)
     satir = [t.rsplit(" ", 2) for t in TELEFON]                                  # "0506 101" / "68 98"
     satir = [(a_, b_ + " " + c_) for a_, b_, c_ in satir]
-    gen = W - 8.5
-    cap = min(7.0, min(f.fit_cap(t, 7.0, gen, 0.3) for ab in satir for t in ab))
-    yaz = lambda t, y: f.text(t, cap, 0.0, y, align="c", valign="m", tracking=0.3)  # noqa: E731
+    gen = W - 4.4                                          # kenardan 2,2 mm içeride
+    cap = min(7.0, min(f.fit_cap(t, 7.0, gen, 0.45) for ab in satir for t in ab))
+    yaz = lambda t, y: f.text(t, cap, 0.0, y, align="c", valign="m", tracking=0.45).offset(-0.05, J)  # noqa: E731
+    # 0,05 mm incelt: rakam içleri ~0,9 mm, çizgi ~1,0 mm (0,42 hatla iki tur duvar) -> ilk katmanda kapanmaz
     ara, kural = 0.55 * cap, 2.4 * cap / 2 + 1.6                                  # satır arası, çizgi payı
     blok, y = [], 0.0
     for k, (ust, alt_) in enumerate(satir):
@@ -125,16 +132,16 @@ def kunye():
         y -= 2 * cap + ara
         if k == 0:
             yc = y + cap / 2 - kural / 2 - 0.4                                  # düz çizgi (çatısız)
-            blok.append((A.rect(-11.0, yc - 0.45, 11.0, yc + 0.45), S.WHITE))
+            blok.append((A.rect(-(W / 2 - 7.0), yc - 0.4, W / 2 - 7.0, yc + 0.4), S.WHITE))
             y -= kural
-    alan_arka = (-W / 2 + 5.0, -H / 2 + 5.0, W / 2 - 5.0, hole[1] - S.HOLE_R - 4.2)
-    c.back += [(cerceve, S.WHITE)] + G.place(blok, 0.0, (alan_arka[1] + alan_arka[3]) / 2)
+    alan_arka = (-W / 2 + 2.2, -H / 2 + 2.5, W / 2 - 2.2, hole[1] - S.HOLE_R - 2.0)
+    c.back += G.place(blok, 0.0, (alan_arka[1] + alan_arka[3]) / 2)        # arkada çerçeve yok: rakamlar büyük
     c.arka_cap = cap
     return c
 
 
 def anahtarlik(dolu=False):
-    kc = P.Keychain(kunye(), keep_back_colours=True, raise_h=1.0)
+    kc = P.Keychain(kunye(), keep_back_colours=True, raise_h=1.2, body_h=2.6)   # Fırat Tuygun ile aynı
     kc.key = "kunye_x2d" + ("_tabla" if dolu else "")
     kc.title = "SAVAS_KANLIADA_kunye" + ("_tabla" if dolu else "")
     grup = kc.colour_changes()[0]                          # en az değişimli nozul gruplaması
@@ -143,25 +150,13 @@ def anahtarlik(dolu=False):
     kc.nozzle_map = grup
     kc.filament_profiles = {c: A.GENERIC_PLA for c in (ANT, A.WHITE, A.RED)}
     kc.object_settings = {"enable_support": "0"}
-    kc.project_overrides = {"curr_bed_type": "Textured PEI Plate"}
+    kc.project_overrides = dict(NET_ILK)
     kc.instances = None
-    if dolu:                                               # yan yatık (54 × 36), 4 sütun × 6 sıra, aralar 4 mm;
-        gap = 4.0                                          # prime kulesi sol arkada 2 yerin yerine
-        x0, y0 = KK.X_AUX + 1.0, 2.0
-        kc.tower_xy = (x0 + 7.0, y0 + 4 * (W + gap) + 11.0)
-        kule = (kc.tower_xy[0] - 5.0, kc.tower_xy[1] - 5.0, kc.tower_xy[0] + KK.TOWER + 5.0,
-                kc.tower_xy[1] + KK.TOWER + 5.0)
-        yerler = []
-        for j in range(6):
-            for i in range(4):
-                x, y = x0 + H / 2 + i * (H + gap), y0 + W / 2 + j * (W + gap)
-                kutu = (x - H / 2, y - W / 2, x + H / 2, y + W / 2)
-                if kutu[0] < kule[2] and kutu[2] > kule[0] and kutu[1] < kule[3] and kutu[3] > kule[1]:
-                    continue                                           # kulenin yeri
-                yerler.append((round(x, 2), round(y, 2), 90))
-        kc.instances = yerler
-        kc.project_overrides = {"curr_bed_type": "Textured PEI Plate",
-                                "wipe_tower_x": [f"{kc.tower_xy[0]:g}"], "wipe_tower_y": [f"{kc.tower_xy[1]:g}"]}
+    if dolu:                                               # Fırat Tuygun tablasıyla aynı diziliş (27 adet):
+        # onun kartı yatık, bizimki dik: açılar 90° kaydırılır (onun 90° dik kartı bizde 0°)
+        kc.instances = [(x, y, 0 if a == 90 else 90) for x, y, a in KK.PLATE]
+        kc.tower_xy = KK.TOWER_XY
+        kc.project_overrides = dict(KK.TABLA, **NET_ILK)
     return kc
 
 
@@ -186,7 +181,6 @@ def main():
         print(f"  sağlam: {all(str(m.status()).endswith('NoError') for m in mans)}  örtüşme: {ortusme:.4f} mm³  "
               f"tek gövde: {len(birlesik.decompose()) == 1}  filament değişimi: {degisim} (~{yikama} mm³)")
         if dolu:
-            KK.TOWER_XY = kc.tower_xy
             print("  " + KK.plate_checks(kc, parts))
             yol = os.path.join(OUT_DIR, "tabla_onizleme.png")
             KK.plate_preview(kc, parts, yol)
@@ -200,7 +194,7 @@ def main():
         else:
             yol = os.path.join(OUT_DIR, "onizleme.png")
             P.preview(kc, parts, filaments, yol,
-                      title="SAVAŞ KANLIADA · 22 KÜNYE · ANTRASİT · 36 × 54 mm – BASKIYA HAZIR")
+                      title="SAVAŞ KANLIADA · 22 KÜNYE · ANTRASİT · 28,75 × 49,5 mm – BASKIYA HAZIR")
             from PIL import Image, ImageDraw                   # alt satır: dosyadaki nozul ataması
             im = Image.open(yol)
             dr = ImageDraw.Draw(im)
