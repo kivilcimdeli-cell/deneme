@@ -5,14 +5,14 @@ arkada iki telefon: 0506 101 68 98 ve 0544 664 07 54.
 
   * Ölçü 28,75 × 49,5 × 3,8 mm: Fırat Tuygun anahtarlığıyla aynı (gövde 2,6 mm, ön kabartma 1,2 mm, arka gömme
     0,6 mm; müşteri: 36 × 54 × 4,2 çok büyük ve kalındı). Ø4,4 delik üstte, köşe yarıçapı 6 mm.
-  * Ön yüz: ince beyaz çerçeve; altta SAVAŞ / KANLIADA (Poppins Bold, sık harf aralığı) iç ene sığan en büyük
-    boyda; çatının sol bacağı düz; üstte SK işareti çerçeveye 0,8 mm, deliğe 2,1 mm kalana kadar büyütülür,
-    yatayda ortalı.
+  * Ön yüz: ince beyaz çerçeve; SK işareti ve altında SAVAŞ / KANLIADA (Bebas Neue, iç ene sığan en büyük boy,
+    ~4,7 mm: ilk baskıda Poppins 2,9 mm okunmuyordu). İşaret ve yazı birlikte yukarı alınır: deliğin altındaki
+    boşluk ile alttaki boşluk eşit (ilk baskıda logo aşağıda kalmıştı). Çatının sol bacağı düz.
   * Arka yüz (tablaya bakan): iki telefon, her biri iki satır büyük rakam (Bebas Neue: dar ama içleri açık, geniş aralık), arada düz
     çizgi; çerçeve ve logo yok (rakamlar büyük kalsın). Beyaz, ilk 3 katmanda gömme. İlk katman ince hat (0,42)
     ve yavaş: rakamlar net (varsayılan 0,5 hat rakam içlerini kapatıp bulanık gösteriyordu).
   * Gövde antrasit (PLA Basic Dark Gray), beyaz (PLA Basic White), kırmızı (Elas PLA). Nozullar en az filament
-    değişimi verecek biçimde seçilir. Bambu standart 0,20 mm, Textured PEI.
+    değişimi verecek biçimde seçilir. Bambu 0,20 mm Standard + net yazı ayarları (NET_X2D; ütüleme yok), Textured PEI.
 
 Çıktı : anahtarlik/savas_kanliada/baski/kunye_x2d.3mf (tek), kunye_x2d_tabla.3mf (dolu tabla, Fırat'ınki gibi 27 adet),
         onizleme.png, tabla_onizleme.png
@@ -52,10 +52,23 @@ for _i in range(ANT):
 A.FLUSH[ANT - 1][ANT - 1] = 0
 P.COL.update({S.ANT: ANT, S.WHITE: A.WHITE, S.RED: A.RED})
 J = m3.JoinType.Round
-# arka yüz rakamları ilk katmanda basılır: ince hat (0,42; varsayılan 0,5 harf içlerini doldurup yazıyı bulanık
-# gösteriyordu) ve yavaş ilk katman (Fırat Tuygun dosyasındaki net yazı ayarı)
-NET_ILK = {k: KK.NET_YAZI[k] for k in ("initial_layer_line_width", "initial_layer_speed", "initial_layer_infill_speed",
-                                         "elefant_foot_compensation", "curr_bed_type")}
+# Net yazı (X2D, 0,20 mm Standard üstüne; ilk baskıda ön yazıların üstü bozuk ve kenarları bulanıktı):
+#  * Arachne duvar: ince harf çizgilerini değişken enli duvarla doldurur; classic'te kalan boşluğu zikzak
+#    "gap fill" ile dolduruyordu (harf üstündeki bozukluk).
+#  * Dış duvar 60, üst yüz 80, boşluk dolgusu 60 mm/s, düşük ivme (Bambu'da 200 mm/s idi); hassas dış duvar.
+#  * Üst kabuk 6 katman: 1,2 mm kabartmanın tamamı dolu katman. Ütüleme YOK (müşteri istemiyor).
+#  * Duvar üstünden geçmeyen hareket (yüzde ip çekmesi azalır); kademeli dikiş.
+#  * Arka yüz rakamları ilk katmanda: ince hat (0,42) ve yavaş ilk katman.
+NET_X2D = {
+    "wall_generator": "arachne", "precise_outer_wall": "1", "reduce_crossing_wall": "1",
+    "outer_wall_speed": ["60", "60", "60", "60"], "outer_wall_acceleration": ["2000", "2000", "1000", "1000"],
+    "inner_wall_speed": ["120", "120", "120", "120"], "gap_infill_speed": ["60", "60", "60", "60"],
+    "top_surface_speed": ["80", "80", "80", "80"], "top_surface_acceleration": ["1000", "1000", "1000", "1000"],
+    "top_shell_layers": "6", "top_shell_thickness": "1.2", "seam_slope_type": "external",
+    "ironing_type": "no ironing",
+    **{k: KK.NET_YAZI[k] for k in ("initial_layer_line_width", "initial_layer_speed", "initial_layer_infill_speed",
+                                   "elefant_foot_compensation", "curr_bed_type")},
+}
 
 
 def duz_cati(items, h):
@@ -76,36 +89,44 @@ def duz_cati(items, h):
     return [(k, kc), (beyaz, bc)]
 
 
-def buyuk_logo(tag, hole, kenar=0.8, delik_payi=2.1):
-    """Ön yüz: altta SAVAŞ / KANLIADA çerçevenin iç enine sığan en büyük boyda; üstte SK işareti, kalan boşluğa
-    (deliğe `delik_payi`, çerçeveye `kenar` mm kalana kadar) sığan en büyük boyda. Çatının tepesi sağda olduğundan
-    işaret deliğin yanlarına kadar çıkar. Hepsi yatayda ortalı."""
+def buyuk_logo(tag, hole, kenar=0.8, delik_payi=2.1, yukari=0.5):
+    """Ön yüz: SK işareti ve altında SAVAŞ / KANLIADA. Yazı çerçevenin iç enine sığan en büyük boyda; işaret
+    yazının üstünde, çerçeveye `kenar` mm kalana kadar büyük. Sonra ikisi birlikte yukarı kaydırılır: kayabileceği
+    yolun `yukari` kadarı (0,5: üstteki ve alttaki boşluk eşit; deliğe `delik_payi` mm kalır). Hepsi yatayda ortalı.
+    Yazı Bebas Neue (dar, uzun harf): aynı ene Poppins Bold 2,9 mm, Bebas 4,7 mm sığar; baskıda okunmuyordu
+    (müşteri). A'nın içi 0,55 mm (Poppins'te 0,5), D'nin içi 0,75 mm."""
     ic = tag.offset(-(C_IC + C_EN + kenar), J)                   # çerçevenin iç kenarından kenar kadar içeride
     yasak = A.circle(S.HOLE_R + delik_payi, *hole)
     gen = W - 2 * (C_IC + C_EN + kenar) - 0.6
     alt = -H / 2 + C_IC + C_EN + kenar + 1.6                           # çerçevenin yuvarlak köşelerinden uzak
-    f = A.Font("Poppins-Bold.ttf")                          # A, D, Ş içleri açık kalsın (ExtraBold + kalınlaştırmada
-    iz = 0.12                                               # A'nın içi ~0,2 mm idi; Bold'da ~0,65 mm, çizgi ~0,85)
-    c = f.fit_cap("KANLIADA", 6.0, gen, iz)                 # harfler sık (müşteri: birbirine yaklaşsın)
+    f = A.Font("BebasNeue-Regular.ttf")
+    iz = 0.25                                                   # harfler ayrık, okunaklı
+    c = f.fit_cap("KANLIADA", 8.0, gen, iz)
     a1 = f.text("SAVAŞ", c, 0.0, 0.0, align="c", valign="m", tracking=iz)
     a2 = f.text("KANLIADA", c, 0.0, 0.0, align="c", valign="m", tracking=iz)
     a2 = a2.translate((0.0, alt - a2.bounds()[1]))
-    a1 = a1.translate((0.0, a2.bounds()[3] + 0.45 * c - a1.bounds()[1]))     # satırlar da yakın
-    adlar = [(a1, S.DARK["ad"]), (a2, S.DARK["ad"])]
-    taban = a1.bounds()[3] + max(1.0, 0.3 * c)                  # işaretin alt sınırı
+    a1 = a1.translate((0.0, a2.bounds()[3] + 0.3 * c - a1.bounds()[1]))
+    taban = a1.bounds()[3] + max(1.2, 0.3 * c)                  # işaretin alt sınırı
 
-    def isaret(h):
+    def isaret(h, dy=0.0):
         it = duz_cati(S.sk_mark(h, 0.0, 0.0, S.DARK), h)
         b = A.union(*[cs for cs, _ in it]).bounds()
-        it = [(cs.translate((-(b[0] + b[2]) / 2, taban - b[1])), col) for cs, col in it]
+        it = [(cs.translate((-(b[0] + b[2]) / 2, taban + dy - b[1])), col) for cs, col in it]
         u = A.union(*[cs for cs, _ in it])
         return it if (u - ic).area() < 1e-3 and (u ^ yasak).area() < 1e-3 else None
 
     lo, hi = 6.0, 40.0
-    for _ in range(24):                                         # sığan en büyük işaret
+    for _ in range(24):                                         # sığan en büyük işaret (yazının hemen üstünde)
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if isaret(mid) else (lo, mid)
-    return isaret(lo) + adlar
+    h = lo
+    lo, hi = 0.0, 20.0
+    for _ in range(20):                                         # işaret ve yazı en fazla ne kadar yukarı kayar
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if isaret(h, mid) else (lo, mid)
+    dy = yukari * lo
+    adlar = [(a1.translate((0.0, dy)), S.DARK["ad"]), (a2.translate((0.0, dy)), S.DARK["ad"])]
+    return isaret(h, dy) + adlar
 
 
 def kunye():
@@ -150,13 +171,13 @@ def anahtarlik(dolu=False):
     kc.nozzle_map = grup
     kc.filament_profiles = {c: A.GENERIC_PLA for c in (ANT, A.WHITE, A.RED)}
     kc.object_settings = {"enable_support": "0"}
-    kc.project_overrides = dict(NET_ILK)
+    kc.project_overrides = dict(NET_X2D)
     kc.instances = None
     if dolu:                                               # Fırat Tuygun tablasıyla aynı diziliş (27 adet):
         # onun kartı yatık, bizimki dik: açılar 90° kaydırılır (onun 90° dik kartı bizde 0°)
         kc.instances = [(x, y, 0 if a == 90 else 90) for x, y, a in KK.PLATE]
         kc.tower_xy = KK.TOWER_XY
-        kc.project_overrides = dict(KK.TABLA, **NET_ILK)
+        kc.project_overrides = dict(KK.TABLA, **NET_X2D)
     return kc
 
 
