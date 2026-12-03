@@ -1000,7 +1000,7 @@ def cekimler(samples):
     A = dict(fill=0.80, fstop=2.8, lens=85)                    # açılı yakın
     yield "set_kapak", lambda: cek(j("set_kapak"), sq, samples, set_kur(s3, 1), yon(72), fill=0.64, fstop=4.0)
     yield "set_aci", lambda: cek(j("set_aci"), sq, samples, set_kur(satirlar([K3, K2, K1], ay=58.0), 2, arka=True),
-                                 yon(50, -4), fill=0.84, fstop=4.0, lens=70)
+                                 yon(50, -4), fill=0.84, fstop=6.3, lens=70)
     yield "set_kare", lambda: cek(j("set_kare"), sq, samples, set_kur(satirlar([K3[::-1], K2[::-1], K1[::-1]]), 6),
                                   yon(74, 6), fill=0.64, fstop=4.0)
     yield "set_yeni4", lambda: cek(j("set_yeni4"), sq, samples, grup_kur(YENI, 7), yon(48, -6), **A)
