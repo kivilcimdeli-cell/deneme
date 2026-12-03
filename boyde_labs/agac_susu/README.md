@@ -1,31 +1,49 @@
-# Yılbaşı ağaç süsü seti (7'li): reklam görselleri
+# Yılbaşı ağaç süsleri: satış görselleri
 
-Kullanıcı: dikey basılan anahtarlıklar tablada devrildi; yerine düz basılan, eklemli ağaç süsleri 7'li set olarak
-satılacak; eski yılbaşı anahtarlık ilanları Shopier ve Trendyol'dan kaldırılacak.
+İki ürün var:
+- **11'li set:** her figürden bir tane.
+- **3'lü paket:** aynı figürden 3 adet (11 figürün her biri için ayrı ilan). Daha önceki tekli satışın yerine geçti.
 
-**`agac_susu_reklam.zip`**
-- `shopier/`: 7 görsel (1200 × 1200) ve `aciklama.txt`.
-  - Görseller: kapak · sette neler var · dala asın · eklemli · renkli baskı · ölçü ve özellikler · nasıl sipariş.
-- `trendyol/`: 7 fotoğraf (1200 × 1800) ve `ilan.txt` (başlık, kategori önerisi, açıklama, özellikler).
-  - Fotoğraflarda yazı, logo ve fiyat yok.
-- `instagram/`: gönderi (1080 × 1350) ve hikaye (1080 × 1920).
+## Fotoğraflar (`gercek/`, gerçekçi çekim)
 
-**Figürler**
-- Ayıcık kullanıcının 3MF'inden alındı (`3mf/atkili_ayicik.3mf`; yakın çekim tam 3D).
-- Diğer altısı kullanıcının görselinden kesildi (`kaynak_set.webp`, `scripts/agac_susu_kes.py`).
-- Çam dalı ve kırmızı askı ipleri Blender'da 3D çizildi; kesik figürler ipin ucuna, gerçek boyda yerleştirildi
-  (`scripts/agac_susu_kompozit.py`).
-- 3MF'ler gelince aynı çekimler figürlerin kendisiyle yenilenebilir.
+Kullanıcı (4. tur): "3D render olduğu belli, daha gerçekçi olsun." `scripts/agac_susu_gercek.py` ile çekildi.
 
-**Metinlerde varsayılanlar (kullanıcı onaylamalı)**
+- **Figürler:** kesik görsellerden (`kesik/`) gerçek kalınlıkta (6 mm) 3B parçaya çevrildi.
+  - Kenarlarda 0,2 mm katman izi ve katman katman pah var; üst yüzde figürün kendi görseli.
+  - Kırmızı bükülü ip deliğin içinden geçip düğümleniyor.
+- **Sahne:**
+  - Sıcak meşe masa (tahta, damar, derz).
+  - Çam dalları, kozalaklar, cam toplar, kraft hediye kutusu.
+  - Peri ışıkları; netlik dışında yuvarlak bokeh veriyor.
+- **Işık ve kamera:**
+  - Soldan pencere ışığı, alan derinliği.
+  - Film greni ve hafif köşe kararması.
+- **Çekimler:**
+  - `set_*`: 11'li set (üstten, açılı ve karışık gruplar).
+  - `uclu_<figür>`: 3'lü, açılı kare.
+  - `uclu_<figür>_dikey`: 3'lü, üstten 1200 × 1800.
+
+## Satış sayfaları
+
+- **`agac_susu_reklam.zip` (11'li set):**
+  - `shopier/`: 6 görsel (1200 × 1200) ve `aciklama.txt`.
+  - `trendyol/`: 4 fotoğraf (1200 × 1800, yazısız) ve `ilan.txt`.
+  - `instagram/`: gönderi ve hikaye.
+- **`agac_susu_uclu.zip` (3'lü paket):** her figür için `<nn>_<figür>/` klasörü.
+  - `shopier/`: 3 görsel ("3'LÜ PAKET" rozetli; sonuncusu "11'li set olarak da var") ve `aciklama.txt`.
+  - `trendyol/`: 2 fotoğraf ve `ilan.txt`.
+
+**Metinlerdeki varsayımlar (kullanıcı onaylamalı):**
 - Her süsün kırmızı askı ipi takılı gelir.
-- Boyut ~4 × 3 × 1 cm.
-- Eklemli: kollar ve bacaklar oynar (ayıcığın 3MF'inde kollar ve bacaklar ayrı parça).
+- Boyut ~4 × 3–4 × 1 cm.
+- Eklemli: kollar ve bacaklar oynar.
 - 3 yaş altına uygun değil.
 
 ```bash
-python3 scripts/agac_susu_kes.py
-python3 scripts/agac_susu_kompozit.py      # dala asılı çekimler (yazısız)
-python3 scripts/agac_susu_foto.py detay    # ayıcık yakın (3MF)
-python3 scripts/agac_susu_reklam.py        # Shopier, Trendyol, Instagram ve zip
+python3 scripts/agac_susu_kes.py          # figürler kullanıcının görsellerinden (kaynak_set*.webp)
+python3 scripts/agac_susu_gercek.py       # gerçekçi çekimler (~2 saat, 4 çekirdek); tek çekim: ... uclu_yildiz
+python3 scripts/agac_susu_reklam.py       # 11'li set: Shopier, Trendyol, Instagram, zip
+python3 scripts/agac_susu_uclu.py         # 3'lü paketler: Shopier, Trendyol, zip
 ```
+
+`foto/` eski çekimleri tutar: beyaz zemin, düz yapıştırılmış figürler (`agac_susu_masa.py`).

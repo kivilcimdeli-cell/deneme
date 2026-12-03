@@ -11,10 +11,12 @@ Kullanıcı: dikey basılan anahtarlıklar tablada devrildi; yerine düz basıla
 satılacak; eski anahtarlık ilanları Shopier'dan ve Trendyol'dan kaldırılacak. Görsel dil önceki yılbaşı setininki
 (logo, turuncu "7'Lİ SET" rozeti, buzlu cam şerit, beyaz stüdyo).
 
+Kullanıcı (4. tur): "3D render olduğu belli, daha gerçekçi olsun": fotoğraflar agac_susu_gercek'ten (gerçek kalınlıkta
+figürler, ahşap masa, peri ışıkları, alan derinliği).
+
 Önce fotoğraflar:
   python3 scripts/agac_susu_kes.py                 # figürler kullanıcının görselinden
-  python3 scripts/agac_susu_kompozit.py            # dala asılı çekimler
-  python3 scripts/agac_susu_foto.py detay          # ayıcık yakın (3MF'den)
+  python3 scripts/agac_susu_gercek.py              # gerçekçi çekimler (set_* ve uclu_*)
 Sonra: python3 scripts/agac_susu_reklam.py
 Çıktı: boyde_labs/agac_susu/{shopier,trendyol,instagram}/ ve boyde_labs/agac_susu/agac_susu_reklam.zip
 """
@@ -33,7 +35,7 @@ import boyde_marka as BM  # noqa: E402
 
 INK, PAPER, ORANGE, GRAY = K.INK, K.PAPER, K.ORANGE, K.GRAY
 KOK = os.path.join(M.KOK, "boyde_labs", "agac_susu")
-FOTO, KESIK = os.path.join(KOK, "foto"), os.path.join(KOK, "kesik")
+FOTO, KESIK = os.path.join(KOK, "gercek"), os.path.join(KOK, "kesik")   # gerçekçi çekimler (agac_susu_gercek)
 ADET = 11
 LISTE = ("Noel Baba, kardan adam, çam ağacı, ren geyiği, ayıcık, kutup ayısı, zencefilli kurabiye, penguen, yılbaşı "
          "topu, yıldız ve hediye kutusu")
@@ -82,7 +84,8 @@ AÇIKLAMA
 Adet: 11 · Malzeme: PLA (plastik) · Renk: çok renkli · Boyut: ~4 × 3–4 × 1 cm · Askı: kırmızı ip, takılı
 
 GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
-1 set (11 süs) · 2 penguen, top, yıldız, hediye kutusu · 3–5 üçlüler · 6 ikili · 7 ren geyiği ve ayıcık yakın
+1 set (11 süs) · 2 penguen, top, yıldız, hediye kutusu · 3 Noel Baba, kardan adam, çam ağacı · 4 ren geyiği,
+ayıcık, kutup ayısı
 """
 
 
@@ -117,12 +120,12 @@ def sayfa(photo, baslik, W=1200, H=1200, k=1.0, rozet_yazi=f"{ADET}'Lİ SET"):
         <p class="u" style="flex:1;font-size:{46 * k:.0f}px;line-height:1.05;letter-spacing:-.01em">{baslik}</p></div></div>"""
 
 
-SHOPIER = [("kapak", "Yılbaşı ağaç süsü seti"), ("set_kare", f"{ADET} süs, tek sette."),
-           ("yeni_4", "Penguen, top, yıldız ve hediye"), ("uclu_1", "Dala asın, ağacınız şenlensin"), ("yakin", "Kolları, bacakları oynar"),
-           ("uclu_2", "Renkler boyadan değil, baskıdan"), ("ikili", "Avuç içi kadar, ağacın neşesi"),
-           ("uclu_3", "Sepete ekleyin, gerisi bizde")]
-TRENDYOL_SIRA = ["dikey", "yeni_4_dikey", "uclu_1_dikey", "uclu_2_dikey", "uclu_3_dikey", "ikili_dikey", "yakin_dikey"]
-INSTAGRAM = [("gonderi", f"Ağacınıza {ADET} yeni dost.", 1080, 1350), ("hikaye", f"{ADET} süs, tek sette.", 1080, 1920)]
+SHOPIER = [("set_kapak", "Yılbaşı ağaç süsü seti"), ("set_aci", f"{ADET} süs, tek sette."),
+           ("set_yeni4", "Penguen, top, yıldız ve hediye"), ("set_karisik_1", "Kolları, bacakları oynar"),
+           ("set_karisik_2", "Renkler boyadan değil, baskıdan"), ("set_kare", "Sepete ekleyin, gerisi bizde")]
+TRENDYOL_SIRA = ["set_dikey", "set_yeni4_dikey", "set_karisik_1_dikey", "set_karisik_2_dikey"]
+INSTAGRAM = [("set_gonderi", f"Ağacınıza {ADET} yeni dost.", 1080, 1350),
+             ("set_hikaye", f"{ADET} süs, tek sette.", 1080, 1920)]
 
 
 def shopier(P):
