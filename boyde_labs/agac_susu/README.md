@@ -12,7 +12,7 @@ Kullanıcı (4. tur): "3D render olduğu belli, daha gerçekçi olsun." `scripts
   - Kenarlarda 0,2 mm katman izi ve katman katman pah var; üst yüzde figürün kendi görseli.
   - Kırmızı bükülü ip deliğin içinden geçip düğümleniyor.
 - **Sahne:**
-  - Sıcak meşe masa (tahta, damar, derz).
+  - Beyaz mat zemin (her BOYDE ürününde olduğu gibi; kullanıcı istedi). Kodda meşe masa seçeneği de var.
   - Çam dalları, kozalaklar, cam toplar, kraft hediye kutusu.
   - Peri ışıkları; netlik dışında yuvarlak bokeh veriyor.
 - **Işık ve kamera:**

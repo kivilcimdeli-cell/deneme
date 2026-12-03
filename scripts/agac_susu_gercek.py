@@ -6,7 +6,8 @@ ve dallar da temiz CG idi. Burada:
   * Figür gerçek bir 3B parça: kesik görselin alfasından potrace ile çizilen çevre, 6 mm kalınlıkta, kenarı katman
     katman (0,2 mm) pahlı; üst yüzde figürün kendi görseli. Yan yüzlerde 0,2 mm katman izi, üst yüzde 45° baskı
     çizgileri (hafif kabartı). Işığı, gölgesi ve kalınlığı sahnenin kendisinden gelir; ip deliğin içinden geçer.
-  * Masa: sıcak meşe tahta (tahtalar, damar, aralarda derz), keten örtü (dokuma, kırışık).
+  * Zemin: beyaz mat yüzey (BOYDE ürünlerinin hepsinde olduğu gibi; ince lifli doku). İstenirse meşe masa
+    (ZEMIN_BEYAZ = False).
   * Çevrede çam dalları, kozalaklar, peri ışıkları (sıcak ampuller; netlik dışında yuvarlak bokeh), cam toplar, kraft
     hediye kutusu ve kınnap.
   * Işık: soldan büyük pencere (yumuşak, yönlü gölge), sağdan zayıf dolgu, ampullerin sıcak parıltısı.
@@ -38,6 +39,9 @@ KESIK = os.path.join(M.KOK, "boyde_labs", "agac_susu", "kesik")
 INFO = json.load(open(os.path.join(KESIK, "kesik.json")))
 OUT = os.path.join(M.KOK, "boyde_labs", "agac_susu", "gercek")
 GECICI = os.path.join(OUT, "_doku")
+ZEMIN_BEYAZ = True                                        # beyaz zemin (BOYDE ürün fotoğrafları); False: meşe masa
+ZEMIN = (238, 237, 234)
+BEYAZ = (244, 244, 242)                                    # zeminin son görüntüdeki rengi
 POZ = 0.0                                               # pozlama (EV)
 KALINLIK = 6.0                                            # figür kalınlığı (mm)
 KATMAN = 0.2
@@ -722,10 +726,18 @@ def kamera(sc, lens, yon, hedef_pts, aspect, fill, fstop):
     return cam
 
 
-def son_islem(ham, path, gren=2.4, vinyet=0.16, sicak=0.0):
-    """Film greni (açıklığa göre), hafif köşe kararması, çok hafif sıcak ton."""
+def son_islem(ham, path, gren=2.0, vinyet=0.10, sicak=0.0):
+    """Beyaz noktası (zemin her çekimde aynı beyaz: BEYAZ), film greni (açıklığa göre), hafif köşe kararması."""
     im = np.asarray(Image.open(ham).convert("RGB")).astype(float)
     h, w = im.shape[:2]
+    if ZEMIN_BEYAZ:                                              # kenar şeridindeki renksiz, açık pikseller = zemin
+        b = max(8, h // 12)
+        kenar = np.concatenate([im[:b].reshape(-1, 3), im[-b:].reshape(-1, 3), im[:, :b].reshape(-1, 3),
+                                im[:, -b:].reshape(-1, 3)])
+        z = kenar[(kenar.max(1) - kenar.min(1) < 22) & (kenar.mean(1) > 120)]
+        if len(z) > 500:
+            k = np.clip(np.asarray(BEYAZ, float) / np.median(z, 0), 0.85, 1.35)
+            im = im * k
     y, x = np.mgrid[0:h, 0:w]
     r = np.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)) / math.sqrt(2)
     u = np.clip((r - 0.35) / 0.65, 0, 1)
@@ -772,9 +784,36 @@ def cek(path, size, samples, kur, yon, fill=0.85, fstop=4.0, lens=70, isik_olcek
     print(f"{os.path.basename(path)}: {__import__('time').time() - t0:.0f} sn", flush=True)
 
 
+def beyaz_zemin():
+    """Beyaz mat zemin (kullanıcı: "arka planlar beyaz, her ürünümüzde olduğu gibi"): kırık beyaz, kâğıt/sıva gibi çok
+    ince lifli doku ve geniş, belli belirsiz ton oynaması; dümdüz CG beyazı gibi durmasın."""
+    if "beyaz" in _MAT:
+        return _MAT["beyaz"]
+    m, nt, bs = malzeme("beyaz")
+    L = nt.links
+    tc = _n(nt, "ShaderNodeTexCoord")
+    ince = _n(nt, "ShaderNodeTexNoise", i_Scale=2600.0, i_Detail=6.0, i_Roughness=0.6)
+    genis = _n(nt, "ShaderNodeTexNoise", i_Scale=4.0, i_Detail=3.0)
+    L.new(tc.outputs["Object"], ince.inputs["Vector"])
+    L.new(tc.outputs["Object"], genis.inputs["Vector"])
+    rg = _n(nt, "ShaderNodeMapRange", i_From_Min=0.3, i_From_Max=0.7, i_To_Min=0.975, i_To_Max=1.0)
+    L.new(genis.outputs["Fac"], rg.inputs["Value"])
+    mx = _n(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY", i_Factor=1.0)
+    mx.inputs[6].default_value = srgb(ZEMIN)
+    L.new(rg.outputs[0], mx.inputs[7])
+    L.new(mx.outputs[2], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = 0.82
+    bs.inputs["Specular IOR Level"].default_value = 0.35
+    bump = _n(nt, "ShaderNodeBump", i_Strength=0.06)
+    L.new(ince.outputs["Fac"], bump.inputs["Height"])
+    L.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    _MAT["beyaz"] = m
+    return m
+
+
 def masa_zemin(w=900.0, d=700.0, c=(0.0, 0.0)):
     V = np.array([[-w / 2, -d / 2, 0], [w / 2, -d / 2, 0], [w / 2, d / 2, 0], [-w / 2, d / 2, 0]]) + [c[0], c[1], 0]
-    ekle("masa", V, [(0, 1, 2, 3)], ahsap())
+    ekle("masa", V, [(0, 1, 2, 3)], beyaz_zemin() if ZEMIN_BEYAZ else ahsap())
 
 
 def susler_koy(yerlesim, rng, ipli=True):
