@@ -4,7 +4,8 @@ Trendyol fotoğrafları (yazısız) ve ilan metni.
 
 Fotoğraflar agac_susu_gercek'ten (gerçekçi çekim; her figür için iki):
   uclu_<anahtar>        açılı, yakın (masada üç süs yan yana, arkası netlik dışında)
-  uclu_<anahtar>_dikey  üstten, 1200 × 1800 (Trendyol'a olduğu gibi; Shopier'a süslerin çevresinden kare kırpılır)
+  uclu_<anahtar>_dikey  üstten, 1200 × 1800 (Trendyol)
+  uclu_<anahtar>_kare   üstten, kare, üçgen diziliş (Shopier; altta başlık şeridi payı)
 Görsel dil set ilanıyla aynı (agac_susu_reklam.sayfa: logo, buzlu cam başlık şeridi); rozet "3'LÜ PAKET". Son Shopier
 görseli 11'li setin fotoğrafı ("11'li set olarak da var").
 
@@ -123,7 +124,7 @@ GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Tre
 
 def shopier_isleri(key):
     _, baslik = AD[key]
-    return [(f"uclu_{key}", f"{baslik} · 3'lü", ROZET), (kare(f"uclu_{key}_dikey"), eklem(key), ROZET),
+    return [(f"uclu_{key}", f"{baslik} · 3'lü", ROZET), (f"uclu_{key}_kare", eklem(key), ROZET),
             ("set_kapak", f"{R.ADET}'li set olarak da var", f"{R.ADET}'Lİ SET")]
 
 

@@ -951,6 +951,10 @@ def grup_kur(keys, seed, duzen="yelpaze"):
             xs -= xs.mean()
             dy, ac = (4.0, -6.0, 5.0, -4.0), (9.0, -3.0, -10.0, 6.0)
             yer = [(k, xs[i], dy[i % 4], ac[i % 4]) for i, k in enumerate(keys)]
+        elif duzen == "ucgen":                                   # kare, üstten: ikisi üstte, biri altta ortada
+            w, h = max(ws), max(hs)
+            ax, ay = w * 0.62 + 5, h * 0.55 + 10
+            yer = [(keys[0], -ax, ay * 0.5 + 3, 7.0), (keys[1], ax, ay * 0.5 - 3, -6.0), (keys[2], 0.0, -ay * 0.75, 3.0)]
         elif len(keys) == 3:
             w, h = max(ws), max(hs)
             ay = h * 1.05 + 14
@@ -967,11 +971,13 @@ def grup_kur(keys, seed, duzen="yelpaze"):
         if duzen == "yelpaze":
             arka_dekor(x0, x1, y0, y1, rng, seed)
         else:
-            ust_dekor(yer, x0, x1, y0, y1, rng, seed)
+            ust_dekor(yer, x0, x1, y0, y1, rng, seed, 1.0 if duzen == "ucgen" else 2 / 3)
         kad = np.array([[x0 - 5, y0 - 5, 0], [x1 + 5, y1 + 5, 6]]) * MM
         kad = np.array([[x, y, z] for x in kad[:, 0] for y in kad[:, 1] for z in kad[:, 2]])
         if duzen == "yelpaze":                                   # arkası da kadrajda (ürünler alt-orta üçte)
             kad = np.vstack([kad, [[(x0 + x1) / 2 * MM, (y1 + 45) * MM, 0.0]]])
+        if duzen == "ucgen":                                     # altta başlık şeridi payı
+            kad = np.vstack([kad, [[(x0 + x1) / 2 * MM, (y0 - 0.32 * (y1 - y0)) * MM, 0.0]]])
         return pts, kad
     return kur
 
@@ -1021,6 +1027,9 @@ def cekimler(samples):
         yield f"uclu_{key}_dikey", (lambda key=key, i=i: cek(j(f"uclu_{key}_dikey"), ty, samples,
                                                              uclu_kur(key, 200 + i, "dikey"), yon(80, 4), fill=0.80,
                                                              fstop=4.0))
+        yield f"uclu_{key}_kare", (lambda key=key, i=i: cek(j(f"uclu_{key}_kare"), sq, samples,
+                                                            uclu_kur(key, 300 + i, "ucgen"), yon(80, -4), fill=0.82,
+                                                            fstop=4.0))
 
 
 def main(args):
