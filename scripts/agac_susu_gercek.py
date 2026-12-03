@@ -832,8 +832,8 @@ def set_kur(yerlesim, seed, ortu=False, isikli=True, arka=False):
             kad = np.array([[x0 - 6, y0 - 6, 0], [x1 + 6, y1 + 6, 6]]) * MM
             kad = np.array([[x, y, z] for x in kad[:, 0] for y in kad[:, 1] for z in kad[:, 2]])
             return pts, np.vstack([kad, [[(x0 + x1) / 2 * MM, (y1 + 40) * MM, 0.0]]])
-        dal(np.array([x0 - 0.30 * g, y1 + 0.18 * h, 0.0]), -32 + rng.uniform(-8, 8), 190.0, seed=31 + seed)
-        dal(np.array([x1 + 0.30 * g, y0 - 0.20 * h, 0.0]), 148 + rng.uniform(-8, 8), 190.0, seed=41 + seed)
+        dal(np.array([x0 - 0.42 * g, y1 + 0.26 * h, 0.0]), -32 + rng.uniform(-8, 8), 190.0, seed=31 + seed)
+        dal(np.array([x1 + 0.42 * g, y0 - 0.28 * h, 0.0]), 148 + rng.uniform(-8, 8), 190.0, seed=41 + seed)
         kozalak(np.array([x1 + 0.16 * g, y1 + 0.20 * h, 0.0]), 200 + rng.uniform(-20, 20), seed=seed + 1)
         kozalak(np.array([x0 - 0.14 * g, y0 - 0.16 * h, 0.0]), 20 + rng.uniform(-20, 20), L=44, R=14,
                 seed=seed + 2)
