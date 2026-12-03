@@ -23,6 +23,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agac_susu_model as M  # noqa: E402
+import agac_susu_metin as T  # noqa: E402
 import agac_susu_reklam as R  # noqa: E402
 
 KOK = os.path.join(M.KOK, "boyde_labs", "agac_susu")
@@ -70,56 +71,11 @@ def kare(ad):
 
 
 def aciklama(key):
-    ad, _ = AD[key]
-    hareket = ("parçaları oynar" if key in EKLEM else "kolları ve bacakları oynar")
-    return f"""{ad} Yılbaşı Ağaç Süsü 3'lü Paket – Eklemli 3D Baskı Figür
-
-Sevimli {kucuk(key)} süsü, 3'lü pakette; her biri kırmızı askı ipiyle, ağacınıza asmaya hazır.
-
-Ürün 3'lü paket olarak satılır: 1 adet sipariş = 3 adet {kucuk(key)} süsü.
-Süslerin hepsini isterseniz {R.ADET}'li setimize göz atın: {R.LISTE}.
-
-Pakette neler var?
-• 3 adet {kucuk(key)} ağaç süsü
-• 3 adet kırmızı askı ipi; süslere takılı gelir
-
-Özellikler
-• Eklemli figür: {hareket}
-• Çok renkli 3D baskı: boya yok, renkler filamentin kendisi; solmaz, dökülmez
-• Boyut: her süs yaklaşık 4 cm boy, 3–4 cm en, 1 cm kalınlık
-• Malzeme: PLA; hafif, dalı eğmez, cam süs gibi kırılmaz
-• Çam ağacı, kapı süsü, hediye paketi ya da pencere süsü olarak kullanılabilir
-
-Yılbaşı hediyesi, hediye paketine küçük bir sürpriz ya da ofiste çekilişlik hediye için ideal.
-
-Kendi atölyemizde tasarlayıp basıyoruz. Baskı ürünü olduğu için yüzeyde ince katman izleri görülebilir; bu, 3D
-baskının doğal dokusudur. Küçük parçalar içerdiğinden 3 yaş altı çocuklar için uygun değildir.
-
-Sorularınız için Shopier mesaj ya da Instagram @boydelabs üzerinden yazabilirsiniz.
-BOYDE LABS · Her katman size özel.
-"""
+    return T.uclu_shopier(key)
 
 
 def ilan(key):
-    ad, _ = AD[key]
-    govde = aciklama(key).split("\n", 2)[2]
-    govde = govde.replace("Sorularınız için Shopier mesaj ya da Instagram @boydelabs üzerinden yazabilirsiniz.",
-                          "Sorularınız için Satıcıya Sor bölümünden yazabilirsiniz.")
-    govde = govde.replace("\nBOYDE LABS · Her katman size özel.\n", "\n")
-    return f"""BAŞLIK
-{ad} Yılbaşı Ağaç Süsü 3'lü Paket – Eklemli 3D Baskı Yılbaşı Figürü, Askı İpli
-
-KATEGORİ ÖNERİSİ
-Ev & Mobilya > Yılbaşı Süsleri > Yılbaşı Ağacı Süsü
-
-AÇIKLAMA
-{govde}
-ÖZELLİKLER (ürün özellik alanları)
-Adet: 3 · Malzeme: PLA (plastik) · Renk: çok renkli · Boyut: ~4 × 3–4 × 1 cm (her biri) · Askı: kırmızı ip, takılı
-
-GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
-1 üç {kucuk(key)} süsü, üstten · 2 yakından
-"""
+    return T.uclu_trendyol(key)
 
 
 def shopier_isleri(key):
@@ -185,6 +141,8 @@ def main(args):
     for k, im in enumerate(ims):
         sheet.paste(im, (20 + (k % 4) * 500, 20 + (k // 4) * 500))
     sheet.save(os.path.join(KOK, "onizleme_uclu.jpg"), quality=88)
+    with open(os.path.join(KOK, "METINLER.md"), "w", encoding="utf-8") as f:     # kopyala-yapıştır için hepsi
+        f.write(T.metinler_md(SIRA))
     zp = os.path.join(KOK, "agac_susu_uclu.zip")
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for d in dirs:

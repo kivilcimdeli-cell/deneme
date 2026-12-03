@@ -43,7 +43,7 @@ ZEMIN_BEYAZ = True                                        # beyaz zemin (BOYDE �
 ZEMIN = (238, 237, 234)
 BEYAZ = (244, 244, 242)                                    # zeminin son görüntüdeki rengi
 POZ = 0.0                                               # pozlama (EV)
-KALINLIK = 6.0                                            # figür kalınlığı (mm)
+KALINLIK = 10.5                                           # figür kalınlığı (mm): ayıcığın 3MF'i 28,2 × 40,2 × 10,5
 KATMAN = 0.2
 IP_R = 0.55
 J = m3.JoinType.Round
@@ -483,7 +483,7 @@ def bukulu(P, r=IP_R, kat=3, adim=1.9):
     return np.vstack(Vs), Fs
 
 
-def ip(hole, yon, rng, z_ust, L=17.0, a=5.0):
+def ip(hole, yon, rng, z_ust, L=18.5, a=5.5):
     """Kırmızı ip: deliğin içinden geçer, halkanın üstünden düğüme; ötesinde elle bırakılmış gibi ilmek (masada).
     hole: delik merkezi (dünya, mm), yon: ilmeğin yönü (derece; 0 = +y)."""
     R_ = rotz(yon)

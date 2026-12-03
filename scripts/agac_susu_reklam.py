@@ -36,57 +36,12 @@ import boyde_marka as BM  # noqa: E402
 INK, PAPER, ORANGE, GRAY = K.INK, K.PAPER, K.ORANGE, K.GRAY
 KOK = os.path.join(M.KOK, "boyde_labs", "agac_susu")
 FOTO, KESIK = os.path.join(KOK, "gercek"), os.path.join(KOK, "kesik")   # gerçekçi çekimler (agac_susu_gercek)
-ADET = 11
-LISTE = ("Noel Baba, kardan adam, çam ağacı, ren geyiği, ayıcık, kutup ayısı, zencefilli kurabiye, penguen, yılbaşı "
-         "topu, yıldız ve hediye kutusu")
-OZELLIK = [(f"{ADET}'li set", LISTE + "."),
-           ("Eklemli figürler", "Kolları ve bacakları oynar; dalda sallandıkça canlanır."),
-           ("Renkler baskıdan gelir", "Çok renkli 3D baskı; boya yok, renkler filamentin kendisi."),
-           ("Hafif ve dayanıklı", "Her biri yaklaşık 4 cm boy, 1 cm kalınlık; PLA, dalı eğmez, kırılmaz."),
-           ("Askıya hazır", "Her süsün kırmızı askı ipi takılı gelir; dala asmanız yeterli.")]
-ADIM = [("01", "Seti sepete ekleyin", f"1 adet = {ADET} süsün hepsi. Ödeme Shopier'dan güvenle; birden çok set de olur."),
-        ("02", "Basıyoruz", "On bir süsü kendi atölyemizde basıp askı iplerini takıyoruz."),
-        ("03", "Kargoya veriyoruz", "Setiniz özenle paketlenip yola çıkıyor.")]
-ACIKLAMA = f"""Yılbaşı Ağaç Süsü Seti ({ADET}'li) – Eklemli 3D Baskı Figürler
+import agac_susu_metin as T  # noqa: E402
 
-{LISTE} bir arada! On bir sevimli yılbaşı süsü, her biri askı ipiyle; ağacınıza asmaya hazır.
-
-Ürün set olarak satılır: 1 adet sipariş = {ADET} süsün hepsi (süsler tek tek satılmaz).
-
-Sette neler var?
-• {ADET} adet 3D baskı ağaç süsü: Noel Baba, kardan adam, çam ağacı, ren geyiği, ayıcık, kutup ayısı, zencefilli kurabiye, penguen, yılbaşı topu, yıldız, hediye kutusu
-• {ADET} adet kırmızı askı ipi; süslere takılı gelir
-
-Özellikler
-• Eklemli figürler: kolları ve bacakları oynar
-• Çok renkli 3D baskı: boya yok, renkler filamentin kendisi; solmaz, dökülmez
-• Boyut: her süs yaklaşık 4 cm boy, 3–4 cm en, 1 cm kalınlık
-• Malzeme: PLA; hafif, dalı eğmez, cam süs gibi kırılmaz
-• Çam ağacı, kapı süsü, hediye paketi ya da pencere süsü olarak kullanılabilir
-
-Yılbaşı hediyesi, çocuklarla ağaç süsleme keyfi ya da ofiste çekilişlik hediye için ideal.
-
-Kendi atölyemizde tasarlayıp basıyoruz. Baskı ürünü olduğu için yüzeyde ince katman izleri görülebilir; bu, 3D
-baskının doğal dokusudur. Küçük parçalar içerdiğinden 3 yaş altı çocuklar için uygun değildir.
-
-Sorularınız için Shopier mesaj ya da Instagram @boydelabs üzerinden yazabilirsiniz.
-BOYDE LABS · Her katman size özel."""
-TRENDYOL = f"""BAŞLIK
-Yılbaşı Ağaç Süsü Seti 11'li – Eklemli 3D Baskı Noel Baba, Kardan Adam, Ren Geyiği, Penguen, Yıldız Süs
-
-KATEGORİ ÖNERİSİ
-Ev & Mobilya > Yılbaşı Süsleri > Yılbaşı Ağacı Süsü
-
-AÇIKLAMA
-{ACIKLAMA.split(chr(10), 2)[2].replace("Sorularınız için Shopier mesaj ya da Instagram @boydelabs üzerinden yazabilirsiniz.", "Sorularınız için Satıcıya Sor bölümünden yazabilirsiniz.").replace(chr(10) + "BOYDE LABS · Her katman size özel.", "")}
-
-ÖZELLİKLER (ürün özellik alanları)
-Adet: 11 · Malzeme: PLA (plastik) · Renk: çok renkli · Boyut: ~4 × 3–4 × 1 cm · Askı: kırmızı ip, takılı
-
-GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
-1 set (11 süs) · 2 penguen, top, yıldız, hediye kutusu · 3 Noel Baba, kardan adam, çam ağacı · 4 ren geyiği,
-ayıcık, kutup ayısı
-"""
+ADET, LISTE = T.ADET, T.LISTE
+ACIKLAMA = T.set_shopier()                               # dürüst, şeffaf metin (agac_susu_metin)
+TRENDYOL_GORSEL = ("1 set (11 süs), üstten · 2 penguen, top, yıldız, hediye kutusu · 3 Noel Baba, kardan adam, "
+                   "çam ağacı · 4 ren geyiği, ayıcık, kutup ayısı")
 
 
 def foto(name, maxw=1600):
@@ -135,7 +90,7 @@ def shopier(P):
     for i, (ph, t) in enumerate(SHOPIER, 1):
         K.sq(P, sayfa(ph, t), os.path.join(out, f"{i:02d}_{ph}.jpg"))
     with open(os.path.join(out, "aciklama.txt"), "w", encoding="utf-8") as f:
-        f.write(ACIKLAMA + "\n")
+        f.write(ACIKLAMA)
     return out
 
 
@@ -147,7 +102,7 @@ def trendyol():
         Image.open(os.path.join(FOTO, f"{src}.jpg")).convert("RGB").save(os.path.join(out, f"{i}_{src}.jpg"),
                                                                            quality=92)
     with open(os.path.join(out, "ilan.txt"), "w", encoding="utf-8") as f:
-        f.write(TRENDYOL)
+        f.write(T.set_trendyol(TRENDYOL_GORSEL))
     return out
 
 
