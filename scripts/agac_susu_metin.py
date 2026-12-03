@@ -1,30 +1,79 @@
 """Yılbaşı ağaç süsleri: Shopier ve Trendyol ürün adları ve açıklamaları (11'li set ve 3'lü paket).
 
 Kullanıcı: "açıklama metni yazarken dürüst ve şeffaf olmaya özen göster". Bu yüzden:
-  * Yalnız bildiğimiz şeyler kesin dille yazılır. Ölçü ve ağırlık ayıcığın 3MF dosyasından ölçüldü:
-    28,2 × 40,2 × 10,5 mm, dolu hesapta ~5,2 g; PLA, 4 renk (Bambu PLA Basic). Öteki figürler aynı seriden;
-    ölçüleri "yaklaşık" ve "figüre göre biraz değişir" diye verilir.
+  * Ölçü, ağırlık, eklemler ve malzeme kullanıcının ürün tablosundan (boyde_labs/agac_susu/urun_bilgileri.md;
+    Bambu Studio dilimleme sonucu): boy ~50 mm (halka dahil), en 32–47 mm, kalınlık 5,4–6,4 mm, 3,0–4,2 g; Bambu
+    PLA Basic; gövde + 2 kol + 2 bacak (çam ağacı 3 kat, kardan adamda yalnız kollar oynar); renkler ön yüzde,
+    arkada kazınmış logo.
   * Abartılı iddia yok ("kırılmaz", "solmaz" gibi): PLA'nın sınırları (sıcak, güneş, zorlanan ince eklem) yazılır.
   * Görseller fotoğraf değil, 3D modelden hazırlanmış görselleştirme: bu açıkça söylenir. Görseldeki dekor (dal,
     kozalak, top, ışık, kutu) pakete dahil değil.
   * Baskı ürünü: katman izleri ve parçadan parçaya küçük farklar olabilir.
-  * Kullanıcının onaylaması gerekenler METINLER.md'nin başında listelenir (askı ipi, eklemler, tasarım hakkı).
+  * Kullanıcının onaylaması gerekenler METINLER.md'nin başında listelenir.
 """
+import json
+import os
+
+_KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GERCEK = json.load(open(os.path.join(_KOK, "boyde_labs", "agac_susu", "urun_bilgileri.json"), encoding="utf-8"))
 
 ADET = 11
-LISTE = ("Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, zencefilli kurabiye, penguen, "
-         "yılbaşı topu, yıldız ve hediye kutusu")
-# anahtar: (ad, eklem açıklaması)
-FIGUR = {"noel_baba": ("Noel Baba", "kolları ve bacakları"), "kardan_adam": ("Kardan adam", "kolları ve bacakları"),
-         "cam_agaci": ("Çam ağacı", "parçaları"), "ren_geyigi": ("Ren geyiği", "kolları ve bacakları"),
-         "atkili_ayicik": ("Atkılı ayıcık", "kolları ve bacakları"),
-         "kutup_ayisi": ("Kutup ayısı", "kolları ve bacakları"),
-         "zencefilli_kurabiye": ("Zencefilli kurabiye", "kolları ve bacakları"),
-         "penguen": ("Penguen", "kanatları ve ayakları"), "yilbasi_topu": ("Yılbaşı topu", "kolları ve bacakları"),
-         "yildiz": ("Yıldız", "kolları ve bacakları"), "hediye_kutusu": ("Hediye kutusu", "kolları ve bacakları")}
+SIRA = ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi", "atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye",
+        "penguen", "yilbasi_topu", "yildiz", "hediye_kutusu"]
+# anahtar: (ad, ne oynar); adlar kullanıcının ürün tablosundaki gibi
+FIGUR = {"noel_baba": ("Noel Baba", "Kolları ve bacakları oynar."),
+         "kardan_adam": ("Kardan adam", "Yalnızca kolları oynar."),
+         "cam_agaci": ("Çam ağacı", "Üç katı ayrı ayrı oynar."),
+         "ren_geyigi": ("Ren geyiği", "Kolları ve bacakları oynar."),
+         "atkili_ayicik": ("Atkılı ayıcık", "Kolları ve bacakları oynar."),
+         "kutup_ayisi": ("Kutup ayısı", "Kolları ve bacakları oynar."),
+         "zencefilli_kurabiye": ("Kurabiye adam", "Kolları ve bacakları oynar."),
+         "penguen": ("Penguen", "Kanatları ve ayakları oynar."),
+         "yilbasi_topu": ("Noel topu", "Kolları ve bacakları oynar."),
+         "yildiz": ("Yıldız", "Kolları ve bacakları oynar."),
+         "hediye_kutusu": ("Hediye kutusu", "Kolları ve bacakları oynar.")}
+def _kucuk(key):
+    ad = FIGUR[key][0]
+    return ad if ad.startswith("Noel") else ad.lower()
 
-OLCU = "her süs yaklaşık 4 cm boy, 3–4 cm en ve 1 cm kalınlıkta (figüre göre birkaç milimetre değişir)"
-AGIRLIK = "tanesi yaklaşık 5 gram"
+
+def _baslik(key):                                         # ürün adında her kelime büyük: "Kardan Adam"
+    return " ".join(w[:1].upper() + w[1:] for w in FIGUR[key][0].split())
+
+
+LISTE = ", ".join(_kucuk(k) for k in SIRA[:-1]) + " ve " + _kucuk(SIRA[-1])
+
+
+def _sayi(x):
+    t = f"{x:.1f}".replace(".", ",")
+    return t[:-2] if t.endswith(",0") else t
+
+
+def olcu(key):
+    g = GERCEK[key]
+    return (f"{_sayi(g['en'])} × {_sayi(g['boy'])} mm (en × boy, askı halkası dahil), en kalın yeri "
+            f"{_sayi(g['kalinlik'])} mm")
+
+
+def agirlik(key):
+    return f"yaklaşık {_sayi(GERCEK[key]['net_g'])} gram"
+
+
+def _aralik(alan):
+    v = [GERCEK[k][alan] for k in SIRA]
+    return min(v), max(v)
+
+
+def set_olcu():
+    e0, e1 = _aralik("en")
+    k0, k1 = _aralik("kalinlik")
+    return (f"her süs yaklaşık 5 cm boyunda (askı halkası dahil); eni figüre göre {_sayi(e0 / 10)}–{_sayi(e1 / 10)} cm, "
+            f"en kalın yeri {_sayi(k0)}–{_sayi(k1)} mm")
+
+
+def set_agirlik():
+    g0, g1 = _aralik("net_g")
+    return f"tanesi {_sayi(g0)}–{_sayi(g1)} gram"
 
 
 def duzle(metin):
@@ -39,20 +88,16 @@ def duzle(metin):
     return "\n".join(out)
 
 
-def _kucuk(key):
-    ad = FIGUR[key][0]
-    return ad if key == "noel_baba" else ad.lower()
-
-
-def _ortak(eklem):
+def _ortak(eklem, olcu_, agirlik_):
     return f"""Ürün hakkında
-• Malzeme: PLA (bitki kökenli, 3D baskıda en yaygın kullanılan plastik). Boya kullanılmaz; renkler filamentin
-  kendi rengidir, bu yüzden boya dökülmesi ya da soyulması olmaz.
-• Ölçü: {OLCU}.
-• Ağırlık: {AGIRLIK}; cam süslere göre çok hafif, dalı aşağı çekmez.
-• Eklemli: {eklem} baskıyla birlikte oluşan menteşelerle hareket eder. Menteşeler ince olduğu için zorlanırsa
-  kırılabilir; nazik kullanın.
-• Askı: kırmızı askı ipiyle gönderilir.
+• Malzeme: PLA (Bambu PLA Basic; bitki kökenli, 3D baskıda en yaygın kullanılan plastik). Boya kullanılmaz;
+  renkler filamentin kendi rengidir, bu yüzden boya dökülmesi ya da soyulması olmaz. Renkli detaylar ön yüzdedir;
+  arka yüz ana renktedir ve üzerinde kazınmış logomuz vardır.
+• Ölçü: {olcu_}.
+• Ağırlık: {agirlik_}; cam süslere göre çok hafif.
+• Hareketli: {eklem} Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için
+  zorlanırsa kırılabilir; nazik kullanın.
+• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı
@@ -68,8 +113,8 @@ Bilmeniz gerekenler
 
 # ------------------------------------------------------------------ 11'li set
 
-SET_SHOPIER_AD = f"Yılbaşı Ağaç Süsü Seti – {ADET}'li, Eklemli 3D Baskı Figürler"
-SET_TRENDYOL_AD = f"BOYDE LABS Yılbaşı Ağaç Süsü Seti {ADET}'li Eklemli 3D Baskı Figür Askı İpli Çok Renkli"
+SET_SHOPIER_AD = f"Yılbaşı Ağaç Süsü Seti – {ADET}'li, Hareketli 3D Baskı Figürler"
+SET_TRENDYOL_AD = f"BOYDE LABS Yılbaşı Ağaç Süsü Seti {ADET}'li Hareketli Eklemli 3D Baskı Figür Askı İpli"
 
 
 def set_govde():
@@ -82,7 +127,7 @@ Paket içeriği
 Set olarak satılır: 1 adet sipariş = {ADET} süsün hepsi. Aynı figürden birkaç tane isterseniz 3'lü paketlerimize
   bakabilirsiniz.
 
-{_ortak("figürlerin kolları ve bacakları (penguende kanatları, çam ağacında parçaları)")}
+{_ortak("figürler gövde, iki kol ve iki bacaktan oluşur; kollar ve bacaklar oynar (penguende kanatlar ve ayaklar). İstisnalar: çam ağacının üç katı ayrı ayrı oynar, kardan adamın yalnızca kolları oynar.", set_olcu(), set_agirlik())}
 Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz."""
 
 
@@ -110,7 +155,7 @@ Sorularınız için Satıcıya Sor bölümünden yazabilirsiniz.
 
 ÜRÜN ÖZELLİKLERİ (özellik alanları)
 Marka: BOYDE LABS · Adet: {ADET} · Materyal: Plastik (PLA) · Renk: Çok renkli
-Boyut: yaklaşık 4 × 3–4 × 1 cm (her biri) · Ağırlık: yaklaşık 5 g (her biri) · Askı: kırmızı ip
+Boyut (her biri): {set_olcu()} · Ağırlık: {set_agirlik()} · Askı: kırmızı ip
 
 GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
 {gorsel_sirasi}
@@ -120,11 +165,11 @@ GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Tre
 # ------------------------------------------------------------------ 3'lü paket
 
 def uclu_shopier_ad(key):
-    return f"{FIGUR[key][0]} Yılbaşı Ağaç Süsü – 3'lü Paket, Eklemli 3D Baskı"
+    return f"{_baslik(key)} Yılbaşı Ağaç Süsü – 3'lü Paket, Hareketli 3D Baskı"
 
 
 def uclu_trendyol_ad(key):
-    return f"BOYDE LABS {FIGUR[key][0]} Yılbaşı Ağaç Süsü 3'lü Paket Eklemli 3D Baskı Askı İpli"
+    return f"BOYDE LABS {_baslik(key)} Yılbaşı Ağaç Süsü 3'lü Paket Hareketli Eklemli 3D Baskı Askı İpli"
 
 
 def uclu_govde(key):
@@ -138,7 +183,7 @@ Paket içeriği
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz {ADET}'li setimize bakabilirsiniz
   ({LISTE}).
 
-{_ortak(eklem)}
+{_ortak(eklem, olcu(key), agirlik(key))}
 Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz."""
 
 
@@ -166,7 +211,7 @@ Sorularınız için Satıcıya Sor bölümünden yazabilirsiniz.
 
 ÜRÜN ÖZELLİKLERİ (özellik alanları)
 Marka: BOYDE LABS · Adet: 3 · Materyal: Plastik (PLA) · Renk: Çok renkli
-Boyut: yaklaşık 4 × 3–4 × 1 cm (her biri) · Ağırlık: yaklaşık 5 g (her biri) · Askı: kırmızı ip
+Boyut (her biri): {olcu(key)} · Ağırlık (her biri): {agirlik(key)} · Askı: kırmızı ip
 
 GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
 1 üç {_kucuk(key)} süsü, üstten · 2 yakından
@@ -180,13 +225,17 @@ da var.
 
 ## Yayınlamadan önce kontrol et
 
-Metinler dürüst olsun diye kesin bilmediğim şeyleri ya yazmadım ya da "yaklaşık" dedim. Şunları senin doğrulaman
-gerekiyor:
+Ölçü, gram, malzeme ve eklemler senin ürün tablondan (`urun_bilgileri.md`). Gramlar dilimleyici tahmini olduğu için
+"yaklaşık" yazdım. Şunları senin doğrulaman gerekiyor:
 
-1. **Ölçü ve ağırlık:** yalnız ayıcığın 3MF'inden ölçüldü (28,2 × 40,2 × 10,5 mm, ~5 g). Diğer figürlerin 3MF'leri
-   gelince kontrol edilecek.
-2. **Askı ipi:** "kırmızı askı ipiyle gönderilir" yazdım. İp takılı mı gidiyor, ayrı mı? Rengi hep kırmızı mı?
-3. **Eklemler:** hepsinde kollar ve bacaklar (penguende kanatlar, çam ağacında parçalar) oynuyor mu?
+1. **Askı ipi:** "üstteki halkadan geçen kırmızı askı ipiyle gönderilir" yazdım. İp takılı mı gidiyor, ayrı mı? Hep
+   kırmızı mı?
+2. **Ürün tipi:** tablonda bunlar "hareketli anahtarlık" (boy halka dahil 50 mm). İlanlarda ağaç süsü + askı ipi
+   yazdım. Anahtarlık halkası ya da zinciri de veriliyorsa söyle, paket içeriğine ekleyelim.
+3. **İlk 7 figürün görseli:** Noel Baba, kardan adam, çam ağacı, ren geyiği, ayıcık, kutup ayısı ve kurabiye adamın
+   görselleri senin ilk attığın kaynak görselden. Orada boy ~41 mm, tablonda 50 mm; yani halka kısmı gerçek üründe
+   daha uzun olabilir. Gerçek ürünle karşılaştır; farklıysa güncel 3MF ya da fotoğraf gönder, görseli düzelteyim.
+   (Penguen, Noel topu, yıldız, hediye kutusu tablodaki ölçülerle birebir uyuşuyor.)
 4. **Tasarım hakkı:** "atölyemizde basıyoruz" yazdım, "tasarlıyoruz" demedim. Figürler başkasının modeliyse (ör.
    MakerWorld, Printables), lisansın satışa izin verdiğinden emin ol.
 5. **Görseller:** açıklamada "görseller 3D modelden hazırlanmış görselleştirmedir" diye belirttim. Gerçek ürün

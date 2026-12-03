@@ -31,25 +31,13 @@ FOTO = R.FOTO
 OUT = os.path.join(KOK, "uclu")
 SIRA = ["noel_baba", "kardan_adam", "cam_agaci", "ren_geyigi", "atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye",
         "penguen", "yilbasi_topu", "yildiz", "hediye_kutusu"]
-# anahtar: (ad, Shopier başlığı)
-AD = {"noel_baba": ("Noel Baba", "Noel Baba ağaç süsü"), "kardan_adam": ("Kardan adam", "Kardan adam ağaç süsü"),
-      "cam_agaci": ("Çam ağacı", "Çam ağacı süsü"), "ren_geyigi": ("Ren geyiği", "Ren geyiği ağaç süsü"),
-      "atkili_ayicik": ("Atkılı ayıcık", "Atkılı ayıcık ağaç süsü"),
-      "kutup_ayisi": ("Kutup ayısı", "Kutup ayısı ağaç süsü"),
-      "zencefilli_kurabiye": ("Zencefilli kurabiye", "Zencefilli kurabiye süsü"),
-      "penguen": ("Penguen", "Penguen ağaç süsü"), "yilbasi_topu": ("Yılbaşı topu", "Yılbaşı topu süsü"),
-      "yildiz": ("Yıldız", "Yıldız ağaç süsü"), "hediye_kutusu": ("Hediye kutusu", "Hediye kutusu süsü")}
-EKLEM = {"cam_agaci": "Eklemli, parçaları oynar"}          # ötekiler: kolları, bacakları oynar
+# anahtar: (ad, Shopier görselindeki başlık); adlar ürün tablosundaki gibi (agac_susu_metin)
+AD = {k: (T.FIGUR[k][0], f"{T.FIGUR[k][0]} ağaç süsü") for k in SIRA}
 ROZET = "3'LÜ PAKET"
 
 
 def eklem(key):
-    return EKLEM.get(key, "Kolları, bacakları oynar")
-
-
-def kucuk(key):
-    ad, _ = AD[key]
-    return ad if key == "noel_baba" else ad.lower()
+    return T.FIGUR[key][1].rstrip(".")                     # "Kolları ve bacakları oynar", "Yalnızca kolları oynar"
 
 
 def kare(ad):

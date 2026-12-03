@@ -33,11 +33,11 @@ Kullanıcı (4. tur): "3D render olduğu belli, daha gerçekçi olsun." `scripts
   - `shopier/`: 3 görsel ("3'LÜ PAKET" rozetli; sonuncusu "11'li set olarak da var") ve `aciklama.txt`.
   - `trendyol/`: 2 fotoğraf ve `ilan.txt`.
 
-**Metinlerdeki varsayımlar (kullanıcı onaylamalı):**
-- Her süsün kırmızı askı ipi takılı gelir.
-- Boyut ~4 × 3–4 × 1 cm.
-- Eklemli: kollar ve bacaklar oynar.
-- 3 yaş altına uygun değil.
+**Metinler (`METINLER.md`, `scripts/agac_susu_metin.py`):** dürüst ve şeffaf (kullanıcı istedi).
+- Ölçü, gram, malzeme ve eklemler kullanıcının ürün tablosundan (`urun_bilgileri.md` / `.json`): ~50 mm boy
+  (halka dahil), 32–47 mm en, 5,4–6,4 mm kalınlık, 3,0–4,2 g; çam ağacında 3 kat, kardan adamda yalnız kollar oynar.
+- Fotoğraflar da bu ölçülerle çekilir (figürün eni ve kalınlığı tablodan).
+- Kullanıcının doğrulaması gerekenler METINLER.md'nin başında.
 
 ```bash
 python3 scripts/agac_susu_kes.py          # figürler kullanıcının görsellerinden (kaynak_set*.webp)

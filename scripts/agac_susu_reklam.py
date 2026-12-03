@@ -76,8 +76,8 @@ def sayfa(photo, baslik, W=1200, H=1200, k=1.0, rozet_yazi=f"{ADET}'Lİ SET"):
 
 
 SHOPIER = [("set_kapak", "Yılbaşı ağaç süsü seti"), ("set_aci", f"{ADET} süs, tek sette."),
-           ("set_yeni4", "Penguen, top, yıldız ve hediye"), ("set_karisik_1", "Kolları, bacakları oynar"),
-           ("set_karisik_2", "Renkler boyadan değil, baskıdan"), ("set_kare", "Sepete ekleyin, gerisi bizde")]
+           ("set_yeni4", "Penguen, top, yıldız ve hediye"), ("set_karisik_2", "Kolları, bacakları oynar"),
+           ("set_karisik_1", "Renkler boyadan değil, baskıdan"), ("set_kare", "Sepete ekleyin, gerisi bizde")]
 TRENDYOL_SIRA = ["set_dikey", "set_yeni4_dikey", "set_karisik_1_dikey", "set_karisik_2_dikey"]
 INSTAGRAM = [("set_gonderi", f"Ağacınıza {ADET} yeni dost.", 1080, 1350),
              ("set_hikaye", f"{ADET} süs, tek sette.", 1080, 1920)]

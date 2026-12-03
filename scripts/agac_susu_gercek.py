@@ -43,7 +43,8 @@ ZEMIN_BEYAZ = True                                        # beyaz zemin (BOYDE �
 ZEMIN = (238, 237, 234)
 BEYAZ = (244, 244, 242)                                    # zeminin son görüntüdeki rengi
 POZ = 0.0                                               # pozlama (EV)
-KALINLIK = 10.5                                           # figür kalınlığı (mm): ayıcığın 3MF'i 28,2 × 40,2 × 10,5
+# gerçek ölçüler (kullanıcının Bambu Studio tablosu, urun_bilgileri.md): en, boy (halka dahil), kalınlık (mm)
+GERCEK = json.load(open(os.path.join(M.KOK, "boyde_labs", "agac_susu", "urun_bilgileri.json")))
 KATMAN = 0.2
 IP_R = 0.55
 J = m3.JoinType.Round
@@ -373,13 +374,15 @@ _FIG = {}
 
 
 def figur(key):
-    """Döner: (V mm (merkezli, z 0..KALINLIK), üçgenler, uv, malzeme, delik (x, y, r) mm)."""
+    """Döner: (V mm (merkezli, z 0..kalınlık), üçgenler, uv, doku yolu, delik (x, y, r) mm, kalınlık mm). Ölçek:
+    figürün eni gerçek ene eşit (kesik görselin eni, ürün tablosundaki en); kalınlık tablodan."""
     if key in _FIG:
         return _FIG[key]
     from scipy import ndimage as ndi
     im = Image.open(os.path.join(KESIK, f"{key}.png")).convert("RGBA")
     W0, H0 = im.size
-    p = INFO[key]["ppm"]
+    p0 = INFO[key]["ppm"]
+    p = W0 / GERCEK[key]["en"]                                   # px/mm: gerçek en
     a = np.asarray(im)[..., 3].astype(float)
     up = 6
     big = Image.fromarray(a.astype(np.uint8)).resize((W0 * up, H0 * up), Image.BICUBIC).filter(
@@ -393,7 +396,7 @@ def figur(key):
         polys.append(xy)
     cs = m3.CrossSection(polys, m3.FillRule.EvenOdd).simplify(0.01)
     cs = cs.offset(-0.25, J).offset(0.25, J)                     # 0,5 mm'den ince kırıntılar (gerçek baskı)
-    T, k = KALINLIK, KATMAN
+    T, k = GERCEK[key]["kalinlik"], KATMAN
     katlar = [(0.0, k, -0.15), (k, T - 3 * k, 0.0), (T - 3 * k, k, -0.08), (T - 2 * k, k, -0.18),
               (T - k, k, -0.32)]
     parca = [cs.offset(o, J).extrude(h).translate((0, 0, z)) if o else cs.extrude(h).translate((0, 0, z))
@@ -411,17 +414,17 @@ def figur(key):
     os.makedirs(GECICI, exist_ok=True)
     yol = os.path.join(GECICI, f"{key}.png")
     img = Image.fromarray(np.clip(dolu, 0, 255).astype(np.uint8))
-    if p < 10:                                                    # düşük çözünürlüklü kaynak: 2 kat, keskin
+    if p0 < 10:                                                   # düşük çözünürlüklü kaynak: 2 kat, keskin
         img = img.resize((W0 * 2, H0 * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 60, 2))
     img.save(yol)
     hx, hy, hr = INFO[key]["delik"]
     delik = ((hx - W0 / 2) / p, (H0 / 2 - hy) / p, hr / p)
-    _FIG[key] = (V, F_, uv, yol, delik)
+    _FIG[key] = (V, F_, uv, yol, delik, T)
     return _FIG[key]
 
 
 def figur_koy(name, key, x, y, aci, z=0.0, egim=None):
-    V, F_, uv, yol, delik = figur(key)
+    V, F_, uv, yol, delik, _ = figur(key)
     mat = _MAT.setdefault("fig_" + key, figur_malzemesi(key, yol))
     R_ = rotz(aci)
     if egim is not None:                                          # (eksen açısı, derece): bir şeye yaslanmış
@@ -823,7 +826,7 @@ def susler_koy(yerlesim, rng, ipli=True):
         pts.append(Vw * MM)
         if ipli:
             yon = aci + rng.uniform(-18, 18)
-            for k, (V, f) in enumerate(ip(hole, yon, rng, KALINLIK)):
+            for k, (V, f) in enumerate(ip(hole, yon, rng, figur(key)[5])):
                 ekle(f"ip{i}_{k}", V, f, ip_malzemesi(), smooth=True)
     return pts
 
@@ -838,7 +841,7 @@ K3 = ["atkili_ayicik", "kutup_ayisi", "zencefilli_kurabiye"]
 ACILAR = (-6, 4, -3, 7, -5, 3, -4, 5, -2, 6, -7)
 
 
-def satirlar(rows, ax=50.0, ay=62.0, kay=0.0):
+def satirlar(rows, ax=54.0, ay=74.0, kay=0.0):          # gerçek boy ~50 mm + ip ilmeği
     out, i = [], 0
     n = len(rows)
     for r, row in enumerate(rows):
@@ -934,7 +937,8 @@ def ust_dekor(yer, x0, x1, y0, y1, rng, seed, en_boy=2 / 3):
 
 
 def boyut(key):
-    return INFO[key]["boyut"][0] / INFO[key]["ppm"], INFO[key]["boyut"][1] / INFO[key]["ppm"]
+    W0, H0 = INFO[key]["boyut"]
+    return GERCEK[key]["en"], GERCEK[key]["en"] * H0 / W0
 
 
 def grup_kur(keys, seed, duzen="yelpaze"):
@@ -957,7 +961,7 @@ def grup_kur(keys, seed, duzen="yelpaze"):
             yer = [(keys[0], -ax, ay * 0.5 + 3, 7.0), (keys[1], ax, ay * 0.5 - 3, -6.0), (keys[2], 0.0, -ay * 0.75, 3.0)]
         elif len(keys) == 3:
             w, h = max(ws), max(hs)
-            ay = h * 1.05 + 14
+            ay = h * 1.05 + 24
             yer = [(keys[0], -w * 0.35, ay, 8.0), (keys[1], w * 0.30, 0.0, -6.0), (keys[2], -w * 0.25, -ay, 4.0)]
         else:
             w, h = max(ws), max(hs)
@@ -1002,19 +1006,19 @@ def cekimler(samples):
     j = lambda n: os.path.join(OUT, n + ".jpg")  # noqa: E731
     sq, ig, st, ty = (1200, 1200), (1080, 1350), (1080, 1920), (1200, 1800)
     s3 = satirlar([K1, K2, K3])
-    s4 = satirlar([SIRA[:3], SIRA[3:6], SIRA[6:9], SIRA[9:]], ay=60.0)
+    s4 = satirlar([SIRA[:3], SIRA[3:6], SIRA[6:9], SIRA[9:]])
     A = dict(fill=0.80, fstop=2.8, lens=85)                    # açılı yakın
-    yield "set_kapak", lambda: cek(j("set_kapak"), sq, samples, set_kur(s3, 1), yon(72), fill=0.64, fstop=4.0)
-    yield "set_aci", lambda: cek(j("set_aci"), sq, samples, set_kur(satirlar([K3, K2, K1], ay=58.0), 2, arka=True),
+    yield "set_kapak", lambda: cek(j("set_kapak"), sq, samples, set_kur(s3, 1), yon(72), fill=0.72, fstop=4.0)
+    yield "set_aci", lambda: cek(j("set_aci"), sq, samples, set_kur(satirlar([K3, K2, K1], ay=70.0), 2, arka=True),
                                  yon(50, -4), fill=0.84, fstop=6.3, lens=70)
     yield "set_kare", lambda: cek(j("set_kare"), sq, samples, set_kur(satirlar([K3[::-1], K2[::-1], K1[::-1]]), 6),
-                                  yon(74, 6), fill=0.64, fstop=4.0)
+                                  yon(74, 6), fill=0.72, fstop=4.0)
     yield "set_yeni4", lambda: cek(j("set_yeni4"), sq, samples, grup_kur(YENI, 7), yon(48, -6), **A)
     yield "set_karisik_1", lambda: cek(j("set_karisik_1"), sq, samples, grup_kur(T1, 8), yon(48, 5), **A)
     yield "set_karisik_2", lambda: cek(j("set_karisik_2"), sq, samples, grup_kur(T2, 9), yon(48, -5), **A)
-    yield "set_gonderi", lambda: cek(j("set_gonderi"), ig, samples, set_kur(s3, 3), yon(70), fill=0.74, fstop=4.0)
-    yield "set_hikaye", lambda: cek(j("set_hikaye"), st, samples, set_kur(s4, 5), yon(74), fill=0.70, fstop=4.0)
-    yield "set_dikey", lambda: cek(j("set_dikey"), ty, samples, set_kur(s4, 4), yon(74), fill=0.78, fstop=4.0)
+    yield "set_gonderi", lambda: cek(j("set_gonderi"), ig, samples, set_kur(s3, 3), yon(70), fill=0.80, fstop=4.0)
+    yield "set_hikaye", lambda: cek(j("set_hikaye"), st, samples, set_kur(s4, 5), yon(74), fill=0.76, fstop=4.0)
+    yield "set_dikey", lambda: cek(j("set_dikey"), ty, samples, set_kur(s4, 4), yon(74), fill=0.82, fstop=4.0)
     yield "set_yeni4_dikey", lambda: cek(j("set_yeni4_dikey"), ty, samples, grup_kur(YENI, 10, "dikey"), yon(80, 4),
                                          fill=0.80, fstop=4.0)
     yield "set_karisik_1_dikey", lambda: cek(j("set_karisik_1_dikey"), ty, samples, grup_kur(T1, 11, "dikey"),
