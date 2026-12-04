@@ -46,7 +46,7 @@ POZ = 0.0                                               # pozlama (EV)
 # gerçek ölçüler (kullanıcının Bambu Studio tablosu, urun_bilgileri.md): en, boy (halka dahil), kalınlık (mm)
 GERCEK = json.load(open(os.path.join(M.KOK, "boyde_labs", "agac_susu", "urun_bilgileri.json")))
 KATMAN = 0.2
-IP_R = 0.55
+IP_R = 0.75                                               # twine yarıçapı (mm)
 J = m3.JoinType.Round
 _MAT = {}
 
@@ -486,8 +486,27 @@ def bukulu(P, r=IP_R, kat=3, adim=1.9):
     return np.vstack(Vs), Fs
 
 
+def twine(P, r=0.75, adim=4.2):
+    """Kırmızı-beyaz bükülü pamuk ip (kullanıcının seçtiği Sensy Twine): 4 kat, sırayla kırmızı ve beyaz; döner
+    [(V, yüzler, renk 0 kırmızı / 1 beyaz)]."""
+    d = np.gradient(P, axis=0)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    up = np.tile([0, 0, 1.0], (len(P), 1))
+    a = np.cross(d, up)
+    a /= np.maximum(np.linalg.norm(a, axis=1), 1e-9)[:, None]
+    b = np.cross(d, a)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    out = []
+    for i in range(4):
+        th = 2 * np.pi * (s / adim + i / 4)
+        Q = P + 0.52 * r * (np.cos(th)[:, None] * a + np.sin(th)[:, None] * b)
+        V, f = _tup(Q, 0.52 * r, seg=7)
+        out.append((V, f, (i // 2) % 2))                      # iki kat kırmızı, iki kat beyaz: geniş çizgi
+    return out
+
+
 def ip(hole, yon, rng, z_ust, L=18.5, a=5.5):
-    """Kırmızı ip: deliğin içinden geçer, halkanın üstünden düğüme; ötesinde elle bırakılmış gibi ilmek (masada).
+    """Kırmızı-beyaz twine askı ipi: deliğin içinden geçer, halkanın üstünden düğüme; ötesinde elle bırakılmış gibi ilmek (masada).
     hole: delik merkezi (dünya, mm), yon: ilmeğin yönü (derece; 0 = +y)."""
     R_ = rotz(yon)
     yer = lambda q: np.asarray(q) @ R_.T + [hole[0], hole[1], 0.0]   # noqa: E731
@@ -506,20 +525,22 @@ def ip(hole, yon, rng, z_ust, L=18.5, a=5.5):
     ilm = np.c_[lx + kd[0], ly, lz]
     ilm[0], ilm[-1] = (kd[0] - 0.35, kd[1] + 0.2, zd), (kd[0] + 0.35, kd[1] + 0.2, zd)
     yollar = [kol1, kol2, ilm]
-    out = [bukulu(yer(_yol(q))) for q in yollar]
+    out = [t for q in yollar for t in twine(yer(_yol(q)))]
     u = np.linspace(0, 2.6 * 2 * np.pi, 120)
     dug = np.c_[kd[0] + 0.55 * np.cos(u), kd[1] + 0.35 * np.sin(u) + 0.1 * u / (2 * np.pi), zd + 0.25 * np.sin(u)]
-    out.append(bukulu(yer(dug), r=IP_R * 0.95, adim=1.4))
+    out += twine(yer(dug), r=0.7, adim=2.4)
     for au, boy in ((-80.0 + rng.uniform(-12, 12), 3.6), (75.0 + rng.uniform(-12, 12), 3.0)):
         v = rotz(au) @ np.array([0.0, 1.0, 0.0])
         uc = [(kd[0], kd[1] - 0.2, zd), (kd[0] + v[0] * boy * 0.5, kd[1] + v[1] * boy * 0.5, z0 + IP_R + 0.4),
               (kd[0] + v[0] * boy, kd[1] + v[1] * boy, z0 + IP_R)]
-        out.append(bukulu(yer(_yol(uc))))
+        out += twine(yer(_yol(uc)))
     return out
 
 
-def ip_malzemesi():
-    return duz("ip", S.IP, 0.62, sheen=0.6)
+def ip_malzemesi(beyaz=False):
+    """Pamuk twine: mat, hafif tüylü (sheen), lif dokusu."""
+    return duz("ip_beyaz" if beyaz else "ip_kirmizi", (240, 238, 232) if beyaz else (200, 20, 32), 0.85, sheen=0.5,
+               gurultu=9000.0)
 
 
 # ------------------------------------------------------------------ dekor
@@ -826,8 +847,8 @@ def susler_koy(yerlesim, rng, ipli=True):
         pts.append(Vw * MM)
         if ipli:
             yon = aci + rng.uniform(-18, 18)
-            for k, (V, f) in enumerate(ip(hole, yon, rng, figur(key)[5])):
-                ekle(f"ip{i}_{k}", V, f, ip_malzemesi(), smooth=True)
+            for k, (V, f, renk) in enumerate(ip(hole, yon, rng, figur(key)[5])):
+                ekle(f"ip{i}_{k}", V, f, ip_malzemesi(renk == 1), smooth=True)
     return pts
 
 

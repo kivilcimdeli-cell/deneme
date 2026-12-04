@@ -8,8 +8,9 @@ da var.
 Ölçü, gram, malzeme ve eklemler senin ürün tablondan (`urun_bilgileri.md`). Gramlar dilimleyici tahmini olduğu için
 "yaklaşık" yazdım. Şunları senin doğrulaman gerekiyor:
 
-1. **Askı ipi:** "üstteki halkadan geçen kırmızı askı ipiyle gönderilir" yazdım. İp takılı mı gidiyor, ayrı mı? Hep
-   kırmızı mı?
+1. **Askı ipi:** senin seçtiğin kırmızı-beyaz pamuk ipe (Sensy Twine) göre "üstteki halkadan geçen kırmızı-beyaz
+   pamuk askı ipiyle gönderilir" yazdım; görsellerdeki ip de bu. İp süse takılı mı gidiyor, ayrı mı? Ayrıysa
+   "takılı" anlamı çıkmasın diye cümleyi değiştirelim.
 2. **Ürün tipi:** tablonda bunlar "hareketli anahtarlık" (boy halka dahil 50 mm). İlanlarda ağaç süsü + askı ipi
    yazdım. Anahtarlık halkası ya da zinciri de veriliyorsa söyle, paket içeriğine ekleyelim.
 3. **İlk 7 figürün görseli:** Noel Baba, kardan adam, çam ağacı, ren geyiği, ayıcık, kutup ayısı ve kurabiye adamın
@@ -32,11 +33,11 @@ da var.
 **Açıklama:**
 
 ```
-Bir arada 11 farklı yılbaşı figürü: Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Bir arada 11 farklı yılbaşı figürü: Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 11 adet ağaç süsü, her figürden 1 tane
-• 11 adet kırmızı askı ipi
+• 11 adet kırmızı-beyaz pamuk askı ipi
 Set olarak satılır: 1 adet sipariş = 11 süsün hepsi. Aynı figürden birkaç tane isterseniz 3'lü paketlerimize bakabilirsiniz.
 
 Ürün hakkında
@@ -44,7 +45,7 @@ Set olarak satılır: 1 adet sipariş = 11 süsün hepsi. Aynı figürden birka�
 • Ölçü: her süs yaklaşık 5 cm boyunda (askı halkası dahil); eni figüre göre 3,2–4,7 cm, en kalın yeri 5,4–6,4 mm.
 • Ağırlık: tanesi 3–4,2 gram; cam süslere göre çok hafif.
 • Hareketli: figürler gövde, iki kol ve iki bacaktan oluşur; kollar ve bacaklar oynar (penguende kanatlar ve ayaklar). İstisnalar: çam ağacının üç katı ayrı ayrı oynar, kardan adamın yalnızca kolları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -69,11 +70,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: Noel Baba yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: Noel Baba yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet Noel Baba ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -81,7 +82,7 @@ Paket içeriği
 • Ölçü: 32,2 × 50,2 mm (en × boy, askı halkası dahil), en kalın yeri 6 mm.
 • Ağırlık: yaklaşık 3,9 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -103,11 +104,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: kardan adam yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: kardan adam yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet kardan adam ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -115,7 +116,7 @@ Paket içeriği
 • Ölçü: 32,1 × 50,1 mm (en × boy, askı halkası dahil), en kalın yeri 5,6 mm.
 • Ağırlık: yaklaşık 3 gram; cam süslere göre çok hafif.
 • Hareketli: Yalnızca kolları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -137,11 +138,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: çam ağacı yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: çam ağacı yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet çam ağacı ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -149,7 +150,7 @@ Paket içeriği
 • Ölçü: 33,5 × 50,1 mm (en × boy, askı halkası dahil), en kalın yeri 6,4 mm.
 • Ağırlık: yaklaşık 3,1 gram; cam süslere göre çok hafif.
 • Hareketli: Üç katı ayrı ayrı oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -171,11 +172,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: ren geyiği yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: ren geyiği yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet ren geyiği ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -183,7 +184,7 @@ Paket içeriği
 • Ölçü: 35,3 × 50,3 mm (en × boy, askı halkası dahil), en kalın yeri 6,3 mm.
 • Ağırlık: yaklaşık 4,1 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -205,11 +206,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: atkılı ayıcık yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: atkılı ayıcık yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet atkılı ayıcık ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -217,7 +218,7 @@ Paket içeriği
 • Ölçü: 35,3 × 50,3 mm (en × boy, askı halkası dahil), en kalın yeri 6 mm.
 • Ağırlık: yaklaşık 3,9 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -239,11 +240,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: kutup ayısı yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: kutup ayısı yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet kutup ayısı ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -251,7 +252,7 @@ Paket içeriği
 • Ölçü: 35,3 × 50,3 mm (en × boy, askı halkası dahil), en kalın yeri 5,4 mm.
 • Ağırlık: yaklaşık 3,8 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -273,11 +274,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: kurabiye adam yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: kurabiye adam yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet kurabiye adam ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -285,7 +286,7 @@ Paket içeriği
 • Ölçü: 40 × 50,2 mm (en × boy, askı halkası dahil), en kalın yeri 5,8 mm.
 • Ağırlık: yaklaşık 3,6 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -307,11 +308,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: penguen yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: penguen yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet penguen ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -319,7 +320,7 @@ Paket içeriği
 • Ölçü: 34,8 × 50,2 mm (en × boy, askı halkası dahil), en kalın yeri 5,9 mm.
 • Ağırlık: yaklaşık 3,9 gram; cam süslere göre çok hafif.
 • Hareketli: Kanatları ve ayakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -341,11 +342,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: Noel topu yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: Noel topu yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet Noel topu ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -353,7 +354,7 @@ Paket içeriği
 • Ölçü: 46,7 × 50,1 mm (en × boy, askı halkası dahil), en kalın yeri 5,5 mm.
 • Ağırlık: yaklaşık 4,1 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -375,11 +376,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: yıldız yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: yıldız yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet yıldız ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -387,7 +388,7 @@ Paket içeriği
 • Ölçü: 42 × 50,2 mm (en × boy, askı halkası dahil), en kalın yeri 5,9 mm.
 • Ağırlık: yaklaşık 3,7 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.
@@ -409,11 +410,11 @@ Süsleri kendi atölyemizde 3D yazıcıyla basıyor ve paketliyoruz.
 **Açıklama:**
 
 ```
-Aynı figürden 3 adet: hediye kutusu yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
+Aynı figürden 3 adet: hediye kutusu yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya, pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet hediye kutusu ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz 11'li setimize bakabilirsiniz (Noel Baba, kardan adam, çam ağacı, ren geyiği, atkılı ayıcık, kutup ayısı, kurabiye adam, penguen, Noel topu, yıldız ve hediye kutusu).
 
 Ürün hakkında
@@ -421,7 +422,7 @@ Paket içeriği
 • Ölçü: 43,6 × 50,2 mm (en × boy, askı halkası dahil), en kalın yeri 6,2 mm.
 • Ağırlık: yaklaşık 4,2 gram; cam süslere göre çok hafif.
 • Hareketli: Kolları ve bacakları oynar. Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı için parçalar arasında küçük farklar olabilir.

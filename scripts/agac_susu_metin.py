@@ -97,7 +97,7 @@ def _ortak(eklem, olcu_, agirlik_):
 • Ağırlık: {agirlik_}; cam süslere göre çok hafif.
 • Hareketli: {eklem} Parçalar baskıdan birbirine geçmiş olarak çıkar, montaj gerekmez. Eklemler ince olduğu için
   zorlanırsa kırılabilir; nazik kullanın.
-• Askı: üstteki halkadan geçen kırmızı askı ipiyle gönderilir.
+• Askı: üstteki halkadan geçen kırmızı-beyaz pamuk askı ipiyle (twine) gönderilir.
 
 Bilmeniz gerekenler
 • 3D baskı ürünüdür: yüzeyde ince katman çizgileri görülür, bu baskının doğal dokusudur. Her süs tek tek basıldığı
@@ -118,12 +118,12 @@ SET_TRENDYOL_AD = f"BOYDE LABS Yılbaşı Ağaç Süsü Seti {ADET}'li Hareketli
 
 
 def set_govde():
-    return f"""Bir arada {ADET} farklı yılbaşı figürü: {LISTE}. Her birinin kırmızı askı ipi var; ağaca, kapıya,
+    return f"""Bir arada {ADET} farklı yılbaşı figürü: {LISTE}. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya,
   pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • {ADET} adet ağaç süsü, her figürden 1 tane
-• {ADET} adet kırmızı askı ipi
+• {ADET} adet kırmızı-beyaz pamuk askı ipi
 Set olarak satılır: 1 adet sipariş = {ADET} süsün hepsi. Aynı figürden birkaç tane isterseniz 3'lü paketlerimize
   bakabilirsiniz.
 
@@ -155,7 +155,7 @@ Sorularınız için Satıcıya Sor bölümünden yazabilirsiniz.
 
 ÜRÜN ÖZELLİKLERİ (özellik alanları)
 Marka: BOYDE LABS · Adet: {ADET} · Materyal: Plastik (PLA) · Renk: Çok renkli
-Boyut (her biri): {set_olcu()} · Ağırlık: {set_agirlik()} · Askı: kırmızı ip
+Boyut (her biri): {set_olcu()} · Ağırlık: {set_agirlik()} · Askı: kırmızı-beyaz pamuk ip
 
 GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
 {gorsel_sirasi}
@@ -174,12 +174,12 @@ def uclu_trendyol_ad(key):
 
 def uclu_govde(key):
     ad, eklem = FIGUR[key]
-    return f"""Aynı figürden 3 adet: {_kucuk(key)} yılbaşı süsü. Her birinin kırmızı askı ipi var; ağaca, kapıya,
+    return f"""Aynı figürden 3 adet: {_kucuk(key)} yılbaşı süsü. Her birinin kırmızı-beyaz askı ipi var; ağaca, kapıya,
   pencereye ya da hediye paketine asabilirsiniz.
 
 Paket içeriği
 • 3 adet {_kucuk(key)} ağaç süsü (üçü de aynı figür)
-• 3 adet kırmızı askı ipi
+• 3 adet kırmızı-beyaz pamuk askı ipi
 1 adet sipariş = 3 adet süs. Bütün figürleri birer tane isterseniz {ADET}'li setimize bakabilirsiniz
   ({LISTE}).
 
@@ -211,7 +211,7 @@ Sorularınız için Satıcıya Sor bölümünden yazabilirsiniz.
 
 ÜRÜN ÖZELLİKLERİ (özellik alanları)
 Marka: BOYDE LABS · Adet: 3 · Materyal: Plastik (PLA) · Renk: Çok renkli
-Boyut (her biri): {olcu(key)} · Ağırlık (her biri): {agirlik(key)} · Askı: kırmızı ip
+Boyut (her biri): {olcu(key)} · Ağırlık (her biri): {agirlik(key)} · Askı: kırmızı-beyaz pamuk ip
 
 GÖRSEL SIRASI (trendyol/ klasörü; görsellerde yazı, logo, fiyat yok – Trendyol kuralı)
 1 üç {_kucuk(key)} süsü, üstten · 2 yakından
@@ -228,8 +228,9 @@ da var.
 Ölçü, gram, malzeme ve eklemler senin ürün tablondan (`urun_bilgileri.md`). Gramlar dilimleyici tahmini olduğu için
 "yaklaşık" yazdım. Şunları senin doğrulaman gerekiyor:
 
-1. **Askı ipi:** "üstteki halkadan geçen kırmızı askı ipiyle gönderilir" yazdım. İp takılı mı gidiyor, ayrı mı? Hep
-   kırmızı mı?
+1. **Askı ipi:** senin seçtiğin kırmızı-beyaz pamuk ipe (Sensy Twine) göre "üstteki halkadan geçen kırmızı-beyaz
+   pamuk askı ipiyle gönderilir" yazdım; görsellerdeki ip de bu. İp süse takılı mı gidiyor, ayrı mı? Ayrıysa
+   "takılı" anlamı çıkmasın diye cümleyi değiştirelim.
 2. **Ürün tipi:** tablonda bunlar "hareketli anahtarlık" (boy halka dahil 50 mm). İlanlarda ağaç süsü + askı ipi
    yazdım. Anahtarlık halkası ya da zinciri de veriliyorsa söyle, paket içeriğine ekleyelim.
 3. **İlk 7 figürün görseli:** Noel Baba, kardan adam, çam ağacı, ren geyiği, ayıcık, kutup ayısı ve kurabiye adamın
