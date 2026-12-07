@@ -54,7 +54,7 @@ YAZI = {
         boy="5 cm",
         hareket={"noel_baba": "Kolları ve bacakları oynar", "kutup_ayisi": "Kolları ve bacakları oynar",
                  "zencefilli_kurabiye": "Kolları ve bacakları oynar", "cam_agaci": "3 katı hareket eder"},
-        not_=Y("not_"),
+        not_="Boy ölçüsüne asma halkası dahildir, ip dahil değildir.",
         katman="3D baskıdır, ince katman izleri görülebilir",
         on="ÖN", arka="ARKA", renkli="Renkli detaylar ön yüzdedir"),
     "ru": dict(
