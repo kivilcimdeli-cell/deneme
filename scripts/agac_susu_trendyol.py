@@ -1,41 +1,43 @@
 """BOYDE LABS – Yılbaşı ağaç süsleri: Trendyol paket görselleri (kullanıcının 4 ürünlük isteği).
 
-Ürünler (paket = figür listesi):
-  A  karışık 4'lü: Noel Baba, Kutup Ayısı, Kurabiye Adam, Çam Ağacı
-  B  3'lü Noel Baba · C  3'lü Kutup Ayısı · D  3'lü Çam Ağacı
-Her ürüne 4 görsel (1200 × 1800, JPG):
-  1_ana     beyaz/açık gri zemin, yalnız paketteki figürler, önden (üstten çekim), üst üste binmeden, kadrajın ~%75'i;
-            yazı, logo, dekor yok. 4'lü 2 × 2; 3'lü üstte 1, altta 2.
-  2_olcu    aynı zemin; figür(ler) ölçü oklarıyla (boy halka dahil, ip hariç; en). 4'lüde dördü.
-  3_agacta  figürler iplerinden gerçek boyutlu bir çam ağacının dallarında asılı; başka süs yok, arkada flu sıcak ışıklar.
-  4_hareket figürün iki pozu yan yana, küçük hareket oklarıyla (4'lüde Kutup Ayısı ve Çam Ağacı).
-Logo yalnız 2, 3, 4'te, köşede küçük. Bütün görsellerde aynı ışık, zemin tonu ve yazı tipi (Unbounded).
-Figürler kesik görsellerden (kesik/) gerçek ölçüde 3B parça (agac_susu_gercek); ikinci poz agac_susu_poz'dan.
-Askı ipi: ince, düz kırmızı (kullanıcı: "ince kırmızı asma ipi").
+Figürler ORİJİNAL 3D MODELLERDEN (boyde_labs/agac_susu/3mf/<anahtar>.3mf, kullanıcının kendi modelleri; renk başına bir
+parça) çekilir; yeniden çizim yok. Renkler kullanıcının verdiği gerçek filament renkleri (agac_susu_3mf.RENK). Yüzey:
+hafif mat PLA; yan kenarlarda 0,12 mm katman izleri (modelin baskı katmanı), üst yüzde silik baskı çizgileri.
+İkinci poz: modeldeki oynayan parçalar (kollar, bacaklar; çam ağacında katlar) kendi eklemlerinde döndürülür.
 
-  python3 scripts/agac_susu_trendyol.py A [--ornek 64] [--sadece 1_ana,3_agacta]
-Çıktı: boyde_labs/agac_susu/trendyol_paket/<ürün>/{1_ana,2_olcu,3_agacta,4_hareket}.jpg
+Ürünler: A karışık 4'lü (Noel Baba, Kutup Ayısı, Kurabiye Adam, Çam Ağacı) · B/C/D 3'lü (aynı figürden 3).
+Görseller (1200 × 1800 JPG; bütün görsellerde aynı ışık, zemin tonu, yazı tipi Unbounded):
+  1_ana       açık zemin, yalnız paketteki figürler, önden, üst üste binmeden, kadrajın ~%75'i; yazı/logo/dekor yok.
+  2_olcu      ölçü okları (boy halka dahil, ip hariç; en).
+  3_agacta    figürler ince kırmızı iplerinden gerçek boyutlu bir çam ağacının dallarında; arkada flu sıcak ışıklar.
+  4_hareket   iki poz yan yana, küçük hareket okları.
+  5_yakin     yakın çekim, yandan ışık: katman izleri. "3D baskıdır, ince katman izleri görülebilir"
+  6_on_arka   ön ve arka yüz yan yana (arka modeldeki gibi). "Renkli detaylar ön yüzdedir"
+4'lüde 4, 5, 6'da dört figür (4'te Kutup Ayısı ve Çam Ağacı). Logo 2–6'da köşede küçük; 1'de yok.
+
+  python3 scripts/agac_susu_trendyol.py A [--ornek 64] [--sadece 1_ana,3_agacta] [--olcek 0.5]
+Çıktı: boyde_labs/agac_susu/trendyol_paket/<ürün>/<görsel>.jpg
 """
 import json
 import math
 import os
-import shutil
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import agac_susu_gercek as G  # noqa: E402
+import agac_susu_3mf as A  # noqa: E402
 import agac_susu_foto as S  # noqa: E402
+import agac_susu_gercek as G  # noqa: E402
 import agac_susu_model as M  # noqa: E402
-import agac_susu_poz as PZ  # noqa: E402
 
 KOK = os.path.join(M.KOK, "boyde_labs", "agac_susu", "trendyol_paket")
 FONT = os.path.join(M.KOK, "scripts", "fonts")
-LOGO = os.path.join(M.KOK, "boyde_labs", "logo", "boyde_yatay_koyu.png")
-BOY = (1200, 1800)
-INK, GRI, TURUNCU = (18, 19, 22), (110, 112, 118), (255, 90, 31)
+LOGO = os.path.join(M.KOK, "boyde_labs", "logo", "boyde_yatay_acik.png")
+BOY = [1200, 1800]
+INK, GRI, TURUNCU = (18, 19, 22), (104, 106, 112), (255, 90, 31)
+KATMAN = 0.12                                               # modelin baskı katmanı (3MF: layer_height 0.12)
 
 URUNLER = {
     "A": ("A_karisik_4lu", ["noel_baba", "kutup_ayisi", "zencefilli_kurabiye", "cam_agaci"]),
@@ -48,71 +50,222 @@ AD = {"noel_baba": "Noel Baba", "kutup_ayisi": "Kutup Ayısı", "zencefilli_kura
 OLCU = {"noel_baba": "3,2 cm", "kutup_ayisi": "3,5 cm", "zencefilli_kurabiye": "4 cm", "cam_agaci": "3,4 cm"}
 HAREKET = {"noel_baba": "Kolları ve bacakları oynar", "kutup_ayisi": "Kolları ve bacakları oynar",
            "zencefilli_kurabiye": "Kolları ve bacakları oynar", "cam_agaci": "3 katı hareket eder"}
+IPR = 0.42                                                  # ince kırmızı askı ipi yarıçapı (mm)
 
-# ------------------------------------------------------------------ figürler ve ip
+# ------------------------------------------------------------------ model
 
-IPR = 0.42                                                  # ince askı ipi yarıçapı (mm): ~0,85 mm çap
-POZ_DIR = os.path.join(KOK, "_kesik")
+_FG = {}
 
 
-def hazirla(keys):
-    """Figür görselleri tek klasörde (orijinaller ve ikinci pozlar); agac_susu_gercek bu klasörü okur."""
-    os.makedirs(POZ_DIR, exist_ok=True)
-    for k in set(keys):
-        shutil.copy(os.path.join(PZ.KESIK, f"{k}.png"), os.path.join(POZ_DIR, f"{k}.png"))
-    G.KESIK = POZ_DIR
-    G.GECICI = os.path.join(POZ_DIR, "_doku")
-    G.IP_R = IPR
-    G.twine = lambda P, r=0.75, adim=4.2: [(*G._tup(np.asarray(P), IPR * r / 0.75, seg=10), 0)]   # düz, ince ip
+def fg(key):
+    if key not in _FG:
+        f = A.figur3d(key)
+        hx, hy, hr = f["delik"]                               # halkanın kalınlığı (ipin üstünden geçtiği yer)
+        zs = [v[np.unique(ff)][:, 2] for a, v, ff, c in f["parcalar"]
+              if np.any(np.hypot(v[np.unique(ff)][:, 0] - hx, v[np.unique(ff)][:, 1] - hy) < hr + 1.2)]
+        f["halka"] = float(max(z.max() for z in zs)) if zs else f["T"]
+        _FG[key] = f
+    return _FG[key]
 
 
 def poz2(key):
-    """İkinci poz anahtarı (<key>_poz2); bilgileri agac_susu_gercek'e kaydedilir. Döner: (anahtar, eklemler)."""
-    yol, info, ek = PZ.kaydet(key, POZ_DIR)
-    k2 = key + "_poz2"
-    W0 = G.INFO[key]["boyut"][0]
-    G.INFO[k2] = info
-    G.GERCEK[k2] = dict(G.GERCEK[key], en=G.GERCEK[key]["en"] * info["boyut"][0] / W0)   # aynı px/mm
-    return k2, ek
+    """İkinci poz: kollar ve bacaklar (eklem yüksekliğine göre: üstteki iki kol), çam ağacında orta ve üst kat."""
+    f = fg(key)
+    cs = [c for c, b in f["bilesen"].items() if b["kok"] is not None]
+    if key == "cam_agaci":
+        orta, ust = sorted(cs, key=lambda c: f["bilesen"][c]["eklem"][1])
+        return {orta: -6.0, ust: 12.0}
+    cs = sorted(cs, key=lambda c: -f["bilesen"][c]["eklem"][1])
+    kol, bacak = cs[:2], cs[2:]
+    p = {}
+    for c in kol:
+        p[c] = -24.0 if f["bilesen"][c]["eklem"][0] < 0 else 20.0       # iki kol da kalkık
+    for c in bacak:
+        p[c] = -10.0 if f["bilesen"][c]["eklem"][0] < 0 else 10.0       # bacaklar açık
+    return p
 
+
+def pla(renk):
+    """Hafif mat PLA: yarı mat yüzey; yanlarda 0,12 mm katman izleri, üstte 45° silik baskı çizgileri (nesne
+    koordinatında z = katman ekseni, figür nasıl dönerse dönsün)."""
+    ad = "pla_" + renk
+    if ad in G._MAT:
+        return G._MAT[ad]
+    m, nt, bs = G.malzeme(ad)
+    L = nt.links
+    bs.inputs["Base Color"].default_value = G.srgb(A.rgb(renk))
+    bs.inputs["Roughness"].default_value = 0.5
+    bs.inputs["Specular IOR Level"].default_value = 0.42
+    if renk == "beyaz":                                        # beyaz PLA biraz ışık geçirir
+        bs.inputs["Subsurface Weight"].default_value = 0.08
+        bs.inputs["Subsurface Radius"].default_value = (0.0006, 0.0006, 0.0005)
+    tc = G._n(nt, "ShaderNodeTexCoord")
+    sep = G._n(nt, "ShaderNodeSeparateXYZ")
+    L.new(tc.outputs["Object"], sep.inputs[0])
+
+    def cizgi(giris, adim):
+        a = G._n(nt, "ShaderNodeMath", operation="MULTIPLY", i_Value_001=2 * math.pi / (adim * G.MM))
+        L.new(giris, a.inputs[0])
+        s = G._n(nt, "ShaderNodeMath", operation="SINE")
+        L.new(a.outputs[0], s.inputs[0])
+        return s.outputs[0]
+    dg = G._n(nt, "ShaderNodeMath", operation="ADD")
+    L.new(sep.outputs["X"], dg.inputs[0])
+    L.new(sep.outputs["Y"], dg.inputs[1])
+    ust = cizgi(dg.outputs[0], 0.42 * math.sqrt(2))
+    yan = cizgi(sep.outputs["Z"], KATMAN)
+    geo = G._n(nt, "ShaderNodeNewGeometry")
+    vt = G._n(nt, "ShaderNodeVectorTransform", vector_type="NORMAL", convert_from="WORLD", convert_to="OBJECT")
+    L.new(geo.outputs["Normal"], vt.inputs[0])
+    sn = G._n(nt, "ShaderNodeSeparateXYZ")
+    L.new(vt.outputs[0], sn.inputs[0])
+    ab = G._n(nt, "ShaderNodeMath", operation="ABSOLUTE")
+    L.new(sn.outputs["Z"], ab.inputs[0])
+    st = G._n(nt, "ShaderNodeMapRange", i_From_Min=0.55, i_From_Max=0.9)
+    L.new(ab.outputs[0], st.inputs["Value"])
+    mx = G._n(nt, "ShaderNodeMix", data_type="FLOAT")
+    L.new(st.outputs[0], mx.inputs[0])
+    L.new(yan, mx.inputs[2])
+    k = G._n(nt, "ShaderNodeMath", operation="MULTIPLY", i_Value_001=0.07)
+    L.new(ust, k.inputs[0])
+    L.new(k.outputs[0], mx.inputs[3])
+    bump = G._n(nt, "ShaderNodeBump", i_Strength=0.85, i_Distance=0.00005)
+    L.new(mx.outputs[0], bump.inputs["Height"])
+    L.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    # yanlarda katman olukları çok hafif koyu (ışık kenara vurunca çizgiler seçilir)
+    yk = G._n(nt, "ShaderNodeMath", operation="MULTIPLY_ADD", i_Value_001=0.5, i_Value_002=0.5)
+    L.new(yan, yk.inputs[0])
+    tr = G._n(nt, "ShaderNodeMath", operation="SUBTRACT", i_Value=1.0)
+    L.new(st.outputs[0], tr.inputs[1])
+    gk = G._n(nt, "ShaderNodeMath", operation="MULTIPLY")
+    L.new(yk.outputs[0], gk.inputs[0])
+    L.new(tr.outputs[0], gk.inputs[1])
+    dv = G._n(nt, "ShaderNodeMath", operation="MULTIPLY_ADD", i_Value_001=-0.11, i_Value_002=1.0)
+    L.new(gk.outputs[0], dv.inputs[0])
+    hs = G._n(nt, "ShaderNodeHueSaturation")
+    hs.inputs["Color"].default_value = G.srgb(A.rgb(renk))
+    L.new(dv.outputs[0], hs.inputs["Value"])
+    L.new(hs.outputs["Color"], bs.inputs["Base Color"])
+    nz = G._n(nt, "ShaderNodeTexNoise", i_Scale=900.0, i_Detail=4.0)     # pürüz oynaması (elle tutulmuş gibi)
+    rg = G._n(nt, "ShaderNodeMapRange", i_To_Min=0.44, i_To_Max=0.58)
+    L.new(nz.outputs["Fac"], rg.inputs["Value"])
+    L.new(rg.outputs[0], bs.inputs["Roughness"])
+    G._MAT[ad] = m
+    return m
+
+
+_MESH = {}
+
+
+def _ag(key, poz, renk):
+    """Bir figürün bir rengi (pozlu), tek mesh (aynı figürün kopyaları paylaşır)."""
+    import bpy
+    k = (key, tuple(sorted((poz or {}).items())), renk)
+    if k in _MESH:
+        return _MESH[k]
+    f = fg(key)
+    PM = A.poz_matrisleri(f, poz or {})
+    Vs, Fs, n = [], [], 0
+    for a, V, F, c in f["parcalar"]:
+        if a != renk:
+            continue
+        u, inv = np.unique(F, return_inverse=True)
+        v = V[u]
+        v = (np.c_[v, np.ones(len(v))] @ PM[c].T)[:, :3]
+        Vs.append(v)
+        Fs.append(inv.reshape(-1, 3) + n)
+        n += len(v)
+    V = np.vstack(Vs) * G.MM
+    F = np.vstack(Fs)
+    me = bpy.data.meshes.new(f"{key}_{renk}")
+    me.vertices.add(len(V))
+    me.vertices.foreach_set("co", V.astype(np.float32).ravel())
+    me.loops.add(F.size)
+    me.loops.foreach_set("vertex_index", F.astype(np.int32).ravel())
+    me.polygons.add(len(F))
+    me.polygons.foreach_set("loop_start", np.arange(0, F.size, 3, dtype=np.int32))
+    me.polygons.foreach_set("loop_total", np.full(len(F), 3, np.int32))
+    me.update()
+    me.validate()
+    me.materials.append(pla(renk))
+    _MESH[k] = (me, V / G.MM)
+    return _MESH[k]
+
+
+def model_koy(ad, key, Mw, poz=None):
+    """Mw: 4 × 4 (mm) figür yerel → dünya. Döner: (dünya noktaları mm (örnek), ön yüz noktaları, delik dünya, normal)."""
+    import bpy
+    from mathutils import Matrix
+    f = fg(key)
+    Mm = np.array(Mw, float).copy()
+    Mm[:3, 3] *= G.MM
+    pts, on = [], []
+    for renk in dict.fromkeys(a for a, *_ in f["parcalar"]):
+        me, V = _ag(key, poz, renk)
+        ob = bpy.data.objects.new(f"{ad}_{renk}", me)
+        ob.matrix_world = Matrix(Mm.tolist())
+        bpy.context.scene.collection.objects.link(ob)
+        q = V[::max(1, len(V) // 3000)]
+        pts.append(q)
+        on.append(q[q[:, 2] > f["T"] - 0.9])
+    hom = lambda P: (np.c_[P, np.ones(len(P))] @ np.asarray(Mw).T)[:, :3]   # noqa: E731
+    hx, hy, hr = f["delik"]
+    return (hom(np.vstack(pts)), hom(np.vstack(on)), hom(np.array([[hx, hy, 0.0]]))[0],
+            np.asarray(Mw)[:3, :3] @ [0, 0, 1.0])
+
+
+def masa_M(x, y, aci=0.0, ters=False, key=None):
+    """Masada düz: ön yüz yukarı (ters: arka yüz yukarı, y ekseni çevresinde çevrilmiş)."""
+    R = np.eye(4)
+    R[:3, :3] = G.rotz(aci)
+    if ters:
+        F_ = np.diag([-1.0, 1.0, -1.0, 1.0])
+        F_[2, 3] = fg(key)["T"]
+        R = R @ F_
+    R[:3, 3] += [x, y, 0.0]
+    return R
+
+
+# ------------------------------------------------------------------ masada çekimler
 
 def ip_mat():
     return G.duz("ip_ince", (184, 18, 30), 0.55, sheen=0.35, gurultu=5000.0)
 
 
-def fig_dunya(key, x, y, px):
-    """Figür görselindeki piksel (px: N × 2) → dünya (mm), figür masada düz (açı 0), üst yüzde."""
-    W0, H0 = G.INFO[key]["boyut"]
-    p = W0 / G.GERCEK[key]["en"]
-    px = np.asarray(px, float)
-    T = G.GERCEK[key]["kalinlik"]
-    return np.c_[x + (px[:, 0] - W0 / 2) / p, y + (H0 / 2 - px[:, 1]) / p, np.full(len(px), T)]
+G.IP_R = IPR
+G.twine = lambda P, r=0.75, adim=4.2: [(*G._tup(np.asarray(P), IPR * r / 0.75, seg=10), 0)]   # düz, ince ip
 
 
-# ------------------------------------------------------------------ masada (1, 2, 4)
-
-def masa_kur(yer, seed=1, L=10.0, pay=None):
-    """yer: [(anahtar, x, y, açı)] mm. Figürler beyaz zeminde düz, ipleri yukarı doğru ilmek. pay: kadraja eklenecek
-    (x0, y0, x1, y1) mm (yazı yeri). Döner kur() → (figür noktaları, kadraj, ip dahil kutu noktaları)."""
+def masa_kur(yer, seed=1, L=10.0, pay=None, nokta=None, ek=None):
+    """yer: [dict(key, x, y, aci=0, poz=None, ters=False)] mm. Figürler beyaz zeminde düz; ince kırmızı ip halkadan
+    geçer, yukarı (+y) doğru ilmek. pay: kadraja eklenecek (x0, y0, x1, y1) mm. ek: kutu yerine figür noktaları ve
+    bu noktalar (mm) kadraja girer (açılı çekimde kutunun köşeleri kadrajı gereksiz büyütür)."""
     def kur():
         rng = np.random.default_rng(seed)
         G.masa_zemin()
         mat = ip_mat()
-        pts, hep = [], []
-        for i, (key, x, y, aci) in enumerate(yer):
-            _, Vw, hole = G.figur_koy(f"sus{i}", key, x, y, aci)
-            pts.append(Vw * G.MM)
-            ipn = [Vw]
-            for k, (V, f, _) in enumerate(G.ip(hole, aci + rng.uniform(-7, 7), rng, G.figur(key)[5], L=L, a=3.6)):
+        pts, ons, hep = [], [], []
+        for i, e in enumerate(yer):
+            key = e["key"]
+            Mw = masa_M(e["x"], e["y"], e.get("aci", 0.0), e.get("ters", False), key)
+            P, on, hole, _ = model_koy(f"sus{i}", key, Mw, e.get("poz"))
+            hole = np.array([hole[0], hole[1], 0.0])
+            ipn = [P]
+            yon = e.get("aci", 0.0) + rng.uniform(-7, 7)
+            for k, (V, f, _) in enumerate(G.ip(hole, yon, rng, fg(key)["halka"], L=L, a=3.6)):
                 G.ekle(f"ip{i}_{k}", V, f, mat, smooth=True)
                 ipn.append(np.asarray(V))
+            pts.append(P * G.MM)
+            ons.append(on * G.MM)
             hep.append(np.vstack(ipn) * G.MM)
-        P = np.vstack(hep) / G.MM
-        x0, y0, x1, y1 = P[:, 0].min(), P[:, 1].min(), P[:, 0].max(), P[:, 1].max()
+        Q = np.vstack(hep) / G.MM
+        x0, y0, x1, y1 = Q[:, 0].min(), Q[:, 1].min(), Q[:, 0].max(), Q[:, 1].max()
         if pay:
             x0, y0, x1, y1 = min(x0, pay[0]), min(y0, pay[1]), max(x1, pay[2]), max(y1, pay[3])
         kad = np.array([[x, y, z] for x in (x0, x1) for y in (y0, y1) for z in (0.0, 6.0)]) * G.MM
-        return pts, kad, hep
+        if ek is not None:
+            kad = np.vstack([Q[::max(1, len(Q) // 4000)], np.asarray(ek, float)]) * G.MM
+        return dict(pts=pts, on=ons, hep=hep, kad=kad)
     return kur
 
 
@@ -123,21 +276,30 @@ def isik_masa(c, span):
     G.isik("tepe", 1.7 * k * k, 0.6 * k, c + np.array([0.1, 0.4, 0.9]) * k, c, (1.0, 0.95, 0.88))
 
 
+def isik_yan(c, span):
+    """Yakın çekim: soldan alçak, sert sayılır yan ışık (kenarlardaki katman izleri seçilsin) ve zayıf dolgu."""
+    k = max(1.0, span / 0.15)
+    G.isik("yan", 30.0 * k * k, 0.25 * k, c + np.array([-0.9, 0.15, 0.22]) * k, c, (1.0, 0.97, 0.93))
+    G.isik("dolgu", 3.0 * k * k, 1.0 * k, c + np.array([0.7, -0.6, 0.5]) * k, c, (0.94, 0.97, 1.0))
+    G.isik("tepe", 2.2 * k * k, 0.8 * k, c + np.array([0.1, 0.3, 0.9]) * k, c, (1.0, 0.97, 0.92))
+
+
 def cek(path, samples, kur, yon, fill, fstop, lens=85, isiklar=None, odak=None, vinyet=0.03, nokta=None):
-    """Çekim; döner: figür kutuları (üst yüz, piksel), ip dahil kutular ve nokta (dünya mm listeleri) pikselleri."""
+    """Çekim; döner: figür kutuları (ön yüz, piksel), ip dahil kutular, nokta pikselleri (dünya mm listeleri)."""
     import bpy
     from bpy_extras.object_utils import world_to_camera_view
     from mathutils import Vector
     W, H = BOY
-    sc = G.sahne(BOY, samples)
+    sc = G.sahne(tuple(BOY), samples)
     G._MAT.clear()
-    fig_pts, kad, hep = kur()
-    cam = G.kamera(sc, lens, yon, kad, W / H, fill, fstop)
+    _MESH.clear()
+    s = kur()
+    cam = G.kamera(sc, lens, yon, s["kad"], W / H, fill, fstop)
     yn = np.asarray(yon, float) / np.linalg.norm(yon)
-    o = np.vstack(fig_pts).mean(0) if odak is None else np.asarray(odak) * G.MM
+    o = np.vstack(s["pts"]).mean(0) if odak is None else np.asarray(odak) * G.MM
     cam.data.dof.focus_distance = float(np.dot(o - np.asarray(cam.location), -yn))
-    c = kad.mean(0)
-    (isiklar or isik_masa)(c, float(np.ptp(kad[:, 0])))
+    c = s["kad"].mean(0)
+    (isiklar or isik_masa)(c, float(np.ptp(s["kad"][:, 0])))
     ham = path[:-4] + "_ham.png"
     sc.render.filepath = ham
     sc.render.image_settings.file_format = "PNG"
@@ -146,61 +308,38 @@ def cek(path, samples, kur, yon, fill, fstop, lens=85, isiklar=None, odak=None, 
     G.son_islem(ham, path, vinyet=vinyet)
     os.remove(ham)
 
-    def px(P):                                                  # dünya (m) → piksel
+    def px(P):
         uv = np.array([world_to_camera_view(sc, cam, Vector(tuple(q)))[:2] for q in P])
         return np.c_[uv[:, 0] * W, (1 - uv[:, 1]) * H]
 
     def kutu(P):
-        q = px(P[::max(1, len(P) // 500)])
+        q = px(P[::max(1, len(P) // 600)])
         return [float(q[:, 0].min()), float(q[:, 1].min()), float(q[:, 0].max()), float(q[:, 1].max())]
-    ust = []
-    for P in fig_pts:                                            # üst yüz: ölçü okları gerçek ölçüyü göstersin
-        zt = P[:, 2].max()
-        ust.append(kutu(P[P[:, 2] > zt - 0.05 * G.MM]))
-    out = {"urunler": ust, "ipli": [kutu(P) for P in hep], "boyut": [W, H],
+    out = {"urunler": [kutu(P) for P in s["on"]], "tum": [kutu(P) for P in s["pts"]],
+           "ipli": [kutu(P) for P in s["hep"]], "boyut": [W, H],
            "nokta": [px(np.asarray(n) * G.MM).tolist() for n in (nokta or [])]}
     json.dump(out, open(path[:-4] + ".json", "w"))
     print(f"{os.path.basename(path)}: {__import__('time').time() - t0:.0f} sn", flush=True)
     return out
 
 
-# ------------------------------------------------------------------ yerleşimler
+# ------------------------------------------------------------------ ağaçta
 
-def izgara(keys, ax, ay):
-    """4'lü: 2 × 2. 3'lü: üstte 1, altta 2. Sütun aralığı figür enine göre."""
-    if len(keys) == 4:
-        return [(keys[0], -ax, ay, 0.0), (keys[1], ax, ay, 0.0), (keys[2], -ax, -ay, 0.0), (keys[3], ax, -ay, 0.0)]
-    return [(keys[0], 0.0, ay, 0.0), (keys[1], -ax, -ay, 0.0), (keys[2], ax, -ay, 0.0)]
-
-
-def aralik(keys, bosluk_x, bosluk_y, ip=13.0):
-    ws = [G.GERCEK[k]["en"] for k in keys]
-    ax = (max(ws) + bosluk_x) / 2
-    ay = (50.0 + ip + bosluk_y) / 2
-    return ax, ay
-
-
-# ------------------------------------------------------------------ ağaçta (3)
-
-def dal_dunya(ad, bas, yaw, L, sark, seed, kalin=1.0, egim=0.12, bos=()):
+def dal_dunya(ad, bas, yaw, L, sark, seed, egim=0.12, bos=()):
     """Çam dalı: bas'tan (mm) yaw yönünde (0 = +x) L boyunca; ucu sarkar. bos: ip geçen yerel x'ler."""
-    z_of = lambda x: egim * x - sark * (x / L) ** 2 * L         # noqa: E731
+    z_of = lambda x: egim * x - sark * (x / L) ** 2      # noqa: E731
     dV, kV, aV = S.dal(0.0, L, z_of, 0.0, bos=bos, seed=seed)
     R = G.rotz(yaw)
     mats = [G.duz("dal", (78, 56, 38), 0.8, gurultu=300.0), G.duz("igne", (26, 66, 40), 0.5, sss=0.15),
             G.duz("igne_acik", (56, 102, 56), 0.5, sss=0.2)]
     for i, (V, f) in enumerate((dV, kV, aV)):
-        V = np.asarray(V)
-        V = (V * [1, kalin, 1]) @ R.T + bas
-        G.ekle(f"{ad}_{i}", V, f, mats[i], smooth=True)
+        G.ekle(f"{ad}_{i}", np.asarray(V) @ R.T + bas, f, mats[i], smooth=True)
     return lambda x: np.asarray(bas) + R @ np.array([x, 0.0, z_of(x)])
 
 
 def asili_ip(hole_w, nrm, ust, yan, r_dal):
-    """Askı ipi: halkanın deliğinden geçer, iki kol yukarı çıkıp dalın üstünden aşar (kapalı ilmek).
-    hole_w: delik üst kenarı (dünya), nrm: figür normali (deliğin ekseni), ust: dal ekseni üstündeki temas noktası,
-    yan: dal yönüne dik yatay birim vektör."""
-    a = nrm * 1.0
+    """Askı ipi: halkanın deliğinden geçer, iki kol yukarı çıkıp dalın üstünden aşar (kapalı ilmek)."""
+    a = nrm / np.linalg.norm(nrm)
     z = np.array([0.0, 0.0, 1.0])
     k = r_dal + IPR
     P = [hole_w - z * 0.2, hole_w + a * 1.6 + z * 1.2, (hole_w + a * 1.6) * 0.6 + (ust - yan * k) * 0.4 + z * 3,
@@ -211,22 +350,21 @@ def asili_ip(hole_w, nrm, ust, yan, r_dal):
 
 
 def agac_kur(keys, seed=5):
-    """Figürler y = 0 düzleminde asılı; dallar arkada (y > 0) katman katman, biri önde flu; en arkada sıcak ışıklar
-    (bokeh) ve krem duvar. Döner kur()."""
+    """Figürler y ≈ 0 düzleminde dallardan asılı; dallar arkada katman katman, biri önde flu; en arkada sıcak ışıklar
+    (bokeh) ve krem duvar."""
     def kur():
         rng = np.random.default_rng(seed)
         mat = ip_mat()
-        # figürlerin asılacağı noktalar (x, z: dal teması), sarkma boyu
         if len(keys) == 4:
-            yer = [(-58, 150, 30), (52, 118, 26), (-44, 20, 34), (62, -18, 28)]
+            yer = [(-60, 150, 30), (55, 118, 26), (-45, 18, 34), (62, -20, 28)]
         else:
-            yer = [(-50, 120, 30), (56, 76, 28), (-18, -10, 32)]
-        Rh = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])     # figür dik, ön yüzü kameraya (-y)
-        pts, hep = [], []
+            yer = [(-52, 122, 30), (56, 78, 28), (-18, -12, 32)]
+        Rh = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])          # dik, ön yüz kameraya (-y)
+        pts, ons, hep = [], [], []
         for i, (key, (bx, bz, sarkma)) in enumerate(zip(keys, yer)):
-            yaw = rng.uniform(-22, 22) + (180.0 if bx > 0 else 0.0)     # dal ağacın gövdesinden dışarı
+            yaw = rng.uniform(-22, 22) + (180.0 if bx > 0 else 0.0)
             Ld = rng.uniform(150, 190)
-            s0 = Ld * rng.uniform(0.55, 0.7)                       # temas dalın neresinde
+            s0 = Ld * rng.uniform(0.55, 0.7)
             d = G.rotz(yaw) @ np.array([1.0, 0, 0])
             egim, sark = 0.10, rng.uniform(14, 22)
             zs = egim * s0 - sark * (s0 / Ld) ** 2
@@ -234,38 +372,29 @@ def agac_kur(keys, seed=5):
             yer_f = dal_dunya(f"tasiyan{i}", bas, yaw, Ld, sark, seed * 10 + i, egim=egim, bos=(s0,))
             ust = yer_f(s0) + [0, 0, S.DAL_R * 0.95]
             yan = np.array([-d[1], d[0], 0.0])
-            tw = rng.uniform(-14, 14)
-            R = G.rotz(tw) @ Rh
-            V, F_, uv, yol, delik, T = G.figur(key)
-            hx, hy, hr = delik
-            hole_l = np.array([hx, hy + hr - IPR, T / 2])
-            hole_w0 = R @ hole_l
+            f = fg(key)
+            hx, hy, hr = f["delik"]
+            R = G.rotz(rng.uniform(-14, 14)) @ Rh
+            hole_l = np.array([hx, hy + hr - IPR, f["halka"] / 2])
             hedef = ust - np.array([0, 0, sarkma])
-            poz = hedef - hole_w0
-            _, Vw, _ = G.figur_koy(f"sus{i}", key, poz[0], poz[1], tw, z=poz[2], egim=Rh)
-            nrm = R @ np.array([0, 0, 1.0])
-            Vc, fc = asili_ip(hedef, nrm, ust, yan if abs(yan[1]) > 0.3 else nrm, S.DAL_R)
+            Mw = np.eye(4)
+            Mw[:3, :3] = R
+            Mw[:3, 3] = hedef - R @ hole_l
+            P, on, _, nrm = model_koy(f"sus{i}", key, Mw)
+            Vc, fc = asili_ip(hedef, nrm, ust, yan, S.DAL_R)
             G.ekle(f"ip{i}", Vc, fc, mat, smooth=True)
-            pts.append(Vw * G.MM)
-            hep.append(np.vstack([Vw, Vc]) * G.MM)
-        # arka dallar: ağacın içi (y 40–320), her yükseklikte; ortada gövdeye yakın daha sık
-        for j in range(26):
-            zb = rng.uniform(-260, 380)
-            yb = rng.uniform(45, 330)
-            sag = rng.random() < 0.5
-            xb = rng.uniform(-60, 60)
-            yaw = rng.uniform(-35, 35) + (180.0 if not sag else 0.0) + rng.uniform(-10, 10)
-            dal_dunya(f"arka{j}", np.array([xb, yb, zb]), yaw, rng.uniform(170, 280), rng.uniform(25, 60),
-                      seed * 100 + j, egim=rng.uniform(0.05, 0.2))
-        # kameraya doğru uzanan dallar (uçları görünür), figürlerin arkasında
-        for j in range(10):
-            zb = rng.uniform(-240, 360)
-            dal_dunya(f"uzanan{j}", np.array([rng.uniform(-120, 120), rng.uniform(150, 260), zb]),
+            pts.append(P * G.MM)
+            ons.append(on * G.MM)
+            hep.append(np.vstack([P, Vc]) * G.MM)
+        for j in range(26):                                     # arka dallar (ağacın içi)
+            yaw = rng.uniform(-35, 35) + (0.0 if rng.random() < 0.5 else 180.0) + rng.uniform(-10, 10)
+            dal_dunya(f"arka{j}", np.array([rng.uniform(-60, 60), rng.uniform(45, 330), rng.uniform(-260, 380)]), yaw,
+                      rng.uniform(170, 280), rng.uniform(25, 60), seed * 100 + j, egim=rng.uniform(0.05, 0.2))
+        for j in range(10):                                     # kameraya doğru uzanan dallar
+            dal_dunya(f"uzanan{j}", np.array([rng.uniform(-120, 120), rng.uniform(150, 260), rng.uniform(-240, 360)]),
                       -90.0 + rng.uniform(-35, 35), rng.uniform(120, 200), rng.uniform(20, 45), seed * 200 + j,
                       egim=0.15)
-        # önde flu bir dal (köşede)
         dal_dunya("on0", np.array([240.0, -120.0, -205.0]), 165.0, 170.0, 30.0, seed * 300, egim=0.1)
-        # en arkada: krem duvar ve sıcak ışıklar
         G.ekle("duvar", [(-2500, 1700, -1800), (2500, 1700, -1800), (2500, 1700, 2200), (-2500, 1700, 2200)],
                [(0, 1, 2, 3)], G.duz("duvar", (196, 178, 156), 0.9))
         amp = G.ampul("ampul")
@@ -275,11 +404,10 @@ def agac_kur(keys, seed=5):
             c = np.array([rng.uniform(-sx, sx), yb, rng.uniform(-sx * 1.45, sx * 1.45) + 60])
             Vs, fs = S.kure(c, rng.uniform(2.5, 4.5), 12)
             G.ekle(f"amp{j}", Vs, fs, amp, smooth=True)
-        # kadraj: ~300 × 450 mm, figürler ortada
-        P = np.vstack(hep) / G.MM
-        cx, cz = (P[:, 0].min() + P[:, 0].max()) / 2, (P[:, 2].min() + P[:, 2].max()) / 2
+        Q = np.vstack(hep) / G.MM
+        cx, cz = (Q[:, 0].min() + Q[:, 0].max()) / 2, (Q[:, 2].min() + Q[:, 2].max()) / 2
         kad = np.array([[cx - 150, 0, cz - 225], [cx + 150, 0, cz + 225]]) * G.MM
-        return pts, kad, hep
+        return dict(pts=pts, on=ons, hep=hep, kad=kad)
     return kur
 
 
@@ -293,14 +421,13 @@ def isik_agac(c, span):
 # ------------------------------------------------------------------ yazılar ve oklar
 
 def font(boy, agirlik="500Medium"):
-    return ImageFont.truetype(os.path.join(FONT, f"Unbounded_{agirlik}.ttf"), boy)
+    return ImageFont.truetype(os.path.join(FONT, f"Unbounded_{agirlik}.ttf"), int(boy))
 
 
 def logo(im, w=190, x=44, y=44):
     lg = Image.open(LOGO).convert("RGBA")
-    lg = lg.resize((w, round(w * lg.height / lg.width)), Image.LANCZOS)
-    im.alpha_composite(lg, (x, y))
-    return (x, y, x + lg.width, y + lg.height)
+    lg = lg.resize((int(w), round(w * lg.height / lg.width)), Image.LANCZOS)
+    im.alpha_composite(lg, (int(x), int(y)))
 
 
 def _ok_ucu(d, p, yon, boy=13, gen=6, renk=INK):
@@ -311,7 +438,7 @@ def _ok_ucu(d, p, yon, boy=13, gen=6, renk=INK):
 
 
 def olcu_cizgisi(im, a, b, yazi, dikey, f, renk=INK, kalin=3):
-    """a → b arasında çift uçlu ok, uçlarda kısa dik çizgiler; yazı ortada, çizgi yazının arkasında açılır."""
+    """a → b çift uçlu ok, uçlarda kısa dik çizgi; yazı ortada (dikeyde çizgi yönünde döndürülmüş)."""
     d = ImageDraw.Draw(im)
     a, b = np.asarray(a, float), np.asarray(b, float)
     u = (b - a) / np.linalg.norm(b - a)
@@ -320,14 +447,14 @@ def olcu_cizgisi(im, a, b, yazi, dikey, f, renk=INK, kalin=3):
         d.line([tuple(p - n * 11), tuple(p + n * 11)], fill=renk, width=kalin)
     tw, th = d.textbbox((0, 0), yazi, font=f)[2:]
     L = np.linalg.norm(b - a)
-    bos = (tw if not dikey else tw) / 2 + 14
+    bos = tw / 2 + 14
     m = (a + b) / 2
     if L / 2 - bos > 20:
         d.line([tuple(a + u * 4), tuple(m - u * bos)], fill=renk, width=kalin)
         d.line([tuple(m + u * bos), tuple(b - u * 4)], fill=renk, width=kalin)
     _ok_ucu(d, a + u * 1, -u, renk=renk)
     _ok_ucu(d, b - u * 1, u, renk=renk)
-    if dikey:                                                     # yazı çizgiyle aynı yönde (aşağıdan yukarı)
+    if dikey:
         t = Image.new("RGBA", (tw + 8, th + 12), (0, 0, 0, 0))
         ImageDraw.Draw(t).text((4, 2), yazi, font=f, fill=renk)
         t = t.rotate(90, expand=True)
@@ -336,15 +463,13 @@ def olcu_cizgisi(im, a, b, yazi, dikey, f, renk=INK, kalin=3):
         d.text((m[0] - tw / 2, m[1] - th / 2 - 4), yazi, font=f, fill=renk)
 
 
-def yay_ok(im, merkez, r, a0, a1, renk=TURUNCU, kalin=5, iki=True):
-    """Merkez çevresinde a0'dan a1'e (derece, ekranda saat yönü pozitif) yay; uçlarda ok."""
+def yay_ok(im, P, renk=TURUNCU, kalin=5):
+    """P: yay noktaları (piksel); iki ucunda ok."""
     d = ImageDraw.Draw(im)
-    t = np.radians(np.linspace(a0, a1, 40))
-    P = np.c_[merkez[0] + r * np.cos(t), merkez[1] + r * np.sin(t)]
+    P = np.asarray(P, float)
     d.line([tuple(p) for p in P], fill=renk, width=kalin, joint="curve")
     _ok_ucu(d, P[-1] + (P[-1] - P[-2]) * 2, P[-1] - P[-3], boy=16, gen=9, renk=renk)
-    if iki:
-        _ok_ucu(d, P[0] + (P[0] - P[1]) * 2, P[0] - P[2], boy=16, gen=9, renk=renk)
+    _ok_ucu(d, P[0] + (P[0] - P[1]) * 2, P[0] - P[2], boy=16, gen=9, renk=renk)
 
 
 def ortala(d, x, y, yazi, f, renk):
@@ -352,39 +477,62 @@ def ortala(d, x, y, yazi, f, renk):
     d.text((x - w / 2, y), yazi, font=f, fill=renk)
 
 
+def bilgi_seridi(im, yazi, y=None):
+    """Alt bilgi: açık, yarı saydam şerit üstünde tek satır (bütün görsellerde aynı)."""
+    W, H = im.size
+    f = font(38, "600SemiBold")
+    d = ImageDraw.Draw(im)
+    tw, th = d.textbbox((0, 0), yazi, font=f)[2:]
+    y = H - 150 if y is None else y
+    kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(kat).rounded_rectangle((W / 2 - tw / 2 - 40, y - 26, W / 2 + tw / 2 + 40, y + th + 30), 30,
+                                          fill=(255, 255, 255, 200))
+    im.alpha_composite(kat)
+    ImageDraw.Draw(im).text((W / 2 - tw / 2, y - 4), yazi, font=f, fill=INK)
+
+
+# ------------------------------------------------------------------ yerleşimler
+
+def izgara(keys, bx, by, ip=13.0):
+    """4'lü 2 × 2; 3'lü üstte 1, altta 2. bx/by: figürler arası boşluk (mm)."""
+    w = max(fg(k)["boyut"][0] for k in keys)
+    ax = (w + bx) / 2
+    ay = (50.0 + ip + by) / 2
+    if len(keys) == 4:
+        xy = [(-ax, ay), (ax, ay), (-ax, -ay), (ax, -ay)]
+    else:
+        xy = [(0.0, ay), (-ax, -ay), (ax, -ay)]
+    return [dict(key=k, x=x, y=y) for k, (x, y) in zip(keys, xy)]
+
+
 # ------------------------------------------------------------------ görseller
 
 def g1_ana(urun, keys, samples):
-    ax, ay = aralik(keys, 10.0, 7.0)
-    yer = izgara(keys, ax, ay)
-    path = os.path.join(KOK, urun, "1_ana.jpg")
-    cek(path, samples, masa_kur(yer, seed=11), G.yon(90), fill=0.80, fstop=8.0)
+    cek(os.path.join(KOK, urun, "1_ana.jpg"), samples, masa_kur(izgara(keys, 9.0, 6.0), seed=11), G.yon(89.8),
+        fill=0.80, fstop=8.0)
 
 
 def g2_olcu(urun, keys, samples):
     tek = len(set(keys)) == 1
     k_ = [keys[0]] if tek else keys
     if tek:
-        yer = [(keys[0], 0.0, 0.0, 0.0)]
-        pay = (-45, -52, 45, 50)
+        yer, pay = [dict(key=keys[0], x=0.0, y=0.0)], (-44, -50, 40, 46)
     else:
-        ax, ay = aralik(keys, 34.0, 40.0)
-        yer = izgara(keys, ax, ay)
-        pay = None
+        yer, pay = izgara(keys, 34.0, 40.0), None
     path = os.path.join(KOK, urun, "2_olcu.jpg")
-    j = cek(path, samples, masa_kur(yer, seed=12, pay=pay), G.yon(90), fill=0.74 if not tek else 0.80, fstop=8.0)
+    j = cek(path, samples, masa_kur(yer, seed=12, pay=pay), G.yon(89.8), fill=0.74 if not tek else 0.78, fstop=8.0)
     im = Image.open(path).convert("RGBA")
     f = font(34 if not tek else 46, "600SemiBold")
-    fa = font(28 if not tek else 38, "500Medium")
+    fa = font(28 if not tek else 38)
     d = ImageDraw.Draw(im)
     for key, (x0, y0, x1, y1) in zip(k_, j["urunler"]):
-        g = 30 if not tek else 44
+        g = 30 if not tek else 46
         olcu_cizgisi(im, (x0 - g, y1), (x0 - g, y0), "5 cm", True, f)
         olcu_cizgisi(im, (x0, y1 + g), (x1, y1 + g), OLCU[key], False, f)
         ortala(d, (x0 + x1) / 2, y1 + g + (40 if not tek else 56), AD[key], fa, GRI)
     logo(im)
-    fn = font(24, "400Regular")
-    ortala(d, BOY[0] / 2, BOY[1] - 78, "Boy ölçüsüne asma halkası dahildir, ip dahil değildir.", fn, GRI)
+    ortala(d, BOY[0] / 2, BOY[1] - 80, "Boy ölçüsüne asma halkası dahildir, ip dahil değildir.", font(24, "400Regular"),
+           GRI)
     im.convert("RGB").save(path, quality=93)
 
 
@@ -392,78 +540,122 @@ def g3_agacta(urun, keys, samples):
     path = os.path.join(KOK, urun, "3_agacta.jpg")
     cek(path, samples, agac_kur(keys), G.yon(4), fill=1.0, fstop=3.2, lens=85, isiklar=isik_agac, vinyet=0.06)
     im = Image.open(path).convert("RGBA")
-    lg = Image.new("RGBA", (238, 100), (255, 255, 255, 0))
-    ImageDraw.Draw(lg).rounded_rectangle((0, 0, 237, 99), 20, fill=(255, 255, 255, 190))
-    im.alpha_composite(lg, (30, 30))
-    logo(im, 190, 54, 52)
+    kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(kat).rounded_rectangle((30, 30, 268, 130), 20, fill=(255, 255, 255, 190))
+    im.alpha_composite(kat)
+    logo(im, 190, 54, 56)
     im.convert("RGB").save(path, quality=93)
+
+
+def _hareket_yaylari(key, x, y, poz):
+    """Oynayan her parçanın ucunda (eklemden en uzak nokta) kısa yay: dünya mm noktaları."""
+    f = fg(key)
+    PM = A.poz_matrisleri(f, poz)
+    out = []
+    for c, b in f["bilesen"].items():
+        if b["kok"] is None or c not in poz:
+            continue
+        V = np.vstack([v[np.unique(ff)] for a, v, ff, cc in f["parcalar"] if cc == c])
+        V = (np.c_[V, np.ones(len(V))] @ PM[c].T)[:, :3]
+        e = (PM[c] @ [b["eklem"][0], b["eklem"][1], 0, 1])[:2]
+        dd = np.hypot(V[:, 0] - e[0], V[:, 1] - e[1])
+        if key == "cam_agaci":                                  # katın kanat ucu (sağ), halka değil
+            yak = np.abs(V[:, 1] - e[1]) < 9.0
+            i = int(np.argmax(np.where(yak, V[:, 0], -1e9)))
+        else:
+            i = int(np.argmax(dd))
+        r = dd[i] + 2.6
+        th = math.atan2(V[i, 1] - e[1], V[i, 0] - e[0])
+        ts = th + np.radians(np.linspace(-1, 1, 24) * min(24.0, math.degrees(7.0 / r)))
+        out.append(np.c_[x + e[0] + r * np.cos(ts), y + e[1] + r * np.sin(ts), np.full(24, f["T"])])
+    return out
 
 
 def g4_hareket(urun, keys, samples):
     hk = [k for k in ("kutup_ayisi", "cam_agaci") if k in keys] if len(set(keys)) > 1 else [keys[0]]
-    satirlar = []
-    for k in hk:
-        k2, ek = poz2(k)
-        satirlar.append((k, k2, ek))
-    n = len(satirlar)
-    ws = [G.GERCEK[k2]["en"] for _, k2, _ in satirlar]
-    ax = max(ws) / 2 + 2
-    ay = 50.0 + 13 + 36 if n == 2 else 0.0
+    n = len(hk)
+    ax = max(fg(k)["boyut"][0] for k in hk) / 2 + 12
+    ay = 50.0 + 13 + 27
     yer, nok = [], []
-    for i, (k, k2, ek) in enumerate(satirlar):
-        y = ay / 2 - i * ay if n == 2 else 0.0
-        T = G.GERCEK[k]["kalinlik"]
-        yer += [(k, -ax, y, 0.0), (k2, ax, y, 0.0)]
-        # hareket yayları: her parçanın ucu (eklemden en uzak nokta), pozdan sonraki yeri
-        im0 = Image.open(os.path.join(PZ.KESIK, f"{k}.png"))
-        pl = PZ.parcalar(k, im0.size)
-        for (bolge, _, c, aci), ((cx, cy), _) in zip(pl, ek):
-            yy, xx = np.nonzero(bolge & (np.asarray(im0.convert("RGBA"))[..., 3] > 0))
-            dd = np.hypot(xx - c[0], yy - c[1])
-            i_ = int(np.argmax(dd))
-            r = dd[i_] + 7
-            th = math.atan2(yy[i_] - c[1], xx[i_] - c[0]) - math.radians(aci)    # ekranda (y aşağı)
-            ts = th + np.radians(np.linspace(-16, 16, 24))
-            arc = np.c_[cx + r * np.cos(ts), cy + r * np.sin(ts)]
-            nok.append(fig_dunya(k2, ax, y, arc) / 1.0)
-            nok.append(fig_dunya(k2, ax, y, [[cx, cy]]))
-    pay = None
+    for i, k in enumerate(hk):
+        y = (ay / 2 - i * ay) if n == 2 else 0.0
+        p = poz2(k)
+        yer += [dict(key=k, x=-ax, y=y), dict(key=k, x=ax, y=y, poz=p)]
+        nok += _hareket_yaylari(k, ax, y, p)
+    ys = [e["y"] for e in yer]
+    pay = (-ax - 24, min(ys) - 30, ax + 24, max(ys) + 33 + (19 if n == 2 else 26))
     path = os.path.join(KOK, urun, "4_hareket.jpg")
-    yuk = 40 if n == 2 else 60
-    tum = [p for _, x, y, _ in yer for p in ((x, y),)]
-    ys = [y for _, _, y, _ in yer]
-    pay = (-ax - 30, min(ys) - 40, ax + 30, max(ys) + 40 + yuk)
-    j = cek(path, samples, masa_kur(yer, seed=14, pay=pay), G.yon(90), fill=0.80, fstop=8.0, nokta=nok)
+    j = cek(path, samples, masa_kur(yer, seed=14, pay=pay), G.yon(89.8), fill=0.88, fstop=8.0, nokta=nok)
     im = Image.open(path).convert("RGBA")
+    for P in j["nokta"]:
+        yay_ok(im, P)
     d = ImageDraw.Draw(im)
-    for i in range(0, len(j["nokta"]), 2):
-        arc = np.asarray(j["nokta"][i])
-        c = np.asarray(j["nokta"][i + 1][0])
-        r = float(np.mean(np.hypot(*(arc - c).T)))
-        a = np.degrees(np.arctan2(arc[:, 1] - c[1], arc[:, 0] - c[0]))
-        a = np.unwrap(np.radians(a))
-        yay_ok(im, c, r, math.degrees(a[0]), math.degrees(a[-1]))
-    fb, fa = font(44, "600SemiBold"), font(28, "500Medium")
-    ip = j["ipli"]
-    for i, (k, _, _) in enumerate(satirlar):
-        a_, b_ = ip[2 * i], ip[2 * i + 1]
-        ust = min(a_[1], b_[1])
-        ortala(d, BOY[0] / 2, ust - 118, HAREKET[k], fb, INK)
-        ortala(d, BOY[0] / 2, ust - 56, AD[k], fa, GRI)
+    fb, fa = font(44, "600SemiBold"), font(28)
+    for i, k in enumerate(hk):
+        ust = min(j["ipli"][2 * i][1], j["ipli"][2 * i + 1][1])
+        ortala(d, BOY[0] / 2, ust - 128, HAREKET[k], fb, INK)
+        ortala(d, BOY[0] / 2, ust - 66, AD[k], fa, GRI)
     logo(im)
     im.convert("RGB").save(path, quality=93)
 
 
-GORSELLER = {"1_ana": g1_ana, "2_olcu": g2_olcu, "3_agacta": g3_agacta, "4_hareket": g4_hareket}
+def g5_yakin(urun, keys, samples):
+    """Yakın, açılı (yan kenarlar görünsün), soldan alçak ışık. 4'lü: dördü sıkı 2 × 2, kadrajı doldurur; 3'lü: tek
+    figür."""
+    if len(set(keys)) > 1:
+        yer = [dict(e, aci=a) for e, a in zip(izgara(keys, 4.0, 1.0), (-5.0, 4.0, 3.0, -4.0))]
+    else:
+        yer = [dict(key=keys[0], x=0.0, y=0.0, aci=-10.0)]
+    ys = [e["y"] for e in yer]
+    ek = [(-4.0, min(ys) - 25 - (12 if len(yer) > 1 else 14), 0.0), (4.0, min(ys) - 37, 0.0)]   # yazı şeridi payı
+    path = os.path.join(KOK, urun, "5_yakin.jpg")
+    cek(path, samples, masa_kur(yer, seed=15, ek=ek), G.yon(50, -22), fill=0.94, fstop=6.3 if len(yer) > 1 else 4.5,
+        lens=100, isiklar=isik_yan, vinyet=0.05)
+    im = Image.open(path).convert("RGBA")
+    logo(im)
+    bilgi_seridi(im, "3D baskıdır, ince katman izleri görülebilir")
+    im.convert("RGB").save(path, quality=93)
+
+
+def g6_on_arka(urun, keys, samples):
+    k_ = keys if len(set(keys)) > 1 else [keys[0]]
+    n = len(k_)
+    w = max(fg(k)["boyut"][0] for k in k_)
+    ax = w / 2 + 8
+    ay = 50.0 + 13 + 8
+    yer = []
+    for i, k in enumerate(k_):
+        y = ((n - 1) / 2 - i) * ay
+        yer += [dict(key=k, x=-ax, y=y), dict(key=k, x=ax, y=y, ters=True)]
+    ys = [e["y"] for e in yer]
+    pay = (-ax - 30, min(ys) - 40 - (16 if n > 1 else 20), ax + 30, max(ys) + 44 + (6 if n > 1 else 10))
+    path = os.path.join(KOK, urun, "6_on_arka.jpg")
+    j = cek(path, samples, masa_kur(yer, seed=16, pay=pay), G.yon(89.8), fill=0.86 if n > 1 else 0.82, fstop=8.0)
+    im = Image.open(path).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    f = font(36 if n > 1 else 44, "600SemiBold")
+    ust = min(q[1] for q in j["ipli"])
+    for kol, yazi in ((0, "ÖN YÜZ"), (1, "ARKA YÜZ")):
+        bx = [j["tum"][2 * i + kol] for i in range(n)]
+        ortala(d, (min(b[0] for b in bx) + max(b[2] for b in bx)) / 2, ust - (64 if n > 1 else 84), yazi, f, INK)
+    logo(im)
+    bilgi_seridi(im, "Renkli detaylar ön yüzdedir")
+    im.convert("RGB").save(path, quality=93)
+
+
+GORSELLER = {"1_ana": g1_ana, "2_olcu": g2_olcu, "3_agacta": g3_agacta, "4_hareket": g4_hareket,
+             "5_yakin": g5_yakin, "6_on_arka": g6_on_arka}
 
 
 def main(args):
     samples = int(args[args.index("--ornek") + 1]) if "--ornek" in args else 64
     sadece = args[args.index("--sadece") + 1].split(",") if "--sadece" in args else list(GORSELLER)
+    if "--olcek" in args:                                       # hızlı deneme: küçük çözünürlük (yazılar da küçülür)
+        k = float(args[args.index("--olcek") + 1])
+        BOY[0], BOY[1] = int(1200 * k), int(1800 * k)
     for u in [a for a in args if a in URUNLER]:
         urun, keys = URUNLER[u]
         os.makedirs(os.path.join(KOK, urun), exist_ok=True)
-        hazirla(keys)
         for ad in sadece:
             GORSELLER[ad](urun, keys, samples)
 
