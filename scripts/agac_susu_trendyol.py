@@ -205,7 +205,8 @@ def model_koy(ad, key, Mw, poz=None):
         ob = bpy.data.objects.new(f"{ad}_{renk}", me)
         ob.matrix_world = Matrix(Mm.tolist())
         bpy.context.scene.collection.objects.link(ob)
-        q = V[::max(1, len(V) // 3000)]
+        uc = [V[np.argmin(V[:, 0])], V[np.argmax(V[:, 0])], V[np.argmin(V[:, 1])], V[np.argmax(V[:, 1])]]
+        q = np.vstack([V[::max(1, len(V) // 3000)], uc])                # uç noktalar kesin (ölçü okları)
         pts.append(q)
         on.append(q[q[:, 2] > f["T"] - 0.9])
     hom = lambda P: (np.c_[P, np.ones(len(P))] @ np.asarray(Mw).T)[:, :3]   # noqa: E731
@@ -316,7 +317,8 @@ def cek(path, samples, kur, yon, fill, fstop, lens=85, isiklar=None, odak=None, 
         return np.c_[uv[:, 0] * W, (1 - uv[:, 1]) * H]
 
     def kutu(P):
-        q = px(P[::max(1, len(P) // 600)])
+        q = px(np.vstack([P[::max(1, len(P) // 600)], P[np.argmin(P[:, 0])], P[np.argmax(P[:, 0])],
+                          P[np.argmin(P[:, 1])], P[np.argmax(P[:, 1])]]))
         return [float(q[:, 0].min()), float(q[:, 1].min()), float(q[:, 0].max()), float(q[:, 1].max())]
     out = {"urunler": [kutu(P) for P in s["on"]], "tum": [kutu(P) for P in s["pts"]],
            "ipli": [kutu(P) for P in s["hep"]], "boyut": [W, H],
