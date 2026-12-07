@@ -58,6 +58,25 @@ def yukle(key):
     return out
 
 
+def baski_sirasi(P):
+    """Üst üste binen parçalar baskıdaki gibi: listede sonra gelen parça öncekinin üstüne yazar (kaplamalar gövdeye
+    gömülü; ör. kurabiyenin beyaz yakası kırmızı düğmenin içinden geçer, baskıda düğme kırmızı çıkar). Her parçadan
+    kendisinden sonraki parçaların hacmi çıkarılır (manifold3d); render'da iç içe geçen yüzeyler yarık gibi görünmesin.
+    Önbellek: _onbellek/<anahtar>_baski.npz (anahtar: yukle'nin önbelleğiyle aynı ad)."""
+    import manifold3d as m3
+    adlar = list(P)
+    ms = [m3.Manifold(m3.Mesh(vert_properties=np.asarray(V, np.float32), tri_verts=np.asarray(F, np.uint32)))
+          for V, F in P.values()]
+    out = {}
+    for i, a in enumerate(adlar):
+        m = ms[i]
+        if i + 1 < len(ms):
+            m = m - m3.Manifold.batch_boolean(ms[i + 1:], m3.OpType.Add)
+        me = m.to_mesh()
+        out[a] = (np.asarray(me.vert_properties, float)[:, :3], np.asarray(me.tri_verts, np.int64))
+    return out
+
+
 def parcala(V, F):
     """Yüzlerin bağlı bileşenleri (ortak köşe; aynı konumdaki köşeler birleştirilir). Döner: yüz başına etiket."""
     from scipy.sparse import coo_matrix
@@ -107,8 +126,7 @@ def figur3d(key):
     T=kalınlık, ana=gövde bileşeni). V: mm, x/y figürün kutusuna göre ortalanmış, z 0 arka yüz .. T ön yüz.
     Bileşen: ana renkteki bağlı parçalar (gövde, kollar, bacaklar; çam ağacında katlar); renkli kaplamalar üzerinde
     durdukları bileşenle birlikte döner."""
-    yol = os.path.join(ONBELLEK, f"{key}_figur.npz")
-    P = yukle(key)
+    P = baski_sirasi(yukle(key))
     ana = AD_ANA[key]
     hepsi = np.vstack([v for v, f in P.values()])
     mn, mx = hepsi.min(0), hepsi.max(0)

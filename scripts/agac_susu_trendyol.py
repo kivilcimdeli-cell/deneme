@@ -232,9 +232,11 @@ def masa_M(x, y, aci=0.0, ters=False, key=None):
 # ------------------------------------------------------------------ masada çekimler
 
 G.IP_R = IPR                                                # ip: agac_susu_gercek.twine (kırmızı-beyaz, 4 kat bükülü)
+G.ZEMIN = (198, 200, 201)                                   # açık gri zemin (kullanıcı: #D9DBDC civarı; beyaz figür
+G.BEYAZ = (217, 219, 220)                                   # ve beyaz kaplamalar zeminden ayrılsın, patlamasın)
 
 
-def masa_kur(yer, seed=1, L=IP_L, pay=None, nokta=None, ek=None):
+def masa_kur(yer, seed=1, L=IP_L, pay=None, nokta=None, ek=None, kad_ipsiz=False):
     """yer: [dict(key, x, y, aci=0, poz=None, ters=False)] mm. Figürler beyaz zeminde düz; ince kırmızı ip halkadan
     geçer, yukarı (+y) doğru ilmek. pay: kadraja eklenecek (x0, y0, x1, y1) mm. ek: kutu yerine figür noktaları ve
     bu noktalar (mm) kadraja girer (açılı çekimde kutunun köşeleri kadrajı gereksiz büyütür)."""
@@ -262,7 +264,8 @@ def masa_kur(yer, seed=1, L=IP_L, pay=None, nokta=None, ek=None):
             x0, y0, x1, y1 = min(x0, pay[0]), min(y0, pay[1]), max(x1, pay[2]), max(y1, pay[3])
         kad = np.array([[x, y, z] for x in (x0, x1) for y in (y0, y1) for z in (0.0, 6.0)]) * G.MM
         if ek is not None:
-            kad = np.vstack([Q[::max(1, len(Q) // 4000)], np.asarray(ek, float)]) * G.MM
+            Qk = np.vstack(pts) / G.MM if kad_ipsiz else Q
+            kad = np.vstack([Qk[::max(1, len(Qk) // 4000)], np.asarray(ek, float)]) * G.MM
         return dict(pts=pts, on=ons, hep=hep, kad=kad)
     return kur
 
@@ -605,16 +608,16 @@ def g4_hareket(urun, keys, samples):
 
 
 def g5_yakin(urun, keys, samples):
-    """Yakın, açılı (yan kenarlar görünsün), soldan alçak ışık. 4'lü: dördü sıkı 2 × 2, kadrajı doldurur; 3'lü: tek
-    figür."""
+    """Yakın, açılı (yan kenarlar görünsün), soldan alçak ışık; derin alan (f/16), hepsi net. 4'lü: dördü sıkı 2 × 2,
+    kadraj figürlere (ipler kenardan taşabilir); 3'lü: tek figür."""
     if len(set(keys)) > 1:
-        yer = [dict(e, aci=a) for e, a in zip(izgara(keys, 4.0, 1.0), (-5.0, 4.0, 3.0, -4.0))]
+        yer = [dict(e, aci=a) for e, a in zip(izgara(keys, 3.0, 4.0), (-4.0, 3.0, 3.0, -3.0))]
     else:
         yer = [dict(key=keys[0], x=0.0, y=0.0, aci=-10.0)]
     ys = [e["y"] for e in yer]
-    ek = [(-4.0, min(ys) - 25 - (12 if len(yer) > 1 else 14), 0.0), (4.0, min(ys) - 37, 0.0)]   # yazı şeridi payı
+    ek = [(0.0, min(ys) - 25 - (8 if len(yer) > 1 else 11), 0.0)]          # altta yazı şeridi payı
     path = os.path.join(KOK, urun, "5_yakin.jpg")
-    cek(path, samples, masa_kur(yer, seed=15, ek=ek), G.yon(50, -22), fill=0.94, fstop=6.3 if len(yer) > 1 else 4.5,
+    cek(path, samples, masa_kur(yer, seed=15, ek=ek, kad_ipsiz=True), G.yon(58, -18), fill=0.95, fstop=16.0,
         lens=100, isiklar=isik_yan, vinyet=0.05)
     im = Image.open(path).convert("RGBA")
     logo(im)
@@ -623,26 +626,32 @@ def g5_yakin(urun, keys, samples):
 
 
 def g6_on_arka(urun, keys, samples):
+    """Ön ve arka yan yana. 4'lü: 2 × 2 hücre, her hücrede bir figürün önü ve arkası; 3'lü: tek figür."""
     k_ = keys if len(set(keys)) > 1 else [keys[0]]
-    n = len(k_)
     w = max(fg(k)["boyut"][0] for k in k_)
-    ax = w / 2 + 8
-    ay = 50.0 + IP_BOY + 8
+    d = w + 4.0                                                   # hücre içinde ön-arka arası
     yer = []
-    for i, k in enumerate(k_):
-        y = ((n - 1) / 2 - i) * ay
-        yer += [dict(key=k, x=-ax, y=y), dict(key=k, x=ax, y=y, ters=True)]
+    if len(k_) == 4:
+        hx, hy = (d + w) / 2 + 6.0, (50.0 + IP_BOY + 40.0) / 2      # hücre merkezleri (altta ÖN/ARKA ve ad)
+        for k, (cx, cy) in zip(k_, [(-hx, hy), (hx, hy), (-hx, -hy), (hx, -hy)]):
+            yer += [dict(key=k, x=cx - d / 2, y=cy), dict(key=k, x=cx + d / 2, y=cy, ters=True)]
+    else:
+        yer = [dict(key=k_[0], x=-d / 2 - 4, y=0.0), dict(key=k_[0], x=d / 2 + 4, y=0.0, ters=True)]
     ys = [e["y"] for e in yer]
-    pay = (-ax - 30, min(ys) - 40 - (16 if n > 1 else 20), ax + 30, max(ys) + 44 + (6 if n > 1 else 10))
+    xs = [e["x"] for e in yer]
+    pay = (min(xs) - w / 2 - 2, min(ys) - 25 - (44 if len(k_) == 4 else 34), max(xs) + w / 2 + 2,
+           max(ys) + 25 + IP_BOY + 6)
     path = os.path.join(KOK, urun, "6_on_arka.jpg")
-    j = cek(path, samples, masa_kur(yer, seed=16, pay=pay), G.yon(89.8), fill=0.86 if n > 1 else 0.82, fstop=8.0)
+    j = cek(path, samples, masa_kur(yer, seed=16, pay=pay), G.yon(89.8), fill=0.96, fstop=8.0)
     im = Image.open(path).convert("RGBA")
-    d = ImageDraw.Draw(im)
-    f = font(36 if n > 1 else 44, "600SemiBold")
-    ust = min(q[1] for q in j["ipli"])
-    for kol, yazi in ((0, "ÖN YÜZ"), (1, "ARKA YÜZ")):
-        bx = [j["tum"][2 * i + kol] for i in range(n)]
-        ortala(d, (min(b[0] for b in bx) + max(b[2] for b in bx)) / 2, ust - (64 if n > 1 else 84), yazi, f, INK)
+    dr = ImageDraw.Draw(im)
+    f = font(26 if len(k_) == 4 else 34, "600SemiBold")
+    fa = font(30 if len(k_) == 4 else 40, "600SemiBold")
+    for i, (a, b) in enumerate(zip(j["tum"][0::2], j["tum"][1::2])):
+        for bx, yazi in ((a, "ÖN"), (b, "ARKA")):
+            ortala(dr, (bx[0] + bx[2]) / 2, bx[3] + 14, yazi, f, GRI)
+        if len(k_) == 4:
+            ortala(dr, (a[0] + b[2]) / 2, max(a[3], b[3]) + 50, AD[k_[i]], fa, INK)
     logo(im)
     bilgi_seridi(im, "Renkli detaylar ön yüzdedir")
     im.convert("RGB").save(path, quality=93)
