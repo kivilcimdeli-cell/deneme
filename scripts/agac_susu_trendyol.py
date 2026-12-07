@@ -628,7 +628,11 @@ def g4_hareket(urun, keys, samples):
     fb, fa = font(44, "600SemiBold"), font(28)
     for i, k in enumerate(hk):
         ust = min(j["ipli"][2 * i][1], j["ipli"][2 * i + 1][1])
-        ortala(d, BOY[0] / 2, ust - 128, Y("hareket")[k], fb, INK)
+        fk, boy = fb, 44                                        # başlık logoya değmesin: ortada ~700 px'e sığar
+        while d.textbbox((0, 0), Y("hareket")[k], font=fk)[2] > BOY[0] - 2 * 250 and boy > 28:
+            boy -= 2
+            fk = font(boy, "600SemiBold")
+        ortala(d, BOY[0] / 2, ust - 128 + (44 - boy) / 2, Y("hareket")[k], fk, INK)
         ortala(d, BOY[0] / 2, ust - 66, Y("ad")[k], fa, GRI)
     logo(im)
     im.convert("RGB").save(path, quality=93)
