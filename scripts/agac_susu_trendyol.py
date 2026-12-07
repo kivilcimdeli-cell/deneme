@@ -15,8 +15,8 @@ Görseller (1200 × 1800 JPG; bütün görsellerde aynı ışık, zemin tonu, ya
   6_on_arka   ön ve arka yüz yan yana (arka modeldeki gibi). "Renkli detaylar ön yüzdedir"
 4'lüde 4, 5, 6'da dört figür (4'te Kutup Ayısı ve Çam Ağacı). Logo 2–6'da köşede küçük; 1'de yok.
 
-  python3 scripts/agac_susu_trendyol.py A [--ornek 64] [--sadece 1_ana,3_agacta] [--olcek 0.5]
-Çıktı: boyde_labs/agac_susu/trendyol_paket/<ürün>/<görsel>.jpg
+  python3 scripts/agac_susu_trendyol.py A [--ornek 64] [--sadece 1_ana,3_agacta] [--olcek 0.5] [--dil ru]
+Çıktı: boyde_labs/agac_susu/trendyol_paket/<ürün>[_ru]/<görsel>.jpg (yazısız 1 ve 3 dilden bağımsız)
 """
 import json
 import math
@@ -45,11 +45,38 @@ URUNLER = {
     "C": ("C_3lu_kutup_ayisi", ["kutup_ayisi"] * 3),
     "D": ("D_3lu_cam_agaci", ["cam_agaci"] * 3),
 }
-AD = {"noel_baba": "Noel Baba", "kutup_ayisi": "Kutup Ayısı", "zencefilli_kurabiye": "Kurabiye Adam",
-      "cam_agaci": "Çam Ağacı"}
-OLCU = {"noel_baba": "3,2 cm", "kutup_ayisi": "3,5 cm", "zencefilli_kurabiye": "4 cm", "cam_agaci": "3,4 cm"}
-HAREKET = {"noel_baba": "Kolları ve bacakları oynar", "kutup_ayisi": "Kolları ve bacakları oynar",
-           "zencefilli_kurabiye": "Kolları ve bacakları oynar", "cam_agaci": "3 katı hareket eder"}
+# görsellerdeki yazılar; --dil ru: Rusça (kullanıcının Antalya'daki Rusça Telegram satış sayfası için)
+YAZI = {
+    "tr": dict(
+        ad={"noel_baba": "Noel Baba", "kutup_ayisi": "Kutup Ayısı", "zencefilli_kurabiye": "Kurabiye Adam",
+            "cam_agaci": "Çam Ağacı"},
+        olcu={"noel_baba": "3,2 cm", "kutup_ayisi": "3,5 cm", "zencefilli_kurabiye": "4 cm", "cam_agaci": "3,4 cm"},
+        boy="5 cm",
+        hareket={"noel_baba": "Kolları ve bacakları oynar", "kutup_ayisi": "Kolları ve bacakları oynar",
+                 "zencefilli_kurabiye": "Kolları ve bacakları oynar", "cam_agaci": "3 katı hareket eder"},
+        not_=Y("not_"),
+        katman="3D baskıdır, ince katman izleri görülebilir",
+        on="ÖN", arka="ARKA", renkli="Renkli detaylar ön yüzdedir"),
+    "ru": dict(
+        ad={"noel_baba": "Санта", "kutup_ayisi": "Белый мишка", "zencefilli_kurabiye": "Пряничный человечек",
+            "cam_agaci": "Ёлочка"},
+        olcu={"noel_baba": "3,2 см", "kutup_ayisi": "3,5 см", "zencefilli_kurabiye": "4 см", "cam_agaci": "3,4 см"},
+        boy="5 см",
+        hareket={"noel_baba": "Двигаются ручки и ножки", "kutup_ayisi": "Двигаются ручки и ножки",
+                 "zencefilli_kurabiye": "Двигаются ручки и ножки", "cam_agaci": "Двигаются 3 яруса"},
+        not_="Высота указана с петелькой, без шнурка.",
+        katman="3D-печать: могут быть видны тонкие слои",
+        on="ЛИЦО", arka="ОБОРОТ", renkli="Цветные детали — только на лицевой стороне"),
+}
+DIL = ["tr"]
+
+
+def Y(k):
+    return YAZI[DIL[0]][k]
+
+
+def klasor(urun):
+    return os.path.join(KOK, urun + ("" if DIL[0] == "tr" else "_" + DIL[0]))
 IPR = 0.75                                                  # kırmızı-beyaz pamuk askı ipi (Sensy Twine) yarıçapı
 IP_L = 19.0                                                 # masada ilmeğin boyu (mm; kullanıcı: "daha uzun")
 IP_BOY = 30.0                                               # halkanın üstünde ipin kapladığı yer (yerleşim)
@@ -515,7 +542,7 @@ def izgara(keys, bx, by, ip=IP_BOY):
 # ------------------------------------------------------------------ görseller
 
 def g1_ana(urun, keys, samples):
-    cek(os.path.join(KOK, urun, "1_ana.jpg"), samples, masa_kur(izgara(keys, 9.0, 6.0), seed=11), G.yon(89.8),
+    cek(os.path.join(klasor(urun), "1_ana.jpg"), samples, masa_kur(izgara(keys, 9.0, 6.0), seed=11), G.yon(89.8),
         fill=0.80, fstop=8.0)
 
 
@@ -526,7 +553,7 @@ def g2_olcu(urun, keys, samples):
         yer, pay = [dict(key=keys[0], x=0.0, y=0.0)], (-44, -50, 40, 46)
     else:
         yer, pay = izgara(keys, 34.0, 40.0), None
-    path = os.path.join(KOK, urun, "2_olcu.jpg")
+    path = os.path.join(klasor(urun), "2_olcu.jpg")
     j = cek(path, samples, masa_kur(yer, seed=12, pay=pay), G.yon(89.8), fill=0.74 if not tek else 0.78, fstop=8.0)
     im = Image.open(path).convert("RGBA")
     f = font(34 if not tek else 46, "600SemiBold")
@@ -534,17 +561,17 @@ def g2_olcu(urun, keys, samples):
     d = ImageDraw.Draw(im)
     for key, (x0, y0, x1, y1) in zip(k_, j["urunler"]):
         g = 30 if not tek else 46
-        olcu_cizgisi(im, (x0 - g, y1), (x0 - g, y0), "5 cm", True, f)
-        olcu_cizgisi(im, (x0, y1 + g), (x1, y1 + g), OLCU[key], False, f)
-        ortala(d, (x0 + x1) / 2, y1 + g + (40 if not tek else 56), AD[key], fa, GRI)
+        olcu_cizgisi(im, (x0 - g, y1), (x0 - g, y0), Y("boy"), True, f)
+        olcu_cizgisi(im, (x0, y1 + g), (x1, y1 + g), Y("olcu")[key], False, f)
+        ortala(d, (x0 + x1) / 2, y1 + g + (40 if not tek else 56), Y("ad")[key], fa, GRI)
     logo(im)
-    ortala(d, BOY[0] / 2, BOY[1] - 80, "Boy ölçüsüne asma halkası dahildir, ip dahil değildir.", font(24, "400Regular"),
+    ortala(d, BOY[0] / 2, BOY[1] - 80, Y("not_"), font(24, "400Regular"),
            GRI)
     im.convert("RGB").save(path, quality=93)
 
 
 def g3_agacta(urun, keys, samples):
-    path = os.path.join(KOK, urun, "3_agacta.jpg")
+    path = os.path.join(klasor(urun), "3_agacta.jpg")
     cek(path, samples, agac_kur(keys), G.yon(4), fill=1.0, fstop=3.2, lens=85, isiklar=isik_agac, vinyet=0.08,
         beyaz=False)
     im = Image.open(path).convert("RGBA")
@@ -592,7 +619,7 @@ def g4_hareket(urun, keys, samples):
         nok += _hareket_yaylari(k, ax, y, p)
     ys = [e["y"] for e in yer]
     pay = (-ax - 24, min(ys) - 30, ax + 24, max(ys) + 33 + (19 if n == 2 else 26))
-    path = os.path.join(KOK, urun, "4_hareket.jpg")
+    path = os.path.join(klasor(urun), "4_hareket.jpg")
     j = cek(path, samples, masa_kur(yer, seed=14, pay=pay), G.yon(89.8), fill=0.88, fstop=8.0, nokta=nok)
     im = Image.open(path).convert("RGBA")
     for P in j["nokta"]:
@@ -601,8 +628,8 @@ def g4_hareket(urun, keys, samples):
     fb, fa = font(44, "600SemiBold"), font(28)
     for i, k in enumerate(hk):
         ust = min(j["ipli"][2 * i][1], j["ipli"][2 * i + 1][1])
-        ortala(d, BOY[0] / 2, ust - 128, HAREKET[k], fb, INK)
-        ortala(d, BOY[0] / 2, ust - 66, AD[k], fa, GRI)
+        ortala(d, BOY[0] / 2, ust - 128, Y("hareket")[k], fb, INK)
+        ortala(d, BOY[0] / 2, ust - 66, Y("ad")[k], fa, GRI)
     logo(im)
     im.convert("RGB").save(path, quality=93)
 
@@ -616,12 +643,12 @@ def g5_yakin(urun, keys, samples):
         yer = [dict(key=keys[0], x=0.0, y=0.0, aci=-10.0)]
     ys = [e["y"] for e in yer]
     ek = [(0.0, min(ys) - 25 - (8 if len(yer) > 1 else 11), 0.0)]          # altta yazı şeridi payı
-    path = os.path.join(KOK, urun, "5_yakin.jpg")
+    path = os.path.join(klasor(urun), "5_yakin.jpg")
     cek(path, samples, masa_kur(yer, seed=15, ek=ek, kad_ipsiz=True), G.yon(58, -18), fill=0.95, fstop=16.0,
         lens=100, isiklar=isik_yan, vinyet=0.05)
     im = Image.open(path).convert("RGBA")
     logo(im)
-    bilgi_seridi(im, "3D baskıdır, ince katman izleri görülebilir")
+    bilgi_seridi(im, Y("katman"))
     im.convert("RGB").save(path, quality=93)
 
 
@@ -641,19 +668,19 @@ def g6_on_arka(urun, keys, samples):
     xs = [e["x"] for e in yer]
     pay = (min(xs) - w / 2 - 2, min(ys) - 25 - (44 if len(k_) == 4 else 34), max(xs) + w / 2 + 2,
            max(ys) + 25 + IP_BOY + 6)
-    path = os.path.join(KOK, urun, "6_on_arka.jpg")
+    path = os.path.join(klasor(urun), "6_on_arka.jpg")
     j = cek(path, samples, masa_kur(yer, seed=16, pay=pay), G.yon(89.8), fill=0.96, fstop=8.0)
     im = Image.open(path).convert("RGBA")
     dr = ImageDraw.Draw(im)
     f = font(26 if len(k_) == 4 else 34, "600SemiBold")
     fa = font(30 if len(k_) == 4 else 40, "600SemiBold")
     for i, (a, b) in enumerate(zip(j["tum"][0::2], j["tum"][1::2])):
-        for bx, yazi in ((a, "ÖN"), (b, "ARKA")):
+        for bx, yazi in ((a, Y("on")), (b, Y("arka"))):
             ortala(dr, (bx[0] + bx[2]) / 2, bx[3] + 14, yazi, f, GRI)
         if len(k_) == 4:
-            ortala(dr, (a[0] + b[2]) / 2, max(a[3], b[3]) + 50, AD[k_[i]], fa, INK)
+            ortala(dr, (a[0] + b[2]) / 2, max(a[3], b[3]) + 50, Y("ad")[k_[i]], fa, INK)
     logo(im)
-    bilgi_seridi(im, "Renkli detaylar ön yüzdedir")
+    bilgi_seridi(im, Y("renkli"))
     im.convert("RGB").save(path, quality=93)
 
 
@@ -663,13 +690,15 @@ GORSELLER = {"1_ana": g1_ana, "2_olcu": g2_olcu, "3_agacta": g3_agacta, "4_harek
 
 def main(args):
     samples = int(args[args.index("--ornek") + 1]) if "--ornek" in args else 64
+    if "--dil" in args:
+        DIL[0] = args[args.index("--dil") + 1]
     sadece = args[args.index("--sadece") + 1].split(",") if "--sadece" in args else list(GORSELLER)
     if "--olcek" in args:                                       # hızlı deneme: küçük çözünürlük (yazılar da küçülür)
         k = float(args[args.index("--olcek") + 1])
         BOY[0], BOY[1] = int(1200 * k), int(1800 * k)
     for u in [a for a in args if a in URUNLER]:
         urun, keys = URUNLER[u]
-        os.makedirs(os.path.join(KOK, urun), exist_ok=True)
+        os.makedirs(klasor(urun), exist_ok=True)
         for ad in sadece:
             GORSELLER[ad](urun, keys, samples)
 
