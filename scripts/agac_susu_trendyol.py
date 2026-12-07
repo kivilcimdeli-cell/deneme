@@ -256,7 +256,7 @@ def masa_kur(yer, seed=1, L=10.0, pay=None, nokta=None, ek=None):
                 G.ekle(f"ip{i}_{k}", V, f, mat, smooth=True)
                 ipn.append(np.asarray(V))
             pts.append(P * G.MM)
-            ons.append(on * G.MM)
+            ons.append(np.c_[P[:, :2], np.full(len(P), P[:, 2].max())] * G.MM)
             hep.append(np.vstack(ipn) * G.MM)
         Q = np.vstack(hep) / G.MM
         x0, y0, x1, y1 = Q[:, 0].min(), Q[:, 1].min(), Q[:, 0].max(), Q[:, 1].max()
@@ -284,7 +284,8 @@ def isik_yan(c, span):
     G.isik("tepe", 2.2 * k * k, 0.8 * k, c + np.array([0.1, 0.3, 0.9]) * k, c, (1.0, 0.97, 0.92))
 
 
-def cek(path, samples, kur, yon, fill, fstop, lens=85, isiklar=None, odak=None, vinyet=0.03, nokta=None):
+def cek(path, samples, kur, yon, fill, fstop, lens=85, isiklar=None, odak=None, vinyet=0.03, nokta=None,
+        beyaz=True):
     """Çekim; döner: figür kutuları (ön yüz, piksel), ip dahil kutular, nokta pikselleri (dünya mm listeleri)."""
     import bpy
     from bpy_extras.object_utils import world_to_camera_view
@@ -305,7 +306,9 @@ def cek(path, samples, kur, yon, fill, fstop, lens=85, isiklar=None, odak=None, 
     sc.render.image_settings.file_format = "PNG"
     t0 = __import__("time").time()
     bpy.ops.render.render(write_still=True)
+    G.ZEMIN_BEYAZ = beyaz                                       # beyaz zemin seviyelemesi (ağaçta yok)
     G.son_islem(ham, path, vinyet=vinyet)
+    G.ZEMIN_BEYAZ = True
     os.remove(ham)
 
     def px(P):
@@ -386,17 +389,17 @@ def agac_kur(keys, seed=5):
             pts.append(P * G.MM)
             ons.append(on * G.MM)
             hep.append(np.vstack([P, Vc]) * G.MM)
-        for j in range(26):                                     # arka dallar (ağacın içi)
+        for j in range(58):                                     # arka dallar (ağacın içi, sık)
             yaw = rng.uniform(-35, 35) + (0.0 if rng.random() < 0.5 else 180.0) + rng.uniform(-10, 10)
-            dal_dunya(f"arka{j}", np.array([rng.uniform(-60, 60), rng.uniform(45, 330), rng.uniform(-260, 380)]), yaw,
-                      rng.uniform(170, 280), rng.uniform(25, 60), seed * 100 + j, egim=rng.uniform(0.05, 0.2))
-        for j in range(10):                                     # kameraya doğru uzanan dallar
+            dal_dunya(f"arka{j}", np.array([rng.uniform(-90, 90), rng.uniform(35, 300), rng.uniform(-280, 400)]), yaw,
+                      rng.uniform(170, 300), rng.uniform(25, 60), seed * 100 + j, egim=rng.uniform(0.05, 0.2))
+        for j in range(18):                                     # kameraya doğru uzanan dallar
             dal_dunya(f"uzanan{j}", np.array([rng.uniform(-120, 120), rng.uniform(150, 260), rng.uniform(-240, 360)]),
                       -90.0 + rng.uniform(-35, 35), rng.uniform(120, 200), rng.uniform(20, 45), seed * 200 + j,
                       egim=0.15)
         dal_dunya("on0", np.array([240.0, -120.0, -205.0]), 165.0, 170.0, 30.0, seed * 300, egim=0.1)
         G.ekle("duvar", [(-2500, 1700, -1800), (2500, 1700, -1800), (2500, 1700, 2200), (-2500, 1700, 2200)],
-               [(0, 1, 2, 3)], G.duz("duvar", (196, 178, 156), 0.9))
+               [(0, 1, 2, 3)], G.duz("duvar", (120, 96, 76), 0.9))
         amp = G.ampul("ampul")
         for j in range(70):
             yb = rng.uniform(500, 1500)
@@ -412,10 +415,10 @@ def agac_kur(keys, seed=5):
 
 
 def isik_agac(c, span):
-    G.isik("anahtar", 60.0, 0.6, c + np.array([-0.55, -0.85, 0.55]), c, (1.0, 0.96, 0.9))
-    G.isik("dolgu", 14.0, 0.8, c + np.array([0.8, -0.7, 0.1]), c, (0.95, 0.97, 1.0))
-    G.isik("arka", 30.0, 0.5, c + np.array([0.3, 0.6, 0.7]), c, (1.0, 0.8, 0.55))
-    G.isik("duvar", 120.0, 1.5, c + np.array([0.0, 0.9, 0.9]), c + np.array([0.0, 1.7, 0.0]), (1.0, 0.85, 0.65))
+    G.isik("anahtar", 16.0, 0.6, c + np.array([-0.55, -0.85, 0.55]), c, (1.0, 0.96, 0.9))
+    G.isik("dolgu", 3.5, 0.8, c + np.array([0.8, -0.7, 0.1]), c, (0.95, 0.97, 1.0))
+    G.isik("arka", 8.0, 0.5, c + np.array([0.3, 0.6, 0.7]), c, (1.0, 0.8, 0.55))
+    G.isik("duvar", 30.0, 1.5, c + np.array([0.0, 0.9, 0.9]), c + np.array([0.0, 1.7, 0.0]), (1.0, 0.82, 0.6))
 
 
 # ------------------------------------------------------------------ yazılar ve oklar
@@ -538,7 +541,8 @@ def g2_olcu(urun, keys, samples):
 
 def g3_agacta(urun, keys, samples):
     path = os.path.join(KOK, urun, "3_agacta.jpg")
-    cek(path, samples, agac_kur(keys), G.yon(4), fill=1.0, fstop=3.2, lens=85, isiklar=isik_agac, vinyet=0.06)
+    cek(path, samples, agac_kur(keys), G.yon(4), fill=1.0, fstop=3.2, lens=85, isiklar=isik_agac, vinyet=0.08,
+        beyaz=False)
     im = Image.open(path).convert("RGBA")
     kat = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ImageDraw.Draw(kat).rounded_rectangle((30, 30, 268, 130), 20, fill=(255, 255, 255, 190))
