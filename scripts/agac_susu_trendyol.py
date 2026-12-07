@@ -50,7 +50,9 @@ AD = {"noel_baba": "Noel Baba", "kutup_ayisi": "Kutup Ayısı", "zencefilli_kura
 OLCU = {"noel_baba": "3,2 cm", "kutup_ayisi": "3,5 cm", "zencefilli_kurabiye": "4 cm", "cam_agaci": "3,4 cm"}
 HAREKET = {"noel_baba": "Kolları ve bacakları oynar", "kutup_ayisi": "Kolları ve bacakları oynar",
            "zencefilli_kurabiye": "Kolları ve bacakları oynar", "cam_agaci": "3 katı hareket eder"}
-IPR = 0.42                                                  # ince kırmızı askı ipi yarıçapı (mm)
+IPR = 0.75                                                  # kırmızı-beyaz pamuk askı ipi (Sensy Twine) yarıçapı
+IP_L = 19.0                                                 # masada ilmeğin boyu (mm; kullanıcı: "daha uzun")
+IP_BOY = 30.0                                               # halkanın üstünde ipin kapladığı yer (yerleşim)
 
 # ------------------------------------------------------------------ model
 
@@ -229,22 +231,17 @@ def masa_M(x, y, aci=0.0, ters=False, key=None):
 
 # ------------------------------------------------------------------ masada çekimler
 
-def ip_mat():
-    return G.duz("ip_ince", (184, 18, 30), 0.55, sheen=0.35, gurultu=5000.0)
+G.IP_R = IPR                                                # ip: agac_susu_gercek.twine (kırmızı-beyaz, 4 kat bükülü)
 
 
-G.IP_R = IPR
-G.twine = lambda P, r=0.75, adim=4.2: [(*G._tup(np.asarray(P), IPR * r / 0.75, seg=10), 0)]   # düz, ince ip
-
-
-def masa_kur(yer, seed=1, L=10.0, pay=None, nokta=None, ek=None):
+def masa_kur(yer, seed=1, L=IP_L, pay=None, nokta=None, ek=None):
     """yer: [dict(key, x, y, aci=0, poz=None, ters=False)] mm. Figürler beyaz zeminde düz; ince kırmızı ip halkadan
     geçer, yukarı (+y) doğru ilmek. pay: kadraja eklenecek (x0, y0, x1, y1) mm. ek: kutu yerine figür noktaları ve
     bu noktalar (mm) kadraja girer (açılı çekimde kutunun köşeleri kadrajı gereksiz büyütür)."""
     def kur():
         rng = np.random.default_rng(seed)
         G.masa_zemin()
-        mat = ip_mat()
+        mats = (G.ip_malzemesi(False), G.ip_malzemesi(True))
         pts, ons, hep = [], [], []
         for i, e in enumerate(yer):
             key = e["key"]
@@ -253,8 +250,8 @@ def masa_kur(yer, seed=1, L=10.0, pay=None, nokta=None, ek=None):
             hole = np.array([hole[0], hole[1], 0.0])
             ipn = [P]
             yon = e.get("aci", 0.0) + rng.uniform(-7, 7)
-            for k, (V, f, _) in enumerate(G.ip(hole, yon, rng, fg(key)["halka"], L=L, a=3.6)):
-                G.ekle(f"ip{i}_{k}", V, f, mat, smooth=True)
+            for k, (V, f, renk) in enumerate(G.ip(hole, yon, rng, fg(key)["halka"], L=L, a=5.0)):
+                G.ekle(f"ip{i}_{k}", V, f, mats[renk], smooth=True)
                 ipn.append(np.asarray(V))
             pts.append(P * G.MM)
             ons.append(np.c_[P[:, :2], np.full(len(P), P[:, 2].max())] * G.MM)
@@ -351,7 +348,7 @@ def asili_ip(hole_w, nrm, ust, yan, r_dal):
          ust - yan * k - z * 2.0, ust - yan * k * 0.7 + z * k * 0.7, ust + z * k, ust + yan * k * 0.7 + z * k * 0.7,
          ust + yan * k - z * 2.0, (hole_w - a * 1.6) * 0.6 + (ust + yan * k) * 0.4 + z * 3,
          hole_w - a * 1.6 + z * 1.2, hole_w - z * 0.2]
-    return G._tup(G._yol(np.asarray(P)), IPR, seg=10)
+    return G.twine(G._yol(np.asarray(P)), r=IPR)
 
 
 def agac_kur(keys, seed=5):
@@ -359,11 +356,11 @@ def agac_kur(keys, seed=5):
     (bokeh) ve krem duvar."""
     def kur():
         rng = np.random.default_rng(seed)
-        mat = ip_mat()
+        mats = (G.ip_malzemesi(False), G.ip_malzemesi(True))
         if len(keys) == 4:
-            yer = [(-60, 150, 30), (55, 118, 26), (-45, 18, 34), (62, -20, 28)]
+            yer = [(-60, 168, 52), (55, 136, 46), (-45, 36, 56), (62, -2, 50)]
         else:
-            yer = [(-52, 122, 30), (56, 78, 28), (-18, -12, 32)]
+            yer = [(-52, 140, 52), (56, 96, 48), (-18, 6, 54)]
         Rh = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])          # dik, ön yüz kameraya (-y)
         pts, ons, hep = [], [], []
         for i, (key, (bx, bz, sarkma)) in enumerate(zip(keys, yer)):
@@ -386,8 +383,10 @@ def agac_kur(keys, seed=5):
             Mw[:3, :3] = R
             Mw[:3, 3] = hedef - R @ hole_l
             P, on, _, nrm = model_koy(f"sus{i}", key, Mw)
-            Vc, fc = asili_ip(hedef, nrm, ust, yan, S.DAL_R)
-            G.ekle(f"ip{i}", Vc, fc, mat, smooth=True)
+            ipler = asili_ip(hedef, nrm, ust, yan, S.DAL_R)
+            for k, (V_, f_, renk) in enumerate(ipler):
+                G.ekle(f"ip{i}_{k}", V_, f_, mats[renk], smooth=True)
+            Vc = np.vstack([q[0] for q in ipler])
             pts.append(P * G.MM)
             ons.append(on * G.MM)
             hep.append(np.vstack([P, Vc]) * G.MM)
@@ -498,7 +497,7 @@ def bilgi_seridi(im, yazi, y=None):
 
 # ------------------------------------------------------------------ yerleşimler
 
-def izgara(keys, bx, by, ip=13.0):
+def izgara(keys, bx, by, ip=IP_BOY):
     """4'lü 2 × 2; 3'lü üstte 1, altta 2. bx/by: figürler arası boşluk (mm)."""
     w = max(fg(k)["boyut"][0] for k in keys)
     ax = (w + bx) / 2
@@ -581,7 +580,7 @@ def g4_hareket(urun, keys, samples):
     hk = [k for k in ("kutup_ayisi", "cam_agaci") if k in keys] if len(set(keys)) > 1 else [keys[0]]
     n = len(hk)
     ax = max(fg(k)["boyut"][0] for k in hk) / 2 + 12
-    ay = 50.0 + 13 + 27
+    ay = 50.0 + IP_BOY + 27
     yer, nok = [], []
     for i, k in enumerate(hk):
         y = (ay / 2 - i * ay) if n == 2 else 0.0
@@ -628,7 +627,7 @@ def g6_on_arka(urun, keys, samples):
     n = len(k_)
     w = max(fg(k)["boyut"][0] for k in k_)
     ax = w / 2 + 8
-    ay = 50.0 + 13 + 8
+    ay = 50.0 + IP_BOY + 8
     yer = []
     for i, k in enumerate(k_):
         y = ((n - 1) / 2 - i) * ay
