@@ -133,7 +133,7 @@ def mount(c, outline, regions, base_col, feet_x, sehpa):
 BLOCK_TILT = 12.0                                         # çapraz blok sehpasında arkaya eğim (derece)
 
 
-def block_stand(D, length=200.0, h_f=10.5, wall=12.0, t=3.0, c=0.4, tilt=BLOCK_TILT):
+def block_stand(D, length=200.0, h_f=10.5, wall=12.0, t=3.0, c=0.4, tilt=BLOCK_TILT, olcek=1.0):
     """Dolu blok için sehpa (y-z profili, x'te `length`). Oturak arkaya doğru `tilt` derece alçalır; blok kendi
     ağırlığıyla arkadaki alçak duvara yaslanır. Önde dudak yok: ön yüz kabartmaları (ayraç, alt çizgi) takılmaz,
     yazının hiçbir yeri kapanmaz. Bloğun ön alt kenarı masadan `h_f` yukarıda. Altta görünmeyen boydan kanal."""
@@ -149,12 +149,13 @@ def block_stand(D, length=200.0, h_f=10.5, wall=12.0, t=3.0, c=0.4, tilt=BLOCK_T
     blk = polygon([(ca * y + sa * z, -sa * y + ca * z + h_f) for y, z in
                    ((-10.0, 0.0), (D + c, 0.0), (D + c, 200.0), (-10.0, 200.0))])
     prof = outer - blk
-    channel = rect(1.5, -1.0, 18.0, 4.0)                  # oturak kanalın üstünde en az 2,6 mm
+    channel = rect(1.5 * olcek, -1.0, 18.0 * olcek, 4.0 * olcek)   # oturak kanalın üstünde en az 2,6 mm (× olcek)
     along = [[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]]
     bar = prof.extrude(length).transform(along).translate((-length / 2, 0, 0))
-    bar = bar - channel.extrude(length - 16.0).transform(along).translate((-(length - 16.0) / 2, 0, 0))
+    kl = length - 16.0 * olcek
+    bar = bar - channel.extrude(kl).transform(along).translate((-kl / 2, 0, 0))
     y0, _, y1, _ = prof.bounds()
-    plan = rrect(length, y1 - y0, 8.0, 0, (y0 + y1) / 2)
+    plan = rrect(length, y1 - y0, 8.0 * olcek, 0, (y0 + y1) / 2)
     return bar ^ plan.extrude(40.0).translate((0, 0, -1.0)), h_f
 
 
@@ -322,7 +323,7 @@ def y7_capraz_blok_sehpa():
     import capraz_blok as CB
     block = CB.Block()
     tilt = BLOCK_TILT
-    base, h_f = block_stand(CB.D, CB.STAND_L)
+    base, h_f = block_stand(CB.D, **CB.SEHPA)
     c = Concept("7_capraz_blok_sehpa", "Çapraz blok + sehpa",
                 f"Mevcut çapraz blok aynen kalır; altına {tilt:.0f}° arkaya eğik siyah sehpa. Blok oturağa konur, "
                 "arkadaki alçak duvara yaslanır.",

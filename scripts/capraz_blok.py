@@ -1,13 +1,14 @@
 """FIRAT TUYGUN çapraz blok masa isimliği (Türk bayraklı): baskıya hazır Bambu Lab X2D 3MF.
 
-Blok 200 × 56 × 32 mm (kullanıcı: "enini 200 mm'ye düşürelim"; ilk sürüm 240 mm idi). Çapraz kesimle iki renk: solda kırmızı (beyaz ay-yıldız), sağda siyah
+Blok 200 × 46,7 × 26,7 mm: ilk sürüm (240 × 56 × 32) her yönde aynı oranda küçültüldü (OLCEK = 200/240; kullanıcı:
+"enini 200 mm'ye düşürelim", "aynı oranda her yeri küçült"). Çapraz kesimle iki renk: solda kırmızı (beyaz ay-yıldız), sağda siyah
 (büyük, kalın beyaz isim ve kırmızı alt çizgi); arada beyaz ince ayraç.
 
 Baskı (desteksiz): blok ön yüzü YUKARI bakacak şekilde yatık basılır.
   * Kırmızı ve siyah kısımlar bloğun tüm derinliği boyunca sürer; X2D'de iki ayrı nozulda
     basıldıkları için katman başına temizleme atığı olmaz.
-  * Beyaz (ay-yıldız, isim, ayraç) ve kırmızı alt çizgi ön yüzde 2,0 mm kabartma: yalnızca
-    son 10 katman. Böylece üçüncü renk sadece en sonda devreye girer.
+  * Beyaz (ay-yıldız, isim, ayraç) ve kırmızı alt çizgi ön yüzde 1,6 mm kabartma: yalnızca
+    son 8 katman (2,0 × OLCEK = 1,67, katmana yuvarlandı). Böylece üçüncü renk sadece en sonda devreye girer.
   * Tabla kenarında ikinci nozulun erişemediği 20,5 mm'lik şerit yüzünden blok tablaya
     boylamasına (y yönünde) yerleştirilir; ilk katman 0,3 mm içe çekik, üst kenar 0,6 mm pahlı.
 
@@ -31,12 +32,15 @@ from masa_isimligi import flag  # noqa: E402
 OUT_DIR = os.path.join(A.ROOT, "masa_isimligi")
 NAME = "FIRAT TUYGUN"
 
-W, H, D, R = 200.0, 56.0, 32.0, 6.0          # genişlik (240'tan 200'e indi), yükseklik (ön yüz), derinlik, köşe
-RAISE = 2.0                                   # ön yüz kabartma yüksekliği (10 katman)
-SPLIT_BOT, SPLIT_TOP = -W / 2 + 62.0 * W / 240, -W / 2 + 84.0 * W / 240   # çapraz kesim (240 mm'deki oranla)
-STAND_L = 165.0                               # sehpa boyu (240 mm blokta 200 mm idi; aynı oran)
-GAP = 2.4                                     # beyaz ayraç genişliği
-FLAG_G = 46.0                                 # ay-yıldız, bu yükseklikteki bayrağın oranlarıyla
+OLCEK = 200.0 / 240.0                         # ilk sürüme (240 mm) göre her ölçü bu oranda
+W, H, D, R = 240.0 * OLCEK, 56.0 * OLCEK, 32.0 * OLCEK, 6.0 * OLCEK   # genişlik, yükseklik (ön yüz), derinlik, köşe
+RAISE = 1.6                                   # ön yüz kabartma yüksekliği (8 katman; 2,0 × OLCEK katmana yuvarlandı)
+SPLIT_BOT, SPLIT_TOP = -W / 2 + 62.0 * OLCEK, -W / 2 + 84.0 * OLCEK   # çapraz kesim: alttaki ve üstteki x
+GAP = 2.4 * OLCEK                             # beyaz ayraç genişliği
+FLAG_G = 46.0 * OLCEK                         # ay-yıldız, bu yükseklikteki bayrağın oranlarıyla
+CAP_MAX = 21.0 * OLCEK                        # ad soyadın en büyük harf boyu (17,5 mm)
+# sehpa (masa_isimligi_yeni.block_stand) aynı oranda: boy 200, ön alt kenar 10,5, duvar 12, kalınlık 3 mm idi
+SEHPA = dict(length=200.0 * OLCEK, h_f=10.5 * OLCEK, wall=12.0 * OLCEK, t=3.0 * OLCEK, olcek=OLCEK)
 
 
 def xdiag(v):
@@ -50,14 +54,14 @@ def layout():
     gap = A.polygon([(xdiag(-H), -H), (xdiag(-H) + GAP, -H), (xdiag(H) + GAP, H), (xdiag(H), H)])
     _, moon_star = flag(FLAG_G)
     x0, y0, x1, y1 = moon_star.bounds()
-    red_cx = (-W / 2 + xdiag(0)) / 2 - 1.0
+    red_cx = (-W / 2 + xdiag(0)) / 2 - 1.0 * OLCEK
     moon_star = moon_star.translate((red_cx - (x0 + x1) / 2, -(y0 + y1) / 2))
-    nx0, nx1 = xdiag(H / 2) + GAP + 9.0, W / 2 - 9.0
+    nx0, nx1 = xdiag(H / 2) + GAP + 9.0 * OLCEK, W / 2 - 9.0 * OLCEK
     f = A.font("bebas")
-    cap = f.fit_cap(NAME, 21.0, nx1 - nx0, tracking=0.6)
-    name = f.text(NAME, cap, (nx0 + nx1) / 2, 3.0, tracking=0.6)
+    cap = f.fit_cap(NAME, CAP_MAX, nx1 - nx0, tracking=0.6 * OLCEK)
+    name = f.text(NAME, cap, (nx0 + nx1) / 2, 3.0 * OLCEK, tracking=0.6 * OLCEK)
     bx0, by0, bx1, by1 = name.bounds()
-    underline = A.rect(bx0, by0 - 5.4, bx1, by0 - 4.0)
+    underline = A.rect(bx0, by0 - 5.4 * OLCEK, bx1, by0 - 4.0 * OLCEK)
     raised = [(gap, A.WHITE), (moon_star, A.WHITE), (name, A.WHITE), (underline, A.RED)]
     return outline, left, gap, raised, cap
 

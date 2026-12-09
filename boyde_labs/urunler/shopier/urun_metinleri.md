@@ -139,14 +139,14 @@ Türk Bayraklı Kişiye Özel Masa İsimliği · Ad Soyad Kabartma · Sehpalı �
 **Açıklama**
 
 ```
-TÜRK BAYRAKLI MASA İSİMLİĞİ · 200 × 56 mm
+TÜRK BAYRAKLI MASA İSİMLİĞİ · 200 × 47 mm
 Adınız soyadınızla, kendi atölyemizde 3D baskıyla üretiyoruz. Solda kabartma ay yıldızlı bayrak, sağda siyah zeminde büyük beyaz harflerle adınız soyadınız ve altında kırmızı çizgi. Makam masasına, ofise, bankoya; hediye için de güzel bir seçenek.
 
 ÖZELLİKLER
-• Blok: 200 × 56 × 32 mm, dolu ve sağlam
-• Ay yıldız ve ad soyad 2 mm kabartma
+• Blok: 200 × 47 × 27 mm, dolu ve sağlam
+• Ay yıldız ve ad soyad 1,6 mm kabartma
 • 3 renk: bayrak kırmızısı, siyah, beyaz
-• Siyah sehpa dahil (165 mm): blok 12° arkaya eğik durur, karşınızdakine bakar
+• Siyah sehpa dahil (167 mm): blok 12° arkaya eğik durur, karşınızdakine bakar
 • Tutkal yok: blok sehpaya oturur, arkadaki duvara yaslanır
 • Ad soyad tek satırda, büyük harf. Uzun adlarda yazı sığacak kadar küçülür.
 

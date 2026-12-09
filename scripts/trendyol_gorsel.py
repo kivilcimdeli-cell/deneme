@@ -55,9 +55,9 @@ ILAN = {
                     "Kurum logosu ve renkleri", "Sehpa dahil", "QR, dijital kartvizit sayfanızı açar"],
         "bilgi": "ad soyad, unvan, kurum, telefon, e-posta, logo (web sitesi ya da Instagram), renk tercihi"},
     "bayrakli": {
-        "ad": "Türk bayraklı masa isimliği", "olcu": ("200 mm", "56 mm"), "duz": "bayrakli", "site": None,
-        "ozellik": ["Blok 200 × 56 × 32 mm, dolu ve sağlam", "Ay yıldız ve ad soyad 2 mm kabartma",
-                    "Bayrak kırmızısı, siyah ve beyaz", "Siyah sehpa dahil (165 mm), 12° arkaya eğik",
+        "ad": "Türk bayraklı masa isimliği", "olcu": ("200 mm", "47 mm"), "duz": "bayrakli", "site": None,
+        "ozellik": ["Blok 200 × 47 × 27 mm, dolu ve sağlam", "Ay yıldız ve ad soyad 1,6 mm kabartma",
+                    "Bayrak kırmızısı, siyah ve beyaz", "Siyah sehpa dahil (167 mm), 12° arkaya eğik",
                     "Uzun adlarda yazı sığacak kadar küçülür"],
         "bilgi": "isimlikte yazacak ad soyad"},
     "guzellik_9x12": {
@@ -148,16 +148,16 @@ renk tercihi.""",
                         "Kargoya veriliş süresi: en az 5 iş günü",
                         "Renk özelliği: Çok renkli · Malzeme: Plastik (PLA)"]),
     "bayrakli": ("Türk Bayraklı Masa İsimliği Kişiye Özel Ad Soyad Kabartma Makam İsimliği Sehpalı 3D Baskı", """
-TÜRK BAYRAKLI KİŞİYE ÖZEL MASA İSİMLİĞİ · 200 × 56 mm
+TÜRK BAYRAKLI KİŞİYE ÖZEL MASA İSİMLİĞİ · 200 × 47 mm
 
 Solda kabartma ay yıldızlı bayrak, sağda siyah zeminde büyük beyaz harflerle adınız soyadınız ve altında kırmızı
 çizgi. Makam masasına, ofise, bankoya; hediye için de güzel bir seçenek.
 
 ÖZELLİKLER
-• Blok: 200 × 56 × 32 mm, dolu ve sağlam
-• Ay yıldız ve ad soyad 2 mm kabartma
+• Blok: 200 × 47 × 27 mm, dolu ve sağlam
+• Ay yıldız ve ad soyad 1,6 mm kabartma
 • 3 renk: bayrak kırmızısı, siyah, beyaz
-• Siyah sehpa dahil (165 mm): blok 12° arkaya eğik durur
+• Siyah sehpa dahil (167 mm): blok 12° arkaya eğik durur
 • Ad soyad tek satırda, büyük harf; uzun adlarda yazı sığacak kadar küçülür
 
 BİZE YAZMANIZ GEREKENLER
