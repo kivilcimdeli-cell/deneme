@@ -44,7 +44,7 @@ def model():
     import masa_isimligi_yeni as Y
     CB.NAME = AD
     block = CB.Block()
-    base, h_f = Y.block_stand(CB.D)
+    base, h_f = Y.block_stand(CB.D, CB.STAND_L)
     parts = [(n, Y.tilted(CB.standing(m), Y.BLOCK_TILT, h_f, 0.0), e) for n, m, e in block.flat_parts()]
     return block, parts + [("Sehpa", base, A.BLACK)]
 
@@ -107,14 +107,14 @@ def photos(samples=32):
 # ---------------------------------------------------------------- Shopier (1200 × 1200)
 
 BASLIK = "Türk bayraklı masa isimliği"
-OLCU = "240 × 56 mm"
+OLCU = "200 × 56 mm"
 KARELER = [  # (görünüş, başlık, alt satır)
     ("studyo", BASLIK, "Adınız soyadınızla · 12° eğik sehpa dahil"),
     ("on", "Adınız soyadınız, büyük ve okunaklı", "Ay yıldız ve ad soyad 2 mm kabartma"),
-    ("masa", "Makam masanıza yakışır", f"Blok {OLCU} · siyah sehpa 200 mm"),
+    ("masa", "Makam masanıza yakışır", f"Blok {OLCU} · siyah sehpa 165 mm"),
     ("detay", "Kabartma ay yıldız", "Bayrak kırmızısı, siyah ve beyaz: 3 renk 3D baskı"),
 ]
-OZELLIK = ["Blok 240 × 56 × 32 mm; sehpa 200 mm, 12° arkaya eğik",
+OZELLIK = ["Blok 200 × 56 × 32 mm; sehpa 165 mm, 12° arkaya eğik",
            "Ay yıldız ve ad soyad 2 mm kabartma",
            "3 renk: bayrak kırmızısı, siyah, beyaz",
            "Ad soyad tek satırda, büyük harf; uzun adlar sığacak kadar küçülür",
@@ -179,7 +179,7 @@ def shopier():
               <img src="{duz}" style="width:{iw}px;display:block;filter:drop-shadow(0 18px 28px rgba(0,0,0,.18))">
               <div style="position:absolute;left:0;right:0;top:-30px;border-top:2px solid {INK}"></div>
               <span style="position:absolute;left:50%;top:-30px;transform:translate(-50%,-50%);background:{PAPER};
-                padding:0 12px;font-weight:700;font-size:24px">240 mm</span>
+                padding:0 12px;font-weight:700;font-size:24px">200 mm</span>
               <div style="position:absolute;top:0;bottom:0;right:-30px;border-right:2px solid {INK}"></div>
               <span style="position:absolute;right:-30px;top:50%;transform:translate(50%,-50%) rotate(90deg);
                 background:{PAPER};padding:0 12px;font-weight:700;font-size:24px">56 mm</span></div></div>

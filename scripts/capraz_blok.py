@@ -1,6 +1,6 @@
 """FIRAT TUYGUN çapraz blok masa isimliği (Türk bayraklı): baskıya hazır Bambu Lab X2D 3MF.
 
-Blok 240 × 56 × 32 mm. Çapraz kesimle iki renk: solda kırmızı (beyaz ay-yıldız), sağda siyah
+Blok 200 × 56 × 32 mm (kullanıcı: "enini 200 mm'ye düşürelim"; ilk sürüm 240 mm idi). Çapraz kesimle iki renk: solda kırmızı (beyaz ay-yıldız), sağda siyah
 (büyük, kalın beyaz isim ve kırmızı alt çizgi); arada beyaz ince ayraç.
 
 Baskı (desteksiz): blok ön yüzü YUKARI bakacak şekilde yatık basılır.
@@ -31,9 +31,10 @@ from masa_isimligi import flag  # noqa: E402
 OUT_DIR = os.path.join(A.ROOT, "masa_isimligi")
 NAME = "FIRAT TUYGUN"
 
-W, H, D, R = 240.0, 56.0, 32.0, 6.0          # genişlik, yükseklik (ön yüz), derinlik, köşe yarıçapı
+W, H, D, R = 200.0, 56.0, 32.0, 6.0          # genişlik (240'tan 200'e indi), yükseklik (ön yüz), derinlik, köşe
 RAISE = 2.0                                   # ön yüz kabartma yüksekliği (10 katman)
-SPLIT_BOT, SPLIT_TOP = -W / 2 + 62.0, -W / 2 + 84.0   # çapraz kesim: alttaki ve üstteki x
+SPLIT_BOT, SPLIT_TOP = -W / 2 + 62.0 * W / 240, -W / 2 + 84.0 * W / 240   # çapraz kesim (240 mm'deki oranla)
+STAND_L = 165.0                               # sehpa boyu (240 mm blokta 200 mm idi; aynı oran)
 GAP = 2.4                                     # beyaz ayraç genişliği
 FLAG_G = 46.0                                 # ay-yıldız, bu yükseklikteki bayrağın oranlarıyla
 

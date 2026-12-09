@@ -1,6 +1,6 @@
 """Çapraz blok + 12° eğik sehpası: tek tablada, baskıya hazır Bambu Lab X2D 3MF.
 
-Blok (240 × 56 × 32 mm) ön yüzü yukarıda yatık, sehpa dik (düz tabanı tablada); ikisi de boylamasına (y yönünde),
+Blok (200 × 56 × 32 mm) ön yüzü yukarıda yatık, sehpa dik (düz tabanı tablada); ikisi de boylamasına (y yönünde),
 yan yana. Destek gerekmez.
 
 Nozullar elle sabit:
@@ -43,7 +43,7 @@ class Plate:
 
     def __init__(self):
         self.block = CB.Block()
-        self.stand, self.h_f = Y.block_stand(CB.D)
+        self.stand, self.h_f = Y.block_stand(CB.D, CB.STAND_L)
         self.nozzle_map = {A.BLACK: 1, A.WHITE: 1, A.RED: 2}
         self.filament_profiles = {A.BLACK: A.GENERIC_PLA, A.WHITE: A.GENERIC_PLA}
         self.object_settings = {"enable_support": "0"}   # şablonda açık; sistem profili kapalı, garanti olsun

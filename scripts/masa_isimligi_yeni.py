@@ -322,7 +322,7 @@ def y7_capraz_blok_sehpa():
     import capraz_blok as CB
     block = CB.Block()
     tilt = BLOCK_TILT
-    base, h_f = block_stand(CB.D)
+    base, h_f = block_stand(CB.D, CB.STAND_L)
     c = Concept("7_capraz_blok_sehpa", "Çapraz blok + sehpa",
                 f"Mevcut çapraz blok aynen kalır; altına {tilt:.0f}° arkaya eğik siyah sehpa. Blok oturağa konur, "
                 "arkadaki alçak duvara yaslanır.",

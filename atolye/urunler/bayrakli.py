@@ -1,7 +1,7 @@
 """Türk bayraklı masa isimliği (çapraz blok + 12° eğik sehpa): ad soyad girilir, X2D 3MF hazır.
 
 Katalog yok (tasarım sabit; Fırat Tuygun'a yapılan çapraz blok, scripts/capraz_blok_sehpa.py). Ad soyad Türkçe
-büyük harfe çevrilir; Bebas Neue 21 mm'ye kadar, uzun adlarda 240 mm'lik bloğa sığacak kadar küçülür. 12 mm'nin
+büyük harfe çevrilir; Bebas Neue 21 mm'ye kadar, uzun adlarda 200 mm'lik bloğa sığacak kadar küçülür. 12 mm'nin
 altına inerse uyarı verilir (okunur ama küçük; iki satırlı tasarım ya da kısaltma önerilir).
 
 Çıktılar (müşteri klasöründe, cikti/):
@@ -14,12 +14,12 @@ KATEGORI = "isimlik"                     # ana sayfadaki kategorisi (urunler.KAT
 ALT = "Kişi isimlikleri"                  # kategori sayfasındaki alt başlığı
 AD = "Türk bayraklı masa isimliği"
 SIMGE = "🇹🇷"
-ACIKLAMA = "Çapraz blok 240 × 56 mm, kırmızı bayrak, siyah zeminde beyaz kabartma ad soyad, 12° eğik sehpa. Ad soyadı " \
+ACIKLAMA = "Çapraz blok 200 × 56 mm, kırmızı bayrak, siyah zeminde beyaz kabartma ad soyad, 12° eğik sehpa. Ad soyadı " \
            "yazın; 3MF hemen hazırlanır."
 KATALOG_ADET = 0
 ALANLAR = [
     {"ad": "ad_soyad", "etiket": "Ad soyad", "tur": "text", "zorunlu": True,
-     "ipucu": "Blokta büyük harfle yazılır. 12 harfe kadar en büyük boy (21 mm)."},
+     "ipucu": "Blokta büyük harfle yazılır. 9 karaktere kadar (boşluk dahil) en büyük boy (21 mm)."},
     {"ad": "telefon", "etiket": "Müşterinin telefonu", "tur": "tel", "ipucu": "Kayıt için; isimliğe yazılmaz."},
     {"ad": "not", "etiket": "Sipariş notu", "tur": "textarea"},
 ]
@@ -62,7 +62,7 @@ def uret(is_, secilen=None):
     CS.preview(plate, parts, os.path.join(out, "tabla.png"))
 
     # müşteriye: sehpasında önden ve 3/4 (masa_isimligi_yeni.y7 gibi)
-    base, h_f = Y.block_stand(CB.D)
+    base, h_f = Y.block_stand(CB.D, CB.STAND_L)
     col = {A.BLACK: (36, 36, 39), A.RED: (222, 22, 34), A.WHITE: (246, 246, 242)}
     stood = [(*A.mesh_arrays(base), col[A.BLACK])]
     stood += [(*A.mesh_arrays(Y.tilted(CB.standing(m), Y.BLOCK_TILT, h_f, 0.0)), col[e])
@@ -76,7 +76,7 @@ def uret(is_, secilen=None):
     dr.text((50, 70), isim, fill=(18, 19, 22), font=ImageFont.truetype(font, 46))
     canvas.paste(on, ((1200 - on.width) // 2, 140), on)
     canvas.paste(iso, ((1200 - iso.width) // 2, 480), iso)
-    dr.text((50, 900), "240 × 56 mm · 12° eğik sehpa · BOYDE LABS", fill=(85, 87, 92),
+    dr.text((50, 900), "200 × 56 mm · 12° eğik sehpa · BOYDE LABS", fill=(85, 87, 92),
             font=ImageFont.truetype(os.path.join(A.FONT_DIR, "Outfit-SemiBold.ttf"), 20))
     canvas.save(os.path.join(out, "onizleme.png"))
     is_.ilerle(95, "Bitti")
