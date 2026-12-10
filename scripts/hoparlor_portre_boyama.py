@@ -38,7 +38,63 @@ SIYAH, BEYAZ = np.array([22, 22, 24.0]), np.array([246, 246, 240.0])
 
 # saçın tepesi (ekran görüntüsünde y, kenar kırpılmadan önce): arka plan ayırma kıvırcık saçın üstünü kaçırıyor
 SAC_UST = {"2_muslum_gurses": 16}
-SAC_KURTAR = {"4_yildiz_tilbe"}      # saç uçları arka plana gidiyordu (kullanıcı: "saçının bir kısmı yok")
+SAC_KURTAR = {"4_yildiz_tilbe", "1_bergen"}   # saç uçları arka plana gidiyordu (kullanıcı: "saçları eksik")
+
+
+def sac_tamamla(maske, fy, fh, pad):
+    """Saç fotoğrafın kenarında (üst, sol, sağ) kesiliyorsa (kullanıcı: "saçları eksik, tamamla") baş ve saçın
+    dış hattına bir elips oturtulur; elipsin fotoğraf dışında kalan kısmı (kenardan en çok yüzün %40'ı kadar) saç
+    sayılır. Doku: fotoğrafın aynalanmış kenarı. Bu kısım fotoğrafta YOK, tamamlamadır. Döner: pad'li maske (uint8)."""
+    H, W = maske.shape
+    bas = int(min(H, fy + 0.9 * fh))                 # baş ve saç bölgesi (çene hizasına kadar)
+    m = maske[:bas].astype(np.uint8)
+    b = max(4, int(min(H, W) * 0.03)) + 2           # ayir() kenar şeridini hep arka plan sayar: şerit + 2 px
+    deger = m[:b].any() or m[:, :b].any() or m[:, -b:].any()
+    out = np.zeros((H + 2 * pad, W + 2 * pad), np.uint8)
+    if not deger:
+        return out
+    # her kenarda (üst, sol, sağ): şeridin hemen içindeki çizgide maskenin en uzun kesintisiz parçası = kesik hat;
+    # üstüne o genişlikte yarım elips (kubbe, derinliği genişliğin %32'si) eklenir
+    def en_uzun(v):
+        best, cur, s0 = (0, 0, 0), 0, 0
+        for i, x in enumerate(np.r_[v, 0]):
+            if x:
+                if cur == 0:
+                    s0 = i
+                cur += 1
+            else:
+                if cur > best[0]:
+                    best = (cur, s0, i)
+                cur = 0
+        return best
+    ara = int(0.06 * max(H, W))                     # kesik hat kenardan en çok bu kadar içeride aranır
+    for kenar in ("ust", "sol", "sag"):
+        bulundu = None
+        for d in range(b, b + ara):
+            v = m[d] if kenar == "ust" else (m[:, d] if kenar == "sol" else m[:, W - 1 - d])
+            L, a0, a1 = en_uzun(v)
+            if L >= 0.3 * fh:
+                bulundu = (d, L, a0, a1)
+                break
+        if bulundu is None:
+            continue
+        d, L, a0, a1 = bulundu
+        b_ = d                                      # kubbe bu çizgiden dışarı
+        if kenar == "ust":
+            m[:d, a0:a1] = 1                        # çizgi ile kenar arası da dolu (aşağıda kubbe ile)
+        orta, yari, derin = (a0 + a1) / 2, L / 2, 0.32 * L
+        k = np.zeros_like(out)
+        if kenar == "ust":
+            cv2.ellipse(k, ((orta + pad, b_ + pad), (2 * yari, 2 * derin), 0), 1, -1)
+            k[b_ + pad:] = 0
+        elif kenar == "sol":
+            cv2.ellipse(k, ((b_ + pad, orta + pad), (2 * derin, 2 * yari), 0), 1, -1)
+            k[:, b_ + pad:] = 0
+        else:
+            cv2.ellipse(k, ((W - 1 - b_ + pad, orta + pad), (2 * derin, 2 * yari), 0), 1, -1)
+            k[:, :W - 1 - b_ + pad] = 0
+        out |= k
+    return out
 
 
 def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
@@ -64,9 +120,13 @@ def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
     x0 = cx - pw / 2
     y0, x0, ph, pw = int(round(y0)), int(round(x0)), int(round(ph)), int(round(pw))
     pad = 400
-    big = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+    # fotoğraf dışı: aynalanmış doku (saç tamamlanırken kenardaki saç dokusu devam etsin); maske dışı zaten siyah
+    big = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_REFLECT_101)
     mb = cv2.copyMakeBorder(maske.astype(np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
     gb = cv2.copyMakeBorder(np.ones((H_, W_), np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+    kapak = sac_tamamla(maske, fy, fh, pad)
+    mb = mb | kapak
+    gb = gb | kapak
     sl = (slice(y0 + pad, y0 + pad + ph), slice(x0 + pad, x0 + pad + pw))
     return np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]) > 0, np.ascontiguousarray(gb[sl])
 
