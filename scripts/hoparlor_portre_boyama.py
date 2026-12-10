@@ -338,3 +338,57 @@ def main():
 
 if __name__ == "__main__":
     baski() if "--baski" in sys.argv else main()
+
+
+# ------------------------------------------------------------------ basit çizim (iki ton: siyah zemin, beyaz)
+
+def cizim(ad, esik=0.42, px=0.1, en_ince=0.8):
+    """İki tonlu temiz çizim (kullanıcı: "silüetleri basit çizim olarak yapsak baskıda daha iyi olmaz mı"): yüz ve saç
+    parlaklığa göre beyaz/siyah; kenar koruyan yumuşatma, en_ince mm'den ince çizgi ve 0,8 mm²'den küçük kırıntı
+    yok, kenarlar yuvarlatılır. Döner: bool beyaz haritası (plaka ızgarası, px mm), çerçeve dahil."""
+    rgb, mask, foto = kirp(ad)
+    iw, ih = int(round((EN - 2 * CERCEVE) / px)), int(round((BOY - 2 * CERCEVE) / px))
+    rgb = cv2.resize(rgb, (iw, ih), interpolation=cv2.INTER_CUBIC)
+    mask = cv2.resize(mask, (iw, ih), interpolation=cv2.INTER_LINEAR)
+    foto = cv2.resize(foto, (iw, ih), interpolation=cv2.INTER_NEAREST)
+    uzak = cv2.distanceTransform(foto, cv2.DIST_L2, 5) * px
+    eri = np.clip(uzak / 3.0, 0, 1)
+    g = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[:, :, 0]
+    for _ in range(3):
+        g = cv2.bilateralFilter(g, 9, 30, 9)
+    g = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(6, 6)).apply(g).astype(np.float32) / 255
+    g = cv2.GaussianBlur(g, (0, 0), 0.35 / px)
+    ic = mask > 0.5
+    t = np.percentile(g[ic], 100 * esik)
+    beyaz = (g > t) & (mask * eri > 0.5)
+    r = max(1, int(round(en_ince / 2 / px)))
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    b = cv2.morphologyEx(beyaz.astype(np.uint8), cv2.MORPH_OPEN, k)
+    b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, k)
+    from scipy import ndimage as ndi
+    for deger in (1, 0):                                  # küçük adalar ve delikler
+        lab, n = ndi.label(b == deger)
+        if n:
+            boy = ndi.sum(np.ones_like(lab), lab, range(1, n + 1)) * px * px
+            for i in np.nonzero(boy < 0.8)[0]:
+                b[lab == i + 1] = 1 - deger
+    b = cv2.GaussianBlur(b.astype(np.float32), (0, 0), 0.25 / px) > 0.5     # yuvarlak kenar
+    W, H = int(round(EN / px)), int(round(BOY / px))
+    out = np.ones((H, W), bool)                                            # çerçeve beyaz
+    c = int(round(CERCEVE / px))
+    out[c:c + ih, c:c + iw] = b[:H - 2 * c, :W - 2 * c]
+    return out
+
+
+def cizim_onizleme(path, esikler=(0.42,)):
+    ims = []
+    for esik in esikler:
+        for ad, isim in P.PORTRELER:
+            b = cizim(ad, esik)
+            im = np.where(b[..., None], np.array([246, 246, 240], np.uint8), np.array([22, 22, 24], np.uint8))
+            ims.append(Image.fromarray(im.astype(np.uint8)).resize((360, 450), Image.LANCZOS))
+    n = len(P.PORTRELER)
+    out = Image.new("RGB", (n * 370, len(esikler) * 460), (255, 255, 255))
+    for i, im in enumerate(ims):
+        out.paste(im, ((i % n) * 370, (i // n) * 460))
+    out.save(path)
