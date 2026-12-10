@@ -3,10 +3,10 @@
 Kullanıcı: kapak yapılmayacak, yalnız üstüne yapışacak parçalar; yazılar el yazısı gibi, düz satır (kavis yok), en uzun
 satır 15 cm. Yazı tipi Kaushan Script (OFL; önizlemede beğenildi).
 
-Parça: beyaz harfler (üstte 1,0 mm, 5 katman) ve altında yazının hattını izleyen siyah taban (1,2 mm). Taban harflerin
+Parça: kırmızı harfler (üstte 1,0 mm, 5 katman) ve altında yazının hattını izleyen siyah taban (1,2 mm). Taban harflerin
 çevresinden 1,6 mm taşar ve kelimeler, satırlar arasını kapatır: her yazı TEK PARÇA, arkası düz (yapıştırmaya uygun).
-Siyah kapak üstünde taban görünmez, beyaz harfler kabarık durur. Yüzü yukarı, destek yok.
-Nozullar: siyah ana nozul, beyaz yardımcı nozul (katman başı temizleme yok); prime kulesi yazıların sağında.
+Siyah kapak üstünde taban görünmez, kırmızı harfler kabarık durur. Yüzü yukarı, destek yok.
+Nozullar: siyah ana nozul, kırmızı yardımcı nozul (katman başı temizleme yok); prime kulesi yazıların sağında.
 
 Portreler (silüetler) ayrı: kullanıcının göndereceği fotoğraflardan çizilecek.
 
@@ -36,7 +36,7 @@ YAZILAR = [("Bergen", ["Sen Affetsen", "Ben Affetmem"]),
            ("Yıldız Tilbe", ["Geceyi Güneş Siler"])]
 UZUN = 150.0                      # parçanın en çok boyu (mm; kullanıcı: "15 cm"), taban dahil
 CAP_EN = 14.0                     # harf yüksekliği sınırı: kısa satırlar dev olmasın (kullanıcı: "küçült biraz")
-TABAN_H, HARF_H = 1.2, 1.0        # siyah taban, beyaz harf kalınlığı
+TABAN_H, HARF_H = 1.2, 1.0        # siyah taban, kırmızı harf kalınlığı
 TASMA = 1.6                       # tabanın harf çevresinden taşması
 SATIR = 1.18                      # satır aralığı (büyük harf yüksekliğinin katı)
 GAP = 8.0                         # nesne ile kule arası
@@ -82,6 +82,8 @@ def _alan(q):
     return 0.5 * np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
 
 
+YAZI_RENK = A.RED     # harfler (kullanıcı: "beyaz yerleri kırmızı yap"); Bambu PLA Basic Red
+KIRMIZI = (193, 46, 31)
 KAPAK_D = 160.0     # kapak çapı (mm)
 KENAR = 4.0         # yazı ve portre mavi halkadan en az bu kadar içeride
 PORTRE_MM = 70.0    # kapakta portre boyu (mm); kullanıcının 3MF'i 55 mm, baskıda %127 ölçeklenir
@@ -112,7 +114,7 @@ class Parca:
     def katilar(self):
         siyah = self.taban.extrude(TABAN_H)
         beyaz = self.harf.extrude(HARF_H).translate((0, 0, TABAN_H))
-        return [(siyah, A.BLACK), (beyaz, A.WHITE)]
+        return [(siyah, A.BLACK), (beyaz, YAZI_RENK)]
 
     def olcu(self):
         b = self.taban.bounds()
@@ -134,15 +136,15 @@ class Tabla:
         for p, (dx, dy) in zip(parcalar, self.ofsetler):
             for m, c in p.katilar():
                 renk.setdefault(c, []).append(m.translate((dx, dy, 0)))
-        ad = {A.BLACK: "siyah taban", A.WHITE: "beyaz yazı"}
+        ad = {A.BLACK: "siyah taban", YAZI_RENK: "kırmızı yazı"}
         self.parts = [(ad[c], m3.Manifold.batch_boolean(ms, m3.OpType.Add), c) for c, ms in sorted(renk.items())]
         self.height = TABAN_H + HARF_H
         self.tower, self.brim = tower_size(n_fil=2, prime=45.0, change_len=10.0, height=self.height)
         b = self.kutu()
         self.instances = [(*merkez, 0)]
         self.tower_xy = (merkez[0] + b[2] + GAP + self.brim, merkez[1] - self.tower / 2)   # kule sağda, ortada
-        self.nozzle_map = {A.BLACK: 1, A.WHITE: 2}
-        self.filament_profiles = {A.BLACK: A.GENERIC_PLA, A.WHITE: A.GENERIC_PLA}
+        self.nozzle_map = {A.BLACK: 1, YAZI_RENK: 2}
+        self.filament_profiles = {A.BLACK: A.GENERIC_PLA, YAZI_RENK: A.GENERIC_PLA}
         self.object_settings = {"enable_support": "0", "ironing_type": "no ironing"}
         self.project_overrides = {"curr_bed_type": "Textured PEI Plate",
                                   "wipe_tower_x": [f"{self.tower_xy[0]:g}"], "wipe_tower_y": [f"{self.tower_xy[1]:g}"]}
@@ -232,7 +234,7 @@ def _kullanici_kareleri(S):
         maske.append((np.asarray(m) > 0, V[:, 2].max() - V[:, 2].min()))
     # siyah parça çerçeve + çizgiler (renk sırası: ilk parça siyah), ikincisi beyaz
     rgba = np.zeros((N[1], N[0], 4), np.uint8)
-    rgba[maske[1][0]] = (246, 246, 242, 255)
+    rgba[maske[1][0]] = (*KIRMIZI, 255)                   # kullanıcı: beyaz yerler kırmızı
     rgba[maske[0][0]] = (24, 24, 27, 255)
     im = Image.fromarray(rgba)
     k = {}
@@ -311,7 +313,7 @@ def kapakta(parcalar, path, D=KAPAK_D, S=5):
         tm = ciz(p.taban, 0)
         im.paste((0, 0, 0), (0, 0), tm.filter(ImageFilter.GaussianBlur(6)).point(lambda q: q * 0.6))
         im.paste((24, 24, 27), (0, 0), tm)
-        im.paste((248, 248, 244), (0, 0), ciz(p.harf, 0))
+        im.paste(KIRMIZI, (0, 0), ciz(p.harf, 0))
         out.append(im)
     w = out[0].width
     sheet = Image.new("RGB", (2 * w + 60, 2 * w + 60), (30, 24, 20))
