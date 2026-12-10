@@ -7,7 +7,7 @@ OUT = sys.argv[1]
 S = 4                      # px/mm
 D = 160                    # kapak çapı (varsayım, mm)
 KAPAKLAR = [("Bergen", ["Sen Affetsen Ben Affetmem"]),
-            ("? (2. kapak)", ["Hatırası Olan", "Müzikleri Çalmıyoruz"]),
+            ("Müslüm Gürses", ["Hatırası Olan", "Müzikleri Çalmıyoruz"]),
             ("Azer Bülbül", ["Duygularım Darmadağın", "Anlayamazsın"]),
             ("Yıldız Tilbe", ["Geceyi Güneş Siler"])]
 
@@ -38,13 +38,13 @@ def kapak(ad, satirlar, font="KaushanScript-Regular.ttf"):
     # kavisli yazı: geniş, yumuşak yay (merkez kapağın yukarısında), satır satır; harf bağları bozulmaz
     import numpy as np
     boy = 12.5 if len(satirlar) == 1 else 11.0              # büyük harf yüksekliği ~ (mm)
-    rc = R * 1.45                                           # yay yarıçapı
-    ycx, ycy = c, c - rc + R * 0.42                          # yay merkezi: ilk satır bu yükseklikte
+    rc = R * 1e4                                            # yay yarıçapı: çok büyük = düz satır (kullanıcı: "kavis verme")
+    ycx, ycy = c, c - rc + R * (0.36 if len(satirlar) == 1 else 0.28)   # ilk satırın yüksekliği
     for k, s in enumerate(satirlar):
         f = ImageFont.truetype(F + font, int(boy * S * 1.45))
         L = d.textlength(s, font=f)
         r = rc + k * boy * S * 1.35
-        lim = 2 * math.sqrt(max(R ** 2 - (ycy + r - c) ** 2, 1)) * 0.86   # o yükseklikteki kiriş
+        lim = 2 * math.sqrt(max(R ** 2 - (ycy + r - c + boy * S) ** 2, 1)) * 0.86   # o yükseklikteki kiriş
         if L > lim:
             f = ImageFont.truetype(F + font, int(f.size * lim / L)); L = d.textlength(s, font=f)
         hh = int(f.size * 1.6)
