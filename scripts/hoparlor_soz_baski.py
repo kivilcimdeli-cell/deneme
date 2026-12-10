@@ -84,7 +84,7 @@ def _alan(q):
 
 YAZI_RENK = A.WHITE   # harfler (kullanıcı: "yazılar siyah beyaz kalacak")
 KIRMIZI = (193, 46, 31)   # Bambu PLA Basic Red: portre çerçevesi (kullanıcı: "beyazın üstüne kırmızı detaylar")
-CERCEVE_KIRMIZI = True   # portre çerçevesi kırmızı
+CERCEVE_KIRMIZI = False  # kullanıcı kırmızıyı istemedi: portreler kendi 3MF'indeki gibi siyah-beyaz
 KAPAK_D = 160.0     # kapak çapı (mm)
 KENAR = 4.0         # yazı ve portre mavi halkadan en az bu kadar içeride
 PORTRE_MM = 70.0    # kapakta portre boyu (mm); kullanıcının 3MF'i 55 mm, baskıda %127 ölçeklenir
@@ -246,7 +246,7 @@ def _kullanici_kareleri(S):
     for ad, (i, j) in KARE.items():
         kare = im.crop((int(i * N[0] / 2), int(j * N[1] / 2), int((i + 1) * N[0] / 2), int((j + 1) * N[1] / 2)))
         kare = kare.crop(kare.getbbox())
-        if PORTRE_DETAY:
+        if DETAY_ACIK:
             kare = portre_detay(kare, PORTRE_DETAY.get(ad, ()), Q)
         k[ad] = kare.resize((round(kare.width * S / Q), round(kare.height * S / Q)), Image.LANCZOS)
     _KARELER[S] = k
@@ -255,6 +255,7 @@ def _kullanici_kareleri(S):
 
 # portrelerin içine kırmızı detaylar (kare içi koordinat, mm; sol üstten): dudak = o noktadaki siyah leke kırmızı;
 # nota/kalp yalnız beyaz zemin üstüne düşer (siyah çizgiler bozulmaz)
+DETAY_ACIK = False   # kullanıcı kırmızı detayları istemedi
 PORTRE_DETAY = {
     "Bergen": [("dudak", (32, 31.5)), ("nota", "\u266a", (50, 6), 8)],
     "Azer Bülbül": [("nota", "\u266b", (8, 17), 11), ("nota", "\u266a", (49.5, 18), 9), ("kalp", (8, 30), 3.5)],
