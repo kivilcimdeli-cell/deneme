@@ -246,9 +246,52 @@ def _kullanici_kareleri(S):
     for ad, (i, j) in KARE.items():
         kare = im.crop((int(i * N[0] / 2), int(j * N[1] / 2), int((i + 1) * N[0] / 2), int((j + 1) * N[1] / 2)))
         kare = kare.crop(kare.getbbox())
+        if PORTRE_DETAY:
+            kare = portre_detay(kare, PORTRE_DETAY.get(ad, ()), Q)
         k[ad] = kare.resize((round(kare.width * S / Q), round(kare.height * S / Q)), Image.LANCZOS)
     _KARELER[S] = k
     return k
+
+
+# portrelerin içine kırmızı detaylar (kare içi koordinat, mm; sol üstten): dudak = o noktadaki siyah leke kırmızı;
+# nota/kalp yalnız beyaz zemin üstüne düşer (siyah çizgiler bozulmaz)
+PORTRE_DETAY = {
+    "Bergen": [("dudak", (32, 31.5)), ("nota", "\u266a", (50, 6), 8)],
+    "Azer Bülbül": [("nota", "\u266b", (8, 17), 11), ("nota", "\u266a", (49.5, 18), 9), ("kalp", (8, 30), 3.5)],
+    "Yıldız Tilbe": [("dudak", (27.5, 22.5)), ("nota", "\u266b", (6, 13), 10), ("nota", "\u266a", (49, 13), 9),
+                     ("kalp", (5, 29), 3.2)],
+    "Müslüm Gürses": [("nota", "\u266b", (6, 9), 9), ("kalp", (50, 8), 3.2)],
+}
+
+
+def portre_detay(kare, detaylar, Q):
+    """Kullanıcının portre karesine kırmızı detaylar ekler (RGBA, Q px/mm)."""
+    import cv2
+    a = np.array(kare)
+    beyaz = (a[..., 0] > 200) & (a[..., 3] > 0)
+    siyah = (a[..., 0] < 60) & (a[..., 3] > 0)
+    kirmizi = np.zeros(beyaz.shape, bool)
+    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    for d in detaylar:
+        if d[0] == "dudak":
+            n, lbl = cv2.connectedComponents(siyah.astype(np.uint8))
+            x, y = int(d[1][0] * Q), int(d[1][1] * Q)
+            yak = lbl[max(0, y - 15):y + 15, max(0, x - 15):x + 15]
+            ids = [v for v in np.unique(yak) if v]
+            for v in ids:
+                if (lbl == v).sum() < (12 * Q) ** 2 * 0.5:          # küçük leke ise (yüz hattına bağlı değil)
+                    kirmizi |= lbl == v
+            continue
+        m = Image.new("L", kare.size, 0)
+        dr = ImageDraw.Draw(m)
+        if d[0] == "kalp":
+            dr.polygon(kalp(d[1][0] * Q, d[1][1] * Q, d[2] * Q), fill=255)
+        else:
+            dr.text((d[2][0] * Q, d[2][1] * Q), d[1], font=ImageFont.truetype(font, int(d[3] * Q * 1.25)),
+                    fill=255, anchor="mm")
+        kirmizi |= (np.asarray(m) > 127) & beyaz
+    a[kirmizi] = (*KIRMIZI, 255)
+    return Image.fromarray(a)
 
 
 def portre_resmi(ad, S, boy=60.0):
@@ -275,7 +318,7 @@ def portre_resmi(ad, S, boy=60.0):
     return im.resize((int(im.width * k), int(im.height * k)), Image.NEAREST)
 
 
-KIRMIZI_DETAY = True     # kapakta kırmızı süsler: iç halka, portre yanında notalar, yazı altında kalp
+KIRMIZI_DETAY = False    # kapakta (portre dışında) kırmızı süsler: iç halka, notalar, kalp — kullanıcı portrelerin içine istedi
 
 
 def kalp(cx, cy, boy):
