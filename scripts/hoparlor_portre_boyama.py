@@ -38,7 +38,7 @@ SIYAH, BEYAZ = np.array([22, 22, 24.0]), np.array([246, 246, 240.0])
 
 # saçın tepesi (ekran görüntüsünde y, kenar kırpılmadan önce): arka plan ayırma kıvırcık saçın üstünü kaçırıyor
 SAC_UST = {"2_muslum_gurses": 16}
-SAC_KURTAR = {"4_yildiz_tilbe", "1_bergen"}   # saç uçları arka plana gidiyordu (kullanıcı: "saçları eksik")
+TAMAMLA = False   # fotoğrafın kestiği saçı kubbe ile tamamlama: yapay duruyordu (gri takke); onun yerine kenar siyaha erir
 
 
 def sac_tamamla(maske, fy, fh, pad):
@@ -106,7 +106,9 @@ def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
     w, h = im.size
     rgb = np.asarray(im.crop((3, 3, w - 3, h - 3)))
     fx, fy, fw, fh = P.YUZ.get(ad) or P.yuz_bul(rgb)
-    maske = P.ayir(rgb, sac_kurtar=ad in SAC_KURTAR)
+    alfa = P.alfa(rgb)                              # yumuşak maske (saç telleri; pymatting)
+    rgb = P.on_plan(rgb, alfa)                       # arka plan rengi saçtan arındırılır (hale olmasın)
+    maske = alfa > 0.5
     H_, W_ = rgb.shape[:2]
     sut = maske[:, max(0, int(fx)):int(fx + fw)]
     ust = int(np.argmax(sut.any(1))) if sut.any() else int(fy - 0.5 * fh)
@@ -120,15 +122,22 @@ def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
     x0 = cx - pw / 2
     y0, x0, ph, pw = int(round(y0)), int(round(x0)), int(round(ph)), int(round(pw))
     pad = 400
-    # fotoğraf dışı: aynalanmış doku (saç tamamlanırken kenardaki saç dokusu devam etsin); maske dışı zaten siyah
-    big = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_REFLECT_101)
-    mb = cv2.copyMakeBorder(maske.astype(np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+    # fotoğraf dışı siyah; tamamlanan saç (kapak) komşu saçtan inpaint ile dolar
+    big = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+    mb = cv2.copyMakeBorder(alfa.astype(np.float32), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
     gb = cv2.copyMakeBorder(np.ones((H_, W_), np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
-    kapak = sac_tamamla(maske, fy, fh, pad)
-    mb = mb | kapak
+    kapak = sac_tamamla(maske, fy, fh, pad) if TAMAMLA else np.zeros_like(gb)
+    mb = np.maximum(mb, kapak.astype(np.float32))
+    if kapak.any():                                 # tamamlanan saç: komşu saçtan yumuşak dolgu (aynalama çizgi yapıyordu)
+        ys, xs = np.nonzero(kapak)
+        y0k, y1k = max(0, ys.min() - 40), ys.max() + 40
+        x0k, x1k = max(0, xs.min() - 40), xs.max() + 40
+        parca = np.ascontiguousarray(big[y0k:y1k, x0k:x1k])
+        bos = ((gb[y0k:y1k, x0k:x1k] == 0) | (kapak[y0k:y1k, x0k:x1k] > 0)).astype(np.uint8)
+        big[y0k:y1k, x0k:x1k] = cv2.inpaint(parca, bos, 9, cv2.INPAINT_TELEA)
     gb = gb | kapak
     sl = (slice(y0 + pad, y0 + pad + ph), slice(x0 + pad, x0 + pad + pw))
-    return np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]) > 0, np.ascontiguousarray(gb[sl])
+    return np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]), np.ascontiguousarray(gb[sl])
 
 
 def kalinlik(ad):
@@ -136,7 +145,8 @@ def kalinlik(ad):
     rgb, mask, foto = kirp(ad)
     iw, ih = int(round((EN - 2 * CERCEVE) / PX)), int(round((BOY - 2 * CERCEVE) / PX))
     rgb = cv2.resize(rgb, (iw, ih), interpolation=cv2.INTER_CUBIC)
-    mask = cv2.resize(mask.astype(np.uint8), (iw, ih), interpolation=cv2.INTER_LINEAR) > 0
+    mask = cv2.resize(mask, (iw, ih), interpolation=cv2.INTER_LINEAR)              # alfa 0..1
+    mask = np.clip((mask - 0.12) / 0.76, 0, 1)                # zayıf alfa (arka plandan kalan buğu) atılır
     foto = cv2.resize(foto, (iw, ih), interpolation=cv2.INTER_NEAREST)
     # fotoğrafın bittiği kenar (ör. başın tepesi fotoğraftan taşıyorsa) 3 mm'de siyaha erir: kesik çizgi olmasın
     uzak = cv2.distanceTransform(foto, cv2.DIST_L2, 5) * PX

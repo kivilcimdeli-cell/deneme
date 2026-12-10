@@ -88,6 +88,37 @@ def yuz_bul(rgb):
     return None if len(yuzler) == 0 else tuple(max(yuzler, key=lambda r: r[2] * r[3]))
 
 
+def alfa(rgb):
+    """Kişinin yumuşak maskesi (0..1): GrabCut kaba maskesinden üçlü harita (kesin kişi / bilinmeyen şerit / kesin
+    arka plan) ve kapalı biçimli alfa matlama (pymatting). Saç tellerinin arka plandan ayrılması için; bilinmeyen şerit
+    üst yarıda (saç) geniş, altta dar."""
+    from pymatting import estimate_alpha_cf
+    h, w = rgb.shape[:2]
+    m = ayir(rgb).astype(np.uint8)
+    k = max(3, int(min(h, w) * 0.035))
+    cekirdek = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1)))
+    gen = np.zeros_like(m)
+    ust_k = max(5, int(min(h, w) * 0.12))                       # saç bölgesinde geniş şerit
+    alt_k = max(3, int(min(h, w) * 0.04))
+    gen_ust = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * ust_k + 1, 2 * ust_k + 1)))
+    gen_alt = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * alt_k + 1, 2 * alt_k + 1)))
+    yy = np.arange(h)[:, None]
+    gen = np.where(yy < h * 0.6, gen_ust, gen_alt)
+    tri = np.full((h, w), 0.5)
+    tri[gen == 0] = 0.0
+    tri[cekirdek > 0] = 1.0
+    a = estimate_alpha_cf(rgb.astype(np.float64) / 255, tri)
+    return np.clip(a, 0, 1)
+
+
+def on_plan(rgb, a):
+    """Kişinin arka plandan arındırılmış rengi (pymatting): saç tellerine sızan arka plan rengi (ör. beyaz fon) hale
+    gibi görünmesin."""
+    from pymatting import estimate_foreground_ml
+    F = estimate_foreground_ml(rgb.astype(np.float64) / 255, a)
+    return np.clip(F * 255, 0, 255).astype(np.uint8)
+
+
 def tonla(rgb, mask, yuz=None, oranlar=(0.16, 0.42, 0.84)):
     """Stencil: parlaklık (CLAHE ile) len(oranlar)+1 ton (0 en koyu). Eşikler yüz bölgesinin yüzdeliklerinden (yüz
     okunur kalsın: gözler, kaşlar, bıyık koyu; cilt orta; ışık alan yerler açık)."""
