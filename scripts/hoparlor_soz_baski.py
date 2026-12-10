@@ -84,7 +84,8 @@ def _alan(q):
 
 YAZI_RENK = A.WHITE   # harfler (kullanıcı: "yazılar siyah beyaz kalacak")
 KIRMIZI = (193, 46, 31)   # Bambu PLA Basic Red: portre çerçevesi (kullanıcı: "beyazın üstüne kırmızı detaylar")
-PORTRE_CIZGI = KIRMIZI   # kullanıcı: "siyah yerine kırmızı kullan" (portrelerde; yazılar siyah-beyaz)
+PORTRE_CIZGI = (24, 24, 27)   # portre çizgileri siyah
+GOLGE_MM = (1.0, 1.0)    # kullanıcı: "siyahların üzerinden kırmızıyı gölge gibi geç": siyahın sağ-altına kaymış kırmızı gölge (mm), None = yok
 CERCEVE_KIRMIZI = False  # kullanıcı kırmızıyı istemedi: portreler kendi 3MF'indeki gibi siyah-beyaz
 KAPAK_D = 160.0     # kapak çapı (mm)
 KENAR = 4.0         # yazı ve portre mavi halkadan en az bu kadar içeride
@@ -239,7 +240,14 @@ def _kullanici_kareleri(S):
     # siyah parça (id 1): tam boy çerçeve + 0,6 mm çizgiler; beyaz parça (id 2) zemin
     rgba = np.zeros((N[1], N[0], 4), np.uint8)
     rgba[ust[1] > 0] = (246, 246, 242, 255)
-    rgba[ust[0] > 0] = (*PORTRE_CIZGI, 255)
+    siyah = ust[0] > 0
+    if GOLGE_MM:                                             # kırmızı gölge: siyahın kaydırılmış kopyası, yalnız beyaz üstünde
+        dx, dy = int(round(GOLGE_MM[0] * Q)), int(round(GOLGE_MM[1] * Q))
+        g = np.zeros_like(siyah)
+        cizgi = siyah & (ust[0] < 0.8 * ust[0].max())          # çerçeve (tam boy) gölge vermez
+        g[dy:, dx:] = cizgi[:-dy or None, :-dx or None]
+        rgba[g & (ust[1] > 0) & ~siyah] = (*KIRMIZI, 255)
+    rgba[siyah] = (*PORTRE_CIZGI, 255)
     if CERCEVE_KIRMIZI:
         rgba[ust[0] > 0.8 * ust[0].max()] = (*KIRMIZI, 255)   # tam boy siyah = çerçeve
     im = Image.fromarray(rgba)
