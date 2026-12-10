@@ -33,7 +33,8 @@ YAZILAR = [("Bergen", ["Sen Affetsen", "Ben Affetmem"]),
            ("Müslüm Gürses", ["Hatırası Olan", "Müzikleri Çalmıyoruz"]),
            ("Azer Bülbül", ["Duygularım Darmadağın", "Anlayamazsın"]),
            ("Yıldız Tilbe", ["Geceyi Güneş Siler"])]
-UZUN = 150.0                      # parçanın boyu (mm; kullanıcı: "15 cm"), taban dahil
+UZUN = 150.0                      # parçanın en çok boyu (mm; kullanıcı: "15 cm"), taban dahil
+CAP_EN = 14.0                     # harf yüksekliği sınırı: kısa satırlar dev olmasın (kullanıcı: "küçült biraz")
 TABAN_H, HARF_H = 1.2, 1.0        # siyah taban, beyaz harf kalınlığı
 TASMA = 1.6                       # tabanın harf çevresinden taşması
 SATIR = 1.18                      # satır aralığı (büyük harf yüksekliğinin katı)
@@ -45,25 +46,34 @@ def yazi(satirlar):
     """Döner: (harfler CrossSection, taban CrossSection, büyük harf yüksekliği). Merkez (0, 0)."""
     gen = UZUN - 2 * TASMA - 0.6                                   # harflerin eni: taban dahil 150 mm
     cap = min(FONT.fit_cap(s, 40.0, gen) for s in satirlar)
+    cap = min(cap, CAP_EN)
     harfler = [FONT.text(s, cap, 0.0, -i * cap * SATIR * 1.45) for i, s in enumerate(satirlar)]
     h = A.union(*harfler)
     b = h.bounds()
     h = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2))
-    # taban: harflerin dış hattı, aralar kapanır (tek parça); r büyüdükçe kelime/satır arası kapanır
+    # taban: harflerin dış hattı, aralar kapanır (tek parça); r büyüdükçe kelime/satır arası kapanır. İç delikler
+    # (o, a gibi harflerin içi) ve kelime aralarında dar boğazla kapanan cepler (önizlemede nokta gibi görünüyordu)
+    # doldurulur: yalnız dış konturlar kalır.
     for r in (3.0, 4.5, 6.0, 8.0):
-        t = h.offset(TASMA + r, m3.JoinType.Round).offset(-r, m3.JoinType.Round)
+        t = _doldur(h.offset(TASMA + r, m3.JoinType.Round).offset(-r, m3.JoinType.Round))
         if len(t.decompose()) == 1:
             break
-    t = A.polygon_fill(t) if hasattr(A, "polygon_fill") else t
-    # tabandaki iç delikleri (o, a gibi harflerin içi) doldur: dış konturlar yeter
-    dis = [p for p in t.decompose()]
-    t = m3.CrossSection.batch_boolean([m3.CrossSection([max(d.to_polygons(), key=lambda q: abs(_alan(q)))])
-                                       for d in dis], m3.OpType.Add)
     b = t.bounds()
-    k = UZUN / (b[2] - b[0])                                   # parça tam 150 mm (harf genişlikleri yaklaşık)
+    k = min(1.0, UZUN / (b[2] - b[0])) if cap >= CAP_EN else UZUN / (b[2] - b[0])   # 150 mm'yi geçmez
     tb = t.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
     hb = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
     return hb, tb, cap * k
+
+
+def _dis(t):
+    """Yalnız dış konturlar (delik yok); sıfır alanlı kırıntılar atılır."""
+    return m3.CrossSection([q for q in t.to_polygons() if _alan(q) > 1.0])
+
+
+def _doldur(t, e=0.6):
+    """İç delikleri ve dar boğazlı cepleri kapatır; hiçbir yerden malzeme eksiltmez."""
+    d = _dis(_dis(t.offset(e, m3.JoinType.Round)).offset(-e, m3.JoinType.Round))
+    return _dis(t + d)
 
 
 def _alan(q):
