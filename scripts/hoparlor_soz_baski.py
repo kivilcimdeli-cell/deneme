@@ -82,10 +82,32 @@ def _alan(q):
     return 0.5 * np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
 
 
+KAPAK_D = 160.0     # kapak çapı (mm)
+KENAR = 4.0         # yazı ve portre mavi halkadan en az bu kadar içeride
+PORTRE_MM = 70.0    # kapakta portre boyu (mm); kullanıcının 3MF'i 55 mm, baskıda %127 ölçeklenir
+ARA = 4.0           # portre ile yazı arası (mm)
+
+
+def sigdir(taban):
+    """Yazı tabanı ölçeği (≤1): portre (üstte) + yazı (altta) kapakta ortalıyken her nokta halkanın içinde kalsın."""
+    pts = np.vstack([np.asarray(q) for q in taban.to_polygons()])
+    y0, y1 = pts[:, 1].min(), pts[:, 1].max()
+    R = KAPAK_D / 2 - KENAR
+    for f in np.arange(1.0, 0.5, -0.005):
+        ust = -(PORTRE_MM + ARA + (y1 - y0) * f) / 2              # grubun üstü (merkeze göre, aşağı +)
+        yy = ust + PORTRE_MM + ARA + (y1 - pts[:, 1]) * f
+        if np.hypot(pts[:, 0] * f, yy).max() <= R:
+            return float(f)
+    return 0.5
+
+
 class Parca:
     def __init__(self, ad, satirlar):
         self.ad, self.satirlar = ad, satirlar
         self.harf, self.taban, self.cap = yazi(satirlar)
+        f = sigdir(self.taban)                     # portreyle birlikte kapağın içine sığsın
+        if f < 1:
+            self.harf, self.taban, self.cap = self.harf.scale((f, f)), self.taban.scale((f, f)), self.cap * f
 
     def katilar(self):
         siyah = self.taban.extrude(TABAN_H)
@@ -246,11 +268,7 @@ def portre_resmi(ad, S, boy=60.0):
     return im.resize((int(im.width * k), int(im.height * k)), Image.NEAREST)
 
 
-PORTRE_MM = 70.0    # kapak görselinde portre boyu (mm); kullanıcının 3MF'i 55 mm, baskıda %127 ölçeklenir
-ARA = 4.0           # portre ile yazı arası (mm)
-
-
-def kapakta(parcalar, path, D=160.0, S=5):
+def kapakta(parcalar, path, D=KAPAK_D, S=5):
     """Her yazı kapak üstünde (kapak görünüm içindir, basılmaz): siyah petek kapak, mavi LED, portre yeri."""
     import math
     out = []
