@@ -226,7 +226,8 @@ def portre_resmi(ad, S, boy=60.0):
     """Portre parçasının üstten görünüşü (RGBA, S piksel/mm). Kullanıcının 4'lü portre 3MF'i varsa ondan."""
     k = _kullanici_kareleri(S)
     if k and ad in k:
-        return k[ad]
+        im = k[ad]
+        return im.resize((round(boy * S), round(boy * S * im.height / im.width)), Image.LANCZOS)
     import cv2
     import hoparlor_portre as P
     anahtar = {isim: a for a, isim in P.PORTRELER}.get(ad)
@@ -243,6 +244,10 @@ def portre_resmi(ad, S, boy=60.0):
         rgba[lbl == i] = (*P.PALET[cc], 255)
     im = Image.fromarray(rgba)
     return im.resize((int(im.width * k), int(im.height * k)), Image.NEAREST)
+
+
+PORTRE_MM = 70.0    # kapak görselinde portre boyu (mm); kullanıcının 3MF'i 55 mm, baskıda %127 ölçeklenir
+ARA = 4.0           # portre ile yazı arası (mm)
 
 
 def kapakta(parcalar, path, D=160.0, S=5):
@@ -265,14 +270,18 @@ def kapakta(parcalar, path, D=160.0, S=5):
                     d.polygon([(x0 + hx * 0.78 * math.cos(math.radians(60 * k + 30)),
                                 y0 + hx * 0.78 * math.sin(math.radians(60 * k + 30))) for k in range(6)],
                               fill=(52, 40, 32))
-        pr = portre_resmi(p.ad, S)
-        if pr is not None:                                   # portre: siyah taban ve 4 ton, gölgeli
-            px, py = int(c - pr.width / 2), int(c - R + 10 * S)
+        pr = portre_resmi(p.ad, S, PORTRE_MM)
+        _, y0, _, y1 = p.taban.bounds()
+        yh = y1 - y0                                         # yazı tabanının yüksekliği (mm)
+        ph = pr.height / S if pr is not None else 0
+        ust = c - (ph + ARA * (pr is not None) + yh) * S / 2   # portre + yazı birlikte kapakta ortalı
+        if pr is not None:                                   # portre gölgeli
+            px, py = int(c - pr.width / 2), int(ust)
             sh = pr.split()[3].filter(ImageFilter.GaussianBlur(6)).point(lambda q: q * 0.6)
             im.paste((0, 0, 0), (px + 4, py + 6), sh)
             im.paste(pr, (px, py), pr)
         # yazı: taban (siyah) ve harfler (beyaz) gerçek ölçüyle, gölgeli
-        oy = c + R * (0.22 if len(p.satirlar) == 1 else 0.26)
+        oy = ust + (ph + ARA * (pr is not None)) * S + y1 * S
 
         def ciz(cs, renk, kay=(0, 0)):
             m = Image.new("L", im.size, 0)
