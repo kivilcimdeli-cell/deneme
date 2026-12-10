@@ -170,6 +170,26 @@ def onizleme(t, path):
     cv.save(path)
 
 
+def portre_resmi(ad, S, boy=60.0):
+    """Portre parçasının üstten görünüşü (RGBA, S piksel/mm): siyah taban (1,2 mm taşar) ve tonlar."""
+    import cv2
+    import hoparlor_portre as P
+    anahtar = {isim: a for a, isim in P.PORTRELER}.get(ad)
+    if anahtar is None or not os.path.exists(os.path.join(P.FOTO, anahtar + ".png")):
+        return None
+    lbl, ren = P.portre(anahtar, boy)
+    k = S * P.PX_MM
+    pad = int(2 / P.PX_MM)
+    lbl = np.pad(lbl, pad, constant_values=-1)
+    taban = cv2.dilate((lbl >= 0).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    rgba = np.zeros(lbl.shape + (4,), np.uint8)
+    rgba[taban > 0] = (24, 24, 27, 255)
+    for i, cc in enumerate(ren):
+        rgba[lbl == i] = (*P.PALET[cc], 255)
+    im = Image.fromarray(rgba)
+    return im.resize((int(im.width * k), int(im.height * k)), Image.NEAREST)
+
+
 def kapakta(parcalar, path, D=160.0, S=5):
     """Her yazı kapak üstünde (kapak görünüm içindir, basılmaz): siyah petek kapak, mavi LED, portre yeri."""
     import math
@@ -190,10 +210,12 @@ def kapakta(parcalar, path, D=160.0, S=5):
                     d.polygon([(x0 + hx * 0.78 * math.cos(math.radians(60 * k + 30)),
                                 y0 + hx * 0.78 * math.sin(math.radians(60 * k + 30))) for k in range(6)],
                               fill=(52, 40, 32))
-        pw, ph = 52 * S, 58 * S
-        px, py = c - pw / 2, c - R + 14 * S
-        d.rounded_rectangle([px, py, px + pw, py + ph], 6 * S, fill=(236, 234, 228))
-        d.text((px + 12, py + ph - 40), f"{p.ad} (fotoğraf bekleniyor)", font=K.fnt(22), fill=(110, 110, 110))
+        pr = portre_resmi(p.ad, S)
+        if pr is not None:                                   # portre: siyah taban ve 4 ton, gölgeli
+            px, py = int(c - pr.width / 2), int(c - R + 10 * S)
+            sh = pr.split()[3].filter(ImageFilter.GaussianBlur(6)).point(lambda q: q * 0.6)
+            im.paste((0, 0, 0), (px + 4, py + 6), sh)
+            im.paste(pr, (px, py), pr)
         # yazı: taban (siyah) ve harfler (beyaz) gerçek ölçüyle, gölgeli
         oy = c + R * (0.22 if len(p.satirlar) == 1 else 0.26)
 
