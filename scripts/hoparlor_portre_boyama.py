@@ -39,6 +39,62 @@ SIYAH, BEYAZ = np.array([22, 22, 24.0]), np.array([246, 246, 240.0])
 # saçın tepesi (ekran görüntüsünde y, kenar kırpılmadan önce): arka plan ayırma kıvırcık saçın üstünü kaçırıyor
 SAC_UST = {"2_muslum_gurses": 16}
 TAMAMLA = False   # fotoğrafın kestiği saçı kubbe ile tamamlama: yapay duruyordu (gri takke); onun yerine kenar siyaha erir
+BAS_TAMAMLA = {"3_azer_bulbul"}   # kullanıcı: "Azer Bülbül'ün saç kısmını, kafasını sen tamamla" (fotoğraf tepeden kesik)
+
+
+def bas_tepesi(rgb, maske, fh, big, mb, gb, pad):
+    """Fotoğrafın üstten kestiği başa tepe çizer (yerinde değiştirir: big, mb, gb; pad'li koordinat). Kesik hat:
+    üstten ilk satır, maskenin en uzun parçası yüz yüksekliğinin %30'undan geniş. Üstüne o genişlikte yarım elips
+    (derinlik genişliğin %30'u). Doku: kesik hattın hemen altındaki saç şeridi (yüzün %18'i), satır satır kubbenin
+    genişliğine sıkıştırılıp yukarı uzatılır (aynalama yok); tepeye doğru %25 koyulaşır; kenarı yumuşak."""
+    H, W = maske.shape
+    r0 = None
+    for y in range(0, int(0.12 * H)):
+        v = np.r_[maske[y].astype(np.int8), 0]
+        d = np.diff(np.r_[0, v])
+        bas, son = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+        if len(bas):
+            i = int(np.argmax(son - bas))
+            if son[i] - bas[i] >= 0.3 * fh:
+                r0, a0, a1 = y, int(bas[i]), int(son[i])
+                break
+    if r0 is None:
+        return
+    # genişlik ve orta: kesik hattın biraz altındaki gerçek baş genişliği (hat üstte daralıyor, topuz gibi duruyordu)
+    rr = min(H - 1, r0 + int(0.15 * fh))
+    v = np.r_[maske[rr].astype(np.int8), 0]
+    d = np.diff(np.r_[0, v])
+    bas, son = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+    i = int(np.argmax(son - bas))
+    a0, a1 = int(bas[i] + 0.04 * (son[i] - bas[i])), int(son[i] - 0.04 * (son[i] - bas[i]))
+    L = a1 - a0
+    derin = 0.22 * L
+    hb = max(6, int(0.18 * fh))
+    serit = rgb[r0:r0 + hb, a0:a1].astype(np.float32)
+    orta = (a0 + a1) / 2
+    kap = np.zeros(mb.shape, np.float32)
+    ust = int(np.floor(r0 - derin))
+    for y in range(ust, r0 + 1):
+        dd = (r0 - y) / derin                               # 0 kesik hat, 1 tepe
+        if dd > 1:
+            continue
+        yari = (L / 2) * math.sqrt(max(0.0, 1 - dd * dd))
+        wy = int(round(2 * yari))
+        if wy < 2:
+            continue
+        satir = serit[min(hb - 1, int(dd * (hb - 1)))]
+        satir = cv2.resize(satir[None], (wy, 1), interpolation=cv2.INTER_AREA)[0] * (1 - 0.25 * dd)
+        x0 = int(round(orta - wy / 2))
+        big[y + pad, x0 + pad:x0 + pad + wy] = np.clip(satir, 0, 255).astype(np.uint8)
+        kap[y + pad, x0 + pad:x0 + pad + wy] = 1.0
+    # kesik hattın altında birkaç satır geçiş (dikiş görünmesin) ve yumuşak kenar
+    y0, y1 = ust + pad - 3, r0 + pad + 4
+    x0b, x1b = a0 + pad - 6, a1 + pad + 6
+    parca = big[y0:y1, x0b:x1b].astype(np.float32)
+    big[y0:y1, x0b:x1b] = cv2.GaussianBlur(parca, (0, 0), 0.8).astype(np.uint8)
+    kap = cv2.GaussianBlur(kap, (0, 0), 1.2)
+    mb[:] = np.maximum(mb, kap)
+    gb[:] = np.maximum(gb, (kap > 0.05).astype(np.uint8))
 
 
 def sac_tamamla(maske, fy, fh, pad):
@@ -136,6 +192,8 @@ def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
         bos = ((gb[y0k:y1k, x0k:x1k] == 0) | (kapak[y0k:y1k, x0k:x1k] > 0)).astype(np.uint8)
         big[y0k:y1k, x0k:x1k] = cv2.inpaint(parca, bos, 9, cv2.INPAINT_TELEA)
     gb = gb | kapak
+    if ad in BAS_TAMAMLA:
+        bas_tepesi(rgb, maske, fh, big, mb, gb, pad)
     sl = (slice(y0 + pad, y0 + pad + ph), slice(x0 + pad, x0 + pad + pw))
     return np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]), np.ascontiguousarray(gb[sl])
 
@@ -392,3 +450,45 @@ def cizim_onizleme(path, esikler=(0.42,)):
     for i, im in enumerate(ims):
         out.paste(im, ((i % n) * 370, (i // n) * 460))
     out.save(path)
+
+
+def murekkep(ad, px=0.1, cizgi=0.55, koyu_oran=0.14, xdog_s=0.55, xdog_e=0.018):
+    """Basit çizim, beyaz kart üstüne siyah mürekkep: kişinin dış hattı (alfa sınırı, cizgi mm), yüz hatları (XDoG,
+    kenar koruyan yumuşatmadan sonra) ve en koyu bölgeler (saç gölgesi, göz bebeği, bıyık: koyu_oran) siyah; gerisi
+    beyaz. En ince çizgi cizgi mm; 0,4 mm²'den küçük kırıntı yok. Döner: bool BEYAZ haritası (çerçeve dahil)."""
+    from scipy import ndimage as ndi
+    rgb, mask, foto = kirp(ad)
+    iw, ih = int(round((EN - 2 * CERCEVE) / px)), int(round((BOY - 2 * CERCEVE) / px))
+    rgb = cv2.resize(rgb, (iw, ih), interpolation=cv2.INTER_CUBIC)
+    a = cv2.resize(mask, (iw, ih), interpolation=cv2.INTER_LINEAR)
+    g = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[:, :, 0]
+    for _ in range(4):
+        g = cv2.bilateralFilter(g, 9, 25, 7)
+    g = g.astype(np.float32) / 255
+    ic = a > 0.5
+    # XDoG çizgileri
+    s1 = xdog_s / px
+    d = cv2.GaussianBlur(g, (0, 0), s1) - 0.985 * cv2.GaussianBlur(g, (0, 0), s1 * 1.6)
+    hat = (d < -xdog_e) & ic
+    koyu = (cv2.GaussianBlur(g, (0, 0), 0.4 / px) < np.percentile(g[ic], 100 * koyu_oran)) & ic
+    # dış hat
+    sinir = ic.astype(np.uint8)
+    r = max(1, int(round(cizgi / 2 / px)))
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    dis = cv2.morphologyEx(sinir, cv2.MORPH_GRADIENT, k) > 0
+    siyah = hat | koyu | dis | ~ic                       # kişi dışı da siyah (kart değil, siluet beyaz kalır)
+    # temizlik: çok ince çizgi kalmasın (en az cizgi mm), kırıntılar
+    s = cv2.morphologyEx(siyah.astype(np.uint8), cv2.MORPH_CLOSE, k)
+    for deger in (1, 0):
+        lab, n = ndi.label(s == deger)
+        if n:
+            boy = ndi.sum(np.ones_like(lab), lab, range(1, n + 1)) * px * px
+            for i in np.nonzero(boy < 0.4)[0]:
+                s[lab == i + 1] = 1 - deger
+    beyaz = cv2.GaussianBlur((s == 0).astype(np.float32), (0, 0), 0.2 / px) > 0.5
+    beyaz = cv2.morphologyEx(beyaz.astype(np.uint8), cv2.MORPH_OPEN, k) > 0   # beyaz da en az cizgi mm
+    W, H = int(round(EN / px)), int(round(BOY / px))
+    out = np.ones((H, W), bool)
+    c = int(round(CERCEVE / px))
+    out[c:c + ih, c:c + iw] = beyaz[:H - 2 * c, :W - 2 * c]
+    return out
