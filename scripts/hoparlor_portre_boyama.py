@@ -39,7 +39,7 @@ SIYAH, BEYAZ = np.array([22, 22, 24.0]), np.array([246, 246, 240.0])
 # saçın tepesi (ekran görüntüsünde y, kenar kırpılmadan önce): arka plan ayırma kıvırcık saçın üstünü kaçırıyor
 SAC_UST = {"2_muslum_gurses": 16}
 TAMAMLA = False   # fotoğrafın kestiği saçı kubbe ile tamamlama: yapay duruyordu (gri takke); onun yerine kenar siyaha erir
-BAS_TAMAMLA = {"3_azer_bulbul"}   # kullanıcı: "Azer Bülbül'ün saç kısmını, kafasını sen tamamla" (fotoğraf tepeden kesik)
+BAS_TAMAMLA = set()   # eski Azer Bülbül fotoğrafı tepeden kesikti (tamamlanıyordu); yeni fotoğrafta baş tam
 
 
 def bas_tepesi(rgb, maske, fh, big, mb, gb, pad):
@@ -153,7 +153,7 @@ def sac_tamamla(maske, fy, fh, pad):
     return out
 
 
-def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
+def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE, yuz_don=False):
     """Fotoğraftan plaka oranında baş-omuz kadrajı. Başın üstünde pay bırakılır (kullanıcı: "kafa ve saçlar kesik
     görünüyor"): kişinin maskesindeki en üst nokta yüz yüksekliğinin %12'si kadar aşağıda kalır; kadraj fotoğrafın
     dışına taşarsa (üst ve yanlar) orası siyah arka plandır. Alt kenar fotoğrafın içinde kalır (büst gibi kesilir).
@@ -195,6 +195,9 @@ def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
     if ad in BAS_TAMAMLA:
         bas_tepesi(rgb, maske, fh, big, mb, gb, pad)
     sl = (slice(y0 + pad, y0 + pad + ph), slice(x0 + pad, x0 + pad + pw))
+    if yuz_don:                                     # yüz kutusu kırpılmış görüntüde
+        return (np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]), np.ascontiguousarray(gb[sl]),
+                (fx - x0, fy - y0, fw, fh))
     return np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]), np.ascontiguousarray(gb[sl])
 
 
