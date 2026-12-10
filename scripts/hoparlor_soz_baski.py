@@ -21,7 +21,7 @@ import zipfile
 
 import manifold3d as m3
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anahtarlik as A  # noqa: E402
@@ -275,6 +275,34 @@ def portre_resmi(ad, S, boy=60.0):
     return im.resize((int(im.width * k), int(im.height * k)), Image.NEAREST)
 
 
+KIRMIZI_DETAY = True     # kapakta kırmızı süsler: iç halka, portre yanında notalar, yazı altında kalp
+
+
+def kalp(cx, cy, boy):
+    """Kalp çokgeni (piksel), boy = yükseklik."""
+    import math
+    k = boy / 17.0
+    return [(cx + 16 * math.sin(t) ** 3 * k,
+             cy - (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) * k - 1.5 * k)
+            for t in np.linspace(0, 2 * np.pi, 80)]
+
+
+def kirmizi_detay(im, c, R, S, ust, ph, yh):
+    """Kırmızı süsler (ayrı yapıştırılan kırmızı parçalar): iç halka, portrenin iki yanında nota, yazının altında kalp."""
+    r1 = R - 1.0 * S                                         # iç halka: mavi LED'in hemen içi, 2 mm
+    nota = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(22 * S))
+    py = ust + ph * S / 2                                    # portrenin ortası
+    alt = ust + (ph + ARA + yh) * S                          # grubun altı
+    m = Image.new("L", im.size, 0)
+    d = ImageDraw.Draw(m)
+    d.ellipse([c - r1, c - r1, c + r1, c + r1], outline=255, width=int(2 * S))
+    for x, ch in ((c - (PORTRE_MM / 2 + 14) * S, "\u266b"), (c + (PORTRE_MM / 2 + 14) * S, "\u266a")):
+        d.text((x, py), ch, font=nota, fill=255, anchor="mm")
+    d.polygon(kalp(c, alt + (R - 3 * S - (alt - c)) * 0.45, 9 * S), fill=255)
+    im.paste((0, 0, 0), (3, 5), m.filter(ImageFilter.GaussianBlur(5)).point(lambda q: q * 0.5))
+    im.paste(KIRMIZI, (0, 0), m)
+
+
 def kapakta(parcalar, path, D=KAPAK_D, S=5):
     """Her yazı kapak üstünde (kapak görünüm içindir, basılmaz): siyah petek kapak, mavi LED, portre yeri."""
     import math
@@ -305,6 +333,8 @@ def kapakta(parcalar, path, D=KAPAK_D, S=5):
             sh = pr.split()[3].filter(ImageFilter.GaussianBlur(6)).point(lambda q: q * 0.6)
             im.paste((0, 0, 0), (px + 4, py + 6), sh)
             im.paste(pr, (px, py), pr)
+        if KIRMIZI_DETAY:
+            kirmizi_detay(im, c, R, S, ust, ph, yh)
         # yazı: taban (siyah) ve harfler (beyaz) gerçek ölçüyle, gölgeli
         oy = ust + (ph + ARA * (pr is not None)) * S + y1 * S
 
