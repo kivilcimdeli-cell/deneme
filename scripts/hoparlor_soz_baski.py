@@ -15,6 +15,7 @@ Portreler (silüetler) ayrı: kullanıcının göndereceği fotoğraflardan çiz
 Kullanım: python3 scripts/hoparlor_soz_baski.py [--onizleme]    (--onizleme: 3MF yazmadan yalnız görseller)
 """
 import os
+import re
 import sys
 import zipfile
 
@@ -170,8 +171,62 @@ def onizleme(t, path):
     cv.save(path)
 
 
+KULLANICI_3MF = os.path.join(os.path.dirname(__file__), "..", "hoparlor_kapagi", "sarki_sozleri", "foto",
+                             "portreler_4lu.3mf")
+# kullanıcının 3MF'inde (2×2) hangi karede kim var: (sütun, satır), üstten bakış
+KARE = {"Bergen": (0, 0), "Azer Bülbül": (1, 0), "Yıldız Tilbe": (0, 1), "Müslüm Gürses": (1, 1)}
+_KARELER = {}
+
+
+def _kullanici_kareleri(S):
+    """Kullanıcının 4'lü portre 3MF'i: siyah ve beyaz parçanın üstten görünüşü, 4 kareye bölünmüş (RGBA, S px/mm)."""
+    if S in _KARELER:
+        return _KARELER[S]
+    import zipfile
+    if not os.path.exists(KULLANICI_3MF):
+        return None
+    with zipfile.ZipFile(KULLANICI_3MF) as z:
+        veri = z.read("3D/Objects/object_1.model")
+    V_ = re.compile(rb'<vertex x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"')
+    T_ = re.compile(rb'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"')
+    bas = [(m.start(), int(m.group(1))) for m in re.finditer(rb'<object id="(\d+)"', veri)] + [(len(veri), None)]
+    Q = 10                                                   # işleme çözünürlüğü (px/mm)
+    parcalar = []
+    for (s0, _), (s1, _) in sorted(zip(bas[:-1], bas[1:]), key=lambda q: q[0][1]):   # id sırası: 1 siyah, 2 beyaz
+        V = np.array(V_.findall(veri[s0:s1]), float)
+        F = np.array(T_.findall(veri[s0:s1]), int)
+        if len(V) and len(F):
+            parcalar.append((V, F))
+    allv = np.vstack([V for V, _ in parcalar])
+    x0, y0 = allv[:, 0].min(), allv[:, 1].min()
+    w, h = allv[:, 0].max() - x0, allv[:, 1].max() - y0
+    N = (int(w * Q) + 2, int(h * Q) + 2)
+    maske = []
+    for V, F in parcalar:                                    # her parçanın kapladığı alan (üstten)
+        m = Image.new("L", N, 0)
+        d = ImageDraw.Draw(m)
+        for t in V[F]:
+            d.polygon([((p[0] - x0) * Q, (y0 + h - p[1]) * Q) for p in t], fill=255)
+        maske.append((np.asarray(m) > 0, V[:, 2].max() - V[:, 2].min()))
+    # siyah parça çerçeve + çizgiler (renk sırası: ilk parça siyah), ikincisi beyaz
+    rgba = np.zeros((N[1], N[0], 4), np.uint8)
+    rgba[maske[1][0]] = (246, 246, 242, 255)
+    rgba[maske[0][0]] = (24, 24, 27, 255)
+    im = Image.fromarray(rgba)
+    k = {}
+    for ad, (i, j) in KARE.items():
+        kare = im.crop((int(i * N[0] / 2), int(j * N[1] / 2), int((i + 1) * N[0] / 2), int((j + 1) * N[1] / 2)))
+        kare = kare.crop(kare.getbbox())
+        k[ad] = kare.resize((round(kare.width * S / Q), round(kare.height * S / Q)), Image.LANCZOS)
+    _KARELER[S] = k
+    return k
+
+
 def portre_resmi(ad, S, boy=60.0):
-    """Portre parçasının üstten görünüşü (RGBA, S piksel/mm): siyah taban (1,2 mm taşar) ve tonlar."""
+    """Portre parçasının üstten görünüşü (RGBA, S piksel/mm). Kullanıcının 4'lü portre 3MF'i varsa ondan."""
+    k = _kullanici_kareleri(S)
+    if k and ad in k:
+        return k[ad]
     import cv2
     import hoparlor_portre as P
     anahtar = {isim: a for a, isim in P.PORTRELER}.get(ad)
