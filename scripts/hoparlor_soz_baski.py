@@ -1,0 +1,229 @@
+"""Hoparlör (midrange) kapaklarının ÜSTÜNE yapıştırılacak şarkı sözü yazıları: baskıya hazır Bambu Lab X2D 3MF.
+
+Kullanıcı: kapak yapılmayacak, yalnız üstüne yapışacak parçalar; yazılar el yazısı gibi, düz satır (kavis yok), en uzun
+satır 15 cm. Yazı tipi Kaushan Script (OFL; önizlemede beğenildi).
+
+Parça: beyaz harfler (üstte 1,0 mm, 5 katman) ve altında yazının hattını izleyen siyah taban (1,2 mm). Taban harflerin
+çevresinden 1,6 mm taşar ve kelimeler, satırlar arasını kapatır: her yazı TEK PARÇA, arkası düz (yapıştırmaya uygun).
+Siyah kapak üstünde taban görünmez, beyaz harfler kabarık durur. Yüzü yukarı, destek yok.
+Nozullar: siyah ana nozul, beyaz yardımcı nozul (katman başı temizleme yok); prime kulesi nesnelerin arkasında.
+
+Portreler (silüetler) ayrı: kullanıcının göndereceği fotoğraflardan çizilecek.
+
+Çıktı : hoparlor_kapagi/sarki_sozleri/yazilar_x2d.3mf, yazilar_onizleme.png (tabla ve perspektif),
+        yazilar_kapakta.jpg (kapak üstünde nasıl duracağı)
+Kullanım: python3 scripts/hoparlor_soz_baski.py [--onizleme]    (--onizleme: 3MF yazmadan yalnız görseller)
+"""
+import os
+import sys
+import zipfile
+
+import manifold3d as m3
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import anahtarlik as A  # noqa: E402
+import anahtarlik_konsept as K  # noqa: E402
+from anahtarlik_kurumsal_kucuk import TOWER_MARGIN, X_AUX, tower_size  # noqa: E402
+from cift_tarafli_isimlik import render, rotation  # noqa: E402
+
+OUT = os.path.join(A.ROOT, "hoparlor_kapagi", "sarki_sozleri")
+YAZILAR = [("Bergen", ["Sen Affetsen Ben Affetmem"]),
+           ("Müslüm Gürses", ["Hatırası Olan", "Müzikleri Çalmıyoruz"]),
+           ("Azer Bülbül", ["Duygularım Darmadağın", "Anlayamazsın"]),
+           ("Yıldız Tilbe", ["Geceyi Güneş Siler"])]
+UZUN = 150.0                      # parçanın boyu (mm; kullanıcı: "15 cm"), taban dahil
+TABAN_H, HARF_H = 1.2, 1.0        # siyah taban, beyaz harf kalınlığı
+TASMA = 1.6                       # tabanın harf çevresinden taşması
+SATIR = 1.18                      # satır aralığı (büyük harf yüksekliğinin katı)
+GAP = 8.0                         # nesne ile kule arası
+FONT = A.Font("KaushanScript-Regular.ttf")
+
+
+def yazi(satirlar):
+    """Döner: (harfler CrossSection, taban CrossSection, büyük harf yüksekliği). Merkez (0, 0)."""
+    gen = UZUN - 2 * TASMA - 0.6                                   # harflerin eni: taban dahil 150 mm
+    cap = min(FONT.fit_cap(s, 40.0, gen) for s in satirlar)
+    harfler = [FONT.text(s, cap, 0.0, -i * cap * SATIR * 1.45) for i, s in enumerate(satirlar)]
+    h = A.union(*harfler)
+    b = h.bounds()
+    h = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2))
+    # taban: harflerin dış hattı, aralar kapanır (tek parça); r büyüdükçe kelime/satır arası kapanır
+    for r in (3.0, 4.5, 6.0, 8.0):
+        t = h.offset(TASMA + r, m3.JoinType.Round).offset(-r, m3.JoinType.Round)
+        if len(t.decompose()) == 1:
+            break
+    t = A.polygon_fill(t) if hasattr(A, "polygon_fill") else t
+    # tabandaki iç delikleri (o, a gibi harflerin içi) doldur: dış konturlar yeter
+    dis = [p for p in t.decompose()]
+    t = m3.CrossSection.batch_boolean([m3.CrossSection([max(d.to_polygons(), key=lambda q: abs(_alan(q)))])
+                                       for d in dis], m3.OpType.Add)
+    b = t.bounds()
+    k = UZUN / (b[2] - b[0])                                   # parça tam 150 mm (harf genişlikleri yaklaşık)
+    tb = t.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
+    hb = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
+    return hb, tb, cap * k
+
+
+def _alan(q):
+    q = np.asarray(q)
+    return 0.5 * np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
+
+
+class Parca:
+    def __init__(self, ad, satirlar):
+        self.ad, self.satirlar = ad, satirlar
+        self.harf, self.taban, self.cap = yazi(satirlar)
+
+    def katilar(self):
+        siyah = self.taban.extrude(TABAN_H)
+        beyaz = self.harf.extrude(HARF_H).translate((0, 0, TABAN_H))
+        return [(siyah, A.BLACK), (beyaz, A.WHITE)]
+
+    def olcu(self):
+        b = self.taban.bounds()
+        hb = self.harf.bounds()
+        return b[2] - b[0], b[3] - b[1], hb[2] - hb[0]
+
+
+class Tabla:
+    def __init__(self, parcalar, merkez=(138.0, 120.0), ara=6.0):
+        self.key, self.title = "yazilar_x2d", "HOPARLÖR KAPAĞI YAZILARI · 4 ADET · X2D"
+        hs = [p.olcu()[1] for p in parcalar]
+        y = sum(hs) / 2 + ara * (len(parcalar) - 1) / 2
+        self.ofsetler = []
+        for h in hs:
+            self.ofsetler.append((0.0, y - h / 2))
+            y -= h + ara
+        self.parcalar = parcalar
+        renk = {}
+        for p, (dx, dy) in zip(parcalar, self.ofsetler):
+            for m, c in p.katilar():
+                renk.setdefault(c, []).append(m.translate((dx, dy, 0)))
+        ad = {A.BLACK: "siyah taban", A.WHITE: "beyaz yazı"}
+        self.parts = [(ad[c], m3.Manifold.batch_boolean(ms, m3.OpType.Add), c) for c, ms in sorted(renk.items())]
+        self.height = TABAN_H + HARF_H
+        self.tower, self.brim = tower_size(n_fil=2, prime=45.0, change_len=10.0, height=self.height)
+        b = self.kutu()
+        self.instances = [(*merkez, 0)]
+        self.tower_xy = (merkez[0] - self.tower / 2, merkez[1] + b[3] + GAP + self.brim)
+        self.nozzle_map = {A.BLACK: 1, A.WHITE: 2}
+        self.filament_profiles = {A.BLACK: A.GENERIC_PLA, A.WHITE: A.GENERIC_PLA}
+        self.object_settings = {"enable_support": "0", "ironing_type": "no ironing"}
+        self.project_overrides = {"curr_bed_type": "Textured PEI Plate",
+                                  "wipe_tower_x": [f"{self.tower_xy[0]:g}"], "wipe_tower_y": [f"{self.tower_xy[1]:g}"]}
+
+    def solids(self):
+        return self.parts
+
+    def kutu(self):
+        bb = [m.bounding_box() for _, m, _ in self.parts]
+        return (min(b[0] for b in bb), min(b[1] for b in bb), max(b[3] for b in bb), max(b[4] for b in bb))
+
+    def kontrol(self):
+        x, y, _ = self.instances[0]
+        b = self.kutu()
+        box = (b[0] + x, b[1] + y, b[2] + x, b[3] + y)
+        icerde = box[0] >= X_AUX and box[1] >= 0 and box[2] <= 256 and box[3] <= 256
+        tx, ty = self.tower_xy
+        lim = 256 - self.tower - TOWER_MARGIN - self.brim
+        kule_ok = TOWER_MARGIN <= tx <= lim and TOWER_MARGIN <= ty <= lim and tx - self.brim >= X_AUX
+        tek = all(len(p.taban.decompose()) == 1 for p in self.parcalar)
+        ok = icerde and kule_ok and tek
+        return ok, (f"nesne x {box[0]:.0f}..{box[2]:.0f}, y {box[1]:.0f}..{box[3]:.0f} (ortak alanda: {icerde}); kule "
+                    f"{self.tower:.0f} mm ({tx:.0f}, {ty:.0f}) sınırda: {kule_ok}; her yazı tek parça: {tek}")
+
+
+def onizleme(t, path):
+    W, Hh = 1600, 960
+    cv = Image.new("RGB", (W, Hh), (236, 239, 244))
+    dr = ImageDraw.Draw(cv)
+    dr.text((40, 26), t.title, font=K.fnt(34), fill=(24, 26, 30))
+    satir = [f"{p.ad}: {' / '.join(p.satirlar)} · {p.olcu()[0]:.0f} × {p.olcu()[1]:.0f} mm, harf {p.cap:.1f} mm"
+             for p in t.parcalar]
+    for i, s in enumerate(satir):
+        dr.text((40, 78 + 28 * i), s, font=K.fnt(20), fill=(80, 84, 94))
+    x, y, _ = t.instances[0]
+    tx, ty = t.tower_xy
+    kule = m3.Manifold.cube((t.tower, t.tower, t.height)).translate((tx - x, ty - y, 0))
+    tabla = m3.Manifold.cube((256, 256, 0.4)).translate((-x, -y, -0.4))
+    ps = [(*A.mesh_arrays(m), A.SHOW[c]) for _, m, c in t.parts]
+    ust = render(ps + [(*A.mesh_arrays(kule), (175, 178, 186)), (*A.mesh_arrays(tabla), (214, 217, 224))], 900,
+                 rotation(0, 0), margin=0.02, flat=0.75)
+    per = render(ps, 1000, rotation(-25, -50), margin=0.04)
+    for k, (lab, im) in enumerate((("TABLA (ÜSTTEN, 256 × 256 mm, kule gri)", ust), ("PERSPEKTİF", per))):
+        box = (40 + k * 780, 210, 40 + k * 780 + 740, 930)
+        K.panel(dr, box)
+        K.paste_center(cv, A.fit_into(im, 700, 660), (box[0], box[1] + 36, box[2], box[3]))
+        dr.text((box[0] + 22, box[1] + 14), lab, font=K.fnt(17), fill=(120, 124, 134))
+    cv.save(path)
+
+
+def kapakta(parcalar, path, D=160.0, S=5):
+    """Her yazı kapak üstünde (kapak görünüm içindir, basılmaz): siyah petek kapak, mavi LED, portre yeri."""
+    import math
+    out = []
+    for p in parcalar:
+        W = int(D * S + 80)
+        im = Image.new("RGB", (W, W), (58, 44, 34))
+        d = ImageDraw.Draw(im)
+        c, R = W / 2, D * S / 2
+        d.ellipse([c - R - 10, c - R - 10, c + R + 10, c + R + 10], fill=(70, 80, 255))
+        d.ellipse([c - R, c - R, c + R, c + R], fill=(14, 14, 16))
+        hx = 9 * S
+        for j in range(-12, 13):
+            for i in range(-12, 13):
+                x0 = c + i * hx * 1.75 + (j % 2) * hx * 0.875
+                y0 = c + j * hx * 1.52
+                if math.hypot(x0 - c, y0 - c) < R - 7 * S:
+                    d.polygon([(x0 + hx * 0.78 * math.cos(math.radians(60 * k + 30)),
+                                y0 + hx * 0.78 * math.sin(math.radians(60 * k + 30))) for k in range(6)],
+                              fill=(52, 40, 32))
+        pw, ph = 52 * S, 58 * S
+        px, py = c - pw / 2, c - R + 14 * S
+        d.rounded_rectangle([px, py, px + pw, py + ph], 6 * S, fill=(236, 234, 228))
+        d.text((px + 12, py + ph - 40), f"{p.ad} (fotoğraf bekleniyor)", font=K.fnt(22), fill=(110, 110, 110))
+        # yazı: taban (siyah) ve harfler (beyaz) gerçek ölçüyle, gölgeli
+        oy = c + R * (0.22 if len(p.satirlar) == 1 else 0.26)
+
+        def ciz(cs, renk, kay=(0, 0)):
+            m = Image.new("L", im.size, 0)
+            md = ImageDraw.Draw(m)
+            for poly in cs.to_polygons():
+                q = [(c + kay[0] + u * S, oy + kay[1] - v * S) for u, v in poly]
+                md.polygon(q, fill=255 if _alan(poly) > 0 else 0)
+            return m
+        tm = ciz(p.taban, 0)
+        im.paste((0, 0, 0), (0, 0), tm.filter(ImageFilter.GaussianBlur(6)).point(lambda q: q * 0.6))
+        im.paste((24, 24, 27), (0, 0), tm)
+        im.paste((248, 248, 244), (0, 0), ciz(p.harf, 0))
+        out.append(im)
+    w = out[0].width
+    sheet = Image.new("RGB", (2 * w + 60, 2 * w + 60), (30, 24, 20))
+    for i, im in enumerate(out):
+        sheet.paste(im, (20 + (i % 2) * (w + 20), 20 + (i // 2) * (w + 20)))
+    sheet.thumbnail((1600, 1600))
+    sheet.save(path, quality=92)
+
+
+def main(args):
+    os.makedirs(OUT, exist_ok=True)
+    parcalar = [Parca(a, s) for a, s in YAZILAR]
+    for p in parcalar:
+        w, h, hw = p.olcu()
+        print(f"{p.ad:14s} {' / '.join(p.satirlar):40s} taban {w:5.1f} × {h:4.1f} mm, yazı {hw:5.1f} mm, "
+              f"harf {p.cap:.1f} mm, parça {len(p.taban.decompose())}")
+    kapakta(parcalar, os.path.join(OUT, "yazilar_kapakta.jpg"))
+    t = Tabla(parcalar)
+    onizleme(t, os.path.join(OUT, "yazilar_onizleme.png"))
+    ok, msg = t.kontrol()
+    print(msg, "->", "TAMAM" if ok else "SORUN")
+    if "--onizleme" not in args:
+        template = zipfile.ZipFile(A.TEMPLATE)
+        path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
+        print(os.path.relpath(path, A.ROOT))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
