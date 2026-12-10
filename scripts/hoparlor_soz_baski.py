@@ -6,7 +6,7 @@ satır 15 cm. Yazı tipi Kaushan Script (OFL; önizlemede beğenildi).
 Parça: beyaz harfler (üstte 1,0 mm, 5 katman) ve altında yazının hattını izleyen siyah taban (1,2 mm). Taban harflerin
 çevresinden 1,6 mm taşar ve kelimeler, satırlar arasını kapatır: her yazı TEK PARÇA, arkası düz (yapıştırmaya uygun).
 Siyah kapak üstünde taban görünmez, beyaz harfler kabarık durur. Yüzü yukarı, destek yok.
-Nozullar: siyah ana nozul, beyaz yardımcı nozul (katman başı temizleme yok); prime kulesi nesnelerin arkasında.
+Nozullar: siyah ana nozul, beyaz yardımcı nozul (katman başı temizleme yok); prime kulesi yazıların sağında.
 
 Portreler (silüetler) ayrı: kullanıcının göndereceği fotoğraflardan çizilecek.
 
@@ -29,7 +29,7 @@ from anahtarlik_kurumsal_kucuk import TOWER_MARGIN, X_AUX, tower_size  # noqa: E
 from cift_tarafli_isimlik import render, rotation  # noqa: E402
 
 OUT = os.path.join(A.ROOT, "hoparlor_kapagi", "sarki_sozleri")
-YAZILAR = [("Bergen", ["Sen Affetsen Ben Affetmem"]),
+YAZILAR = [("Bergen", ["Sen Affetsen", "Ben Affetmem"]),
            ("Müslüm Gürses", ["Hatırası Olan", "Müzikleri Çalmıyoruz"]),
            ("Azer Bülbül", ["Duygularım Darmadağın", "Anlayamazsın"]),
            ("Yıldız Tilbe", ["Geceyi Güneş Siler"])]
@@ -88,7 +88,7 @@ class Parca:
 
 
 class Tabla:
-    def __init__(self, parcalar, merkez=(138.0, 120.0), ara=6.0):
+    def __init__(self, parcalar, merkez=(103.0, 128.0), ara=5.0):
         self.key, self.title = "yazilar_x2d", "HOPARLÖR KAPAĞI YAZILARI · 4 ADET · X2D"
         hs = [p.olcu()[1] for p in parcalar]
         y = sum(hs) / 2 + ara * (len(parcalar) - 1) / 2
@@ -107,7 +107,7 @@ class Tabla:
         self.tower, self.brim = tower_size(n_fil=2, prime=45.0, change_len=10.0, height=self.height)
         b = self.kutu()
         self.instances = [(*merkez, 0)]
-        self.tower_xy = (merkez[0] - self.tower / 2, merkez[1] + b[3] + GAP + self.brim)
+        self.tower_xy = (merkez[0] + b[2] + GAP + self.brim, merkez[1] - self.tower / 2)   # kule sağda, ortada
         self.nozzle_map = {A.BLACK: 1, A.WHITE: 2}
         self.filament_profiles = {A.BLACK: A.GENERIC_PLA, A.WHITE: A.GENERIC_PLA}
         self.object_settings = {"enable_support": "0", "ironing_type": "no ironing"}
