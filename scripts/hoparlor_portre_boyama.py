@@ -10,7 +10,8 @@ Kullanıcı: ürünler 3D baskıdan çıkacak; ton ton bölünmüş stencil ve �
     (1 − exp(−t / TD)), TD = beyaz PLA'nın geçirgenlik mesafesi (~0,55 mm, Bambu PLA Basic White yaklaşık).
   * Tek filament değişimi (siyah -> beyaz), destek yok. Katman 0,08 mm önerilir.
 
-  python3 scripts/hoparlor_portre_boyama.py      # önizleme: portre_boyama.jpg (kapak üstünde, simülasyon)
+  python3 scripts/hoparlor_portre_boyama.py           # önizleme: portre_boyama.jpg (kapak üstünde, simülasyon)
+  python3 scripts/hoparlor_portre_boyama.py --baski   # portreler_x2d.3mf ve portreler_onizleme.png
 """
 import math
 import os
@@ -35,38 +36,52 @@ TD = 0.55                   # beyazın geçirgenlik mesafesi (mm, yaklaşık)
 SIYAH, BEYAZ = np.array([22, 22, 24.0]), np.array([246, 246, 240.0])
 
 
+# saçın tepesi (ekran görüntüsünde y, kenar kırpılmadan önce): arka plan ayırma kıvırcık saçın üstünü kaçırıyor
+SAC_UST = {"2_muslum_gurses": 16}
+SAC_KURTAR = {"4_yildiz_tilbe"}      # saç uçları arka plana gidiyordu (kullanıcı: "saçının bir kısmı yok")
+
+
 def kirp(ad, en=EN - 2 * CERCEVE, boy=BOY - 2 * CERCEVE):
-    """Fotoğraftan plaka oranında baş-omuz kadrajı (yüze göre)."""
+    """Fotoğraftan plaka oranında baş-omuz kadrajı. Başın üstünde pay bırakılır (kullanıcı: "kafa ve saçlar kesik
+    görünüyor"): kişinin maskesindeki en üst nokta yüz yüksekliğinin %12'si kadar aşağıda kalır; kadraj fotoğrafın
+    dışına taşarsa (üst ve yanlar) orası siyah arka plandır. Alt kenar fotoğrafın içinde kalır (büst gibi kesilir).
+    Döner: (rgb, kişi maskesi, fotoğrafın içi (1) / dışı (0))."""
     im = Image.open(os.path.join(P.FOTO, ad + ".png")).convert("RGB")
     w, h = im.size
     rgb = np.asarray(im.crop((3, 3, w - 3, h - 3)))
     fx, fy, fw, fh = P.YUZ.get(ad) or P.yuz_bul(rgb)
-    oran = en / boy
-    ph = 2.55 * fh                                  # yüz yüksekliğinin 2,55 katı: saçtan omuza
-    pw = ph * oran
+    maske = P.ayir(rgb, sac_kurtar=ad in SAC_KURTAR)
     H_, W_ = rgb.shape[:2]
-    if ph > H_:                                     # kadraj fotoğrafın içinde kalsın (boş kenar olmasın)
-        ph, pw = H_, H_ * oran
-    if pw > W_:
-        pw, ph = W_, W_ / oran
-    cx, cy = fx + fw / 2, fy + fh * 0.62
-    x0 = int(round(min(max(cx - pw / 2, 0), W_ - pw)))
-    y0 = int(round(min(max(cy - ph * 0.42, 0), H_ - ph)))
-    pad = 200
+    sut = maske[:, max(0, int(fx)):int(fx + fw)]
+    ust = int(np.argmax(sut.any(1))) if sut.any() else int(fy - 0.5 * fh)
+    oran = en / boy
+    ust = min(ust, SAC_UST.get(ad, ust))
+    y0 = ust - 0.2 * fh                             # başın üstünde pay
+    y1 = min(H_, fy + 2.0 * fh)                     # göğüs hizası (fotoğraf daha kısaysa alt kenarı)
+    ph = y1 - y0
+    pw = ph * oran
+    cx = fx + fw / 2
+    x0 = cx - pw / 2
+    y0, x0, ph, pw = int(round(y0)), int(round(x0)), int(round(ph)), int(round(pw))
+    pad = 400
     big = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0))
-    gecerli = cv2.copyMakeBorder(np.ones(rgb.shape[:2], np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
-    sl = (slice(y0 + pad, y0 + pad + int(ph)), slice(x0 + pad, x0 + pad + int(pw)))
-    return np.ascontiguousarray(big[sl]), np.ascontiguousarray(gecerli[sl])     # fotoğraf dışı: siyah
+    mb = cv2.copyMakeBorder(maske.astype(np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+    gb = cv2.copyMakeBorder(np.ones((H_, W_), np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+    sl = (slice(y0 + pad, y0 + pad + ph), slice(x0 + pad, x0 + pad + pw))
+    return np.ascontiguousarray(big[sl]), np.ascontiguousarray(mb[sl]) > 0, np.ascontiguousarray(gb[sl])
 
 
 def kalinlik(ad):
     """Beyaz kalınlık haritası (mm), plaka ızgarasında; çerçeve TMAX, arka plan 0."""
-    rgb, gecerli = kirp(ad)
+    rgb, mask, foto = kirp(ad)
     iw, ih = int(round((EN - 2 * CERCEVE) / PX)), int(round((BOY - 2 * CERCEVE) / PX))
     rgb = cv2.resize(rgb, (iw, ih), interpolation=cv2.INTER_CUBIC)
-    gecerli = cv2.resize(gecerli, (iw, ih), interpolation=cv2.INTER_NEAREST) > 0
-    gecerli = cv2.erode(gecerli.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-    mask = P.ayir(rgb) & gecerli
+    mask = cv2.resize(mask.astype(np.uint8), (iw, ih), interpolation=cv2.INTER_LINEAR) > 0
+    foto = cv2.resize(foto, (iw, ih), interpolation=cv2.INTER_NEAREST)
+    # fotoğrafın bittiği kenar (ör. başın tepesi fotoğraftan taşıyorsa) 3 mm'de siyaha erir: kesik çizgi olmasın
+    uzak = cv2.distanceTransform(foto, cv2.DIST_L2, 5) * PX
+    eri = np.clip(uzak / 3.0, 0, 1)
+    eri = eri * eri * (3 - 2 * eri)
     mask = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.2)
     g = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[:, :, 0]
     g = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(6, 6)).apply(g).astype(np.float32) / 255
@@ -74,7 +89,7 @@ def kalinlik(ad):
     g = np.clip(g + 0.6 * (g - bl), 0, 1)                   # hafif keskinleştirme
     lo, hi = np.percentile(g[mask > 0.5], [2, 98])
     g = np.clip((g - lo) / (hi - lo), 0, 1)
-    g = g * mask                                            # arka plan siyah
+    g = g * mask * eri                                      # arka plan siyah
     # istenen görünen parlaklık g (0..1) -> beyaz kalınlığı: 1 - exp(-t/TD) = g * (1 - exp(-TMAX/TD))
     fmax = 1 - math.exp(-TMAX / TD)
     t = -TD * np.log(1 - np.clip(g, 0, 1) * fmax)
@@ -96,6 +111,109 @@ def plaka_maskesi(W, H, r_mm=4.0):
     m = Image.new("L", (W, H), 0)
     ImageDraw.Draw(m).rounded_rectangle([0, 0, W - 1, H - 1], int(r_mm / PX), fill=255)
     return m
+
+
+# ------------------------------------------------------------------ baskı (X2D 3MF)
+
+def katilar(T):
+    """Plaka: siyah taban (yuvarlatılmış dikdörtgen, TABAN) ve üstte beyaz; beyaz, 0,08 mm'lik katmanlar hâlinde
+    (k. katman: kalınlığı k·0,08 mm'yi geçen yerler). Merkez (0, 0), z 0 tabla."""
+    import manifold3d as m3
+    dis = A.rrect(EN, BOY, 4.0)
+    taban = dis.extrude(TABAN)
+    H, W = T.shape
+    katlar = []
+    for k in range(1, int(round(TMAX / KATMAN)) + 1):
+        m = (T >= k * KATMAN - 1e-4).astype(np.float32)
+        if m.sum() < 4:
+            continue
+        m = cv2.resize(m, (W * 2, H * 2), interpolation=cv2.INTER_LINEAR) > 0.5      # kenarlar daha yumuşak
+        cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        polys = [np.c_[(c[:, 0, 0] + 0.5) * PX / 2 - EN / 2, BOY / 2 - (c[:, 0, 1] + 0.5) * PX / 2]
+                 for c in cs if len(c) >= 3]
+        if not polys:
+            continue
+        kesit = (m3.CrossSection(polys, m3.FillRule.EvenOdd).simplify(0.015) ^ dis)
+        katlar.append(kesit.extrude(KATMAN).translate((0, 0, TABAN + (k - 1) * KATMAN)))
+    beyaz = m3.Manifold.batch_boolean(katlar, m3.OpType.Add)
+    return taban, beyaz
+
+
+class Tabla:
+    """Dört portre tek tablada (2 × 2), kule sağda. 0,08 mm katman, %100 dolgu (dolgu deseni beyazdan görünmesin)."""
+
+    def __init__(self, plakalar, merkez=(92.0, 128.0), ara=6.0):
+        import manifold3d as m3
+        from anahtarlik_kurumsal_kucuk import tower_size
+        self.key, self.title = "portreler_x2d", "HOPARLÖR KAPAĞI PORTRELERİ · 4 ADET · FİLAMENT BOYAMA · X2D"
+        dx, dy = EN / 2 + ara / 2, BOY / 2 + ara / 2
+        yer = [(-dx, dy), (dx, dy), (-dx, -dy), (dx, -dy)]
+        siyah, beyaz = [], []
+        for (t, b), (x, y) in zip(plakalar, yer):
+            siyah.append(t.translate((x, y, 0)))
+            beyaz.append(b.translate((x, y, 0)))
+        self.parts = [("siyah taban", m3.Manifold.batch_boolean(siyah, m3.OpType.Add), A.BLACK),
+                      ("beyaz (boyama)", m3.Manifold.batch_boolean(beyaz, m3.OpType.Add), A.WHITE)]
+        self.height = TABAN + TMAX
+        self.tower, self.brim = tower_size(n_fil=2, prime=45.0, change_len=10.0, height=self.height)
+        b = self.kutu()
+        self.instances = [(*merkez, 0)]
+        self.tower_xy = (merkez[0] + b[2] + 10.0 + self.brim, merkez[1] - self.tower / 2)
+        self.nozzle_map = {A.BLACK: 1, A.WHITE: 2}
+        self.filament_profiles = {A.BLACK: A.GENERIC_PLA, A.WHITE: A.GENERIC_PLA}
+        self.object_settings = {"enable_support": "0", "ironing_type": "no ironing"}
+        self.project_overrides = {"curr_bed_type": "Textured PEI Plate", "layer_height": "0.08",
+                                  "sparse_infill_density": "100%",
+                                  "wipe_tower_x": [f"{self.tower_xy[0]:g}"], "wipe_tower_y": [f"{self.tower_xy[1]:g}"]}
+
+    def solids(self):
+        return self.parts
+
+    def kutu(self):
+        bb = [m.bounding_box() for _, m, _ in self.parts]
+        return (min(b[0] for b in bb), min(b[1] for b in bb), max(b[3] for b in bb), max(b[4] for b in bb))
+
+    def kontrol(self):
+        from anahtarlik_kurumsal_kucuk import TOWER_MARGIN, X_AUX
+        x, y, _ = self.instances[0]
+        b = self.kutu()
+        box = (b[0] + x, b[1] + y, b[2] + x, b[3] + y)
+        icerde = box[0] >= X_AUX and box[1] >= 0 and box[2] <= 256 and box[3] <= 256
+        tx, ty = self.tower_xy
+        lim = 256 - self.tower - TOWER_MARGIN - self.brim
+        kule_ok = TOWER_MARGIN <= tx <= lim and TOWER_MARGIN <= ty <= lim and tx - self.brim >= X_AUX
+        saglam = all(str(m.status()).endswith("NoError") for _, m, _ in self.parts)
+        return icerde and kule_ok and saglam, (f"nesne x {box[0]:.0f}..{box[2]:.0f}, y {box[1]:.0f}..{box[3]:.0f} "
+                                               f"(ortak alanda: {icerde}); kule {self.tower:.0f} mm ({tx:.0f}, "
+                                               f"{ty:.0f}) sınırda: {kule_ok}; sağlam: {saglam}")
+
+
+def baski():
+    import zipfile
+    from PIL import ImageFont  # noqa: F401
+    plakalar = [katilar(kalinlik(ad)) for ad, _ in P.PORTRELER]
+    t = Tabla(plakalar)
+    ok, msg = t.kontrol()
+    print(msg, "->", "TAMAM" if ok else "SORUN")
+    template = zipfile.ZipFile(A.TEMPLATE)
+    path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
+    print(os.path.relpath(path, A.ROOT))
+    # tabla önizlemesi (üstten, simülasyon renkleriyle) ve perspektif
+    from cift_tarafli_isimlik import render, rotation
+    import anahtarlik_konsept as K
+    ust = Image.new("RGB", (1200, 760), (236, 239, 244))
+    dr = ImageDraw.Draw(ust)
+    dr.text((30, 20), t.title, font=K.fnt(28), fill=(24, 26, 30))
+    dr.text((30, 60), f"{len(plakalar)} plaka {EN:.0f} × {BOY:.0f} mm · siyah taban {TABAN} mm + beyaz 0–{TMAX} mm · "
+            f"0,08 mm katman, %100 dolgu · AMS: siyah (nozul 1), beyaz (nozul 2)", font=K.fnt(17), fill=(80, 84, 94))
+    for i, (ad, isim) in enumerate(P.PORTRELER):
+        g = Image.fromarray(gorunus(kalinlik(ad))).resize((250, int(250 * BOY / EN)), Image.LANCZOS)
+        ust.paste(g, (30 + i * 290, 110))
+        dr.text((30 + i * 290, 110 + g.height + 8), isim, font=K.fnt(18), fill=(60, 64, 72))
+    per = render([(*A.mesh_arrays(m), A.SHOW[c]) for _, m, c in t.parts], 900, rotation(-30, -40), margin=0.04)
+    per = A.fit_into(per, 1100, 300)
+    ust.paste(per, ((1200 - per.width) // 2, 450), per if per.mode == "RGBA" else None)
+    ust.save(os.path.join(OUT, "portreler_onizleme.png"))
 
 
 def main():
@@ -149,4 +267,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    baski() if "--baski" in sys.argv else main()

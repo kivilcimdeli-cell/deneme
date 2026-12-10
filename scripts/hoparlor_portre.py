@@ -45,24 +45,35 @@ TONLAR = (A.BLACK, GRAY, A.SKIN, A.WHITE)                  # koyudan açığa
 YUZ = {"1_bergen": (72, 68, 86, 104), "2_muslum_gurses": (82, 66, 76, 98)}
 
 
-def ayir(rgb):
+def ayir(rgb, sac_kurtar=False):
     """Kişi maskesi (bool). GrabCut maskeyle başlar: kenar şeridi kesin arka plan; kenar renklerine benzeyen pikseller
     muhtemel arka plan; ortası muhtemel kişi. En büyük parça, delikler dolu."""
     h, w = rgb.shape[:2]
     lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
     b = max(4, int(min(h, w) * 0.03))
-    kenar = np.concatenate([lab[:b].reshape(-1, 3), lab[-b:].reshape(-1, 3), lab[:, :b].reshape(-1, 3),
-                            lab[:, -b:].reshape(-1, 3)])
+    # arka plan örneği: üst ve yan kenarlar (alt kenar değil: büst fotoğraflarında kişi alttan çıkar, ceket arka plan
+    # sanılıp siliniyordu)
+    kenar = np.concatenate([lab[:b].reshape(-1, 3), lab[:int(h * 0.6), :b].reshape(-1, 3),
+                            lab[:int(h * 0.6), -b:].reshape(-1, 3)])
     _, _, merk = cv2.kmeans(kenar, 4, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 3,
                             cv2.KMEANS_PP_CENTERS)
     uzak = np.min(np.linalg.norm(lab[:, :, None, :] - merk[None, None], axis=-1), -1)
     mask = np.full((h, w), cv2.GC_PR_FGD, np.uint8)
     mask[uzak < 14] = cv2.GC_PR_BGD
-    mask[:b], mask[:, :b], mask[:, -b:] = cv2.GC_BGD, cv2.GC_BGD, cv2.GC_BGD
+    mask[:b], mask[:int(h * 0.6), :b], mask[:int(h * 0.6), -b:] = cv2.GC_BGD, cv2.GC_BGD, cv2.GC_BGD
     bg, fg = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
     cv2.grabCut(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), mask, None, bg, fg, 12, cv2.GC_INIT_WITH_MASK)
     m = (mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD)
     m = ndi.binary_opening(m, iterations=2)
+    # sac_kurtar: GrabCut saç uçlarını (ince, dağınık) arka plana atabiliyor: arka plan renklerinden belirgin farklı
+    # ve kişiye bitişik pikseller geri eklenir (kenar şeridi hariç). Düz, açık arka planlı fotoğraflar için (Yıldız
+    # Tilbe); renkli arka planda (çiçekler) arka planı da alır.
+    koyu = lab[:, :, 0] < np.percentile(lab[:, :, 0], 40)                 # saç çoğunlukla koyu
+    belirgin = (uzak > 26) & (mask != cv2.GC_BGD) & (koyu | sac_kurtar)
+    lab2, n2 = ndi.label(belirgin | m)
+    if n2:
+        tut = np.unique(lab2[m])
+        m = np.isin(lab2, tut[tut > 0])
     lab_, n = ndi.label(m)
     if n:
         m = lab_ == (np.argmax(ndi.sum(m, lab_, range(1, n + 1))) + 1)
