@@ -175,6 +175,28 @@ class Tabla:
                     f"{self.tower:.0f} mm ({tx:.0f}, {ty:.0f}) sınırda: {kule_ok}; her yazı tek parça: {tek}")
 
 
+class TekBeyaz:
+    """Tek yazı, tek renk beyaz (kullanıcı: "sadece beyaz renk olsun ama çok ince olmasın 3 mm olsun"):
+    yazının hattını izleyen taban 2,0 mm + üstünde 1,0 mm kabarık harfler = 3,0 mm, tek parça; kule yok."""
+    TABAN, HARF = 2.0, 1.0
+
+    def __init__(self, parca, merkez=(128.0, 128.0)):
+        self.key = "duygularim_beyaz_3mm"
+        self.title = "HOPARLÖR YAZISI · " + " / ".join(parca.satirlar).upper() + " · BEYAZ 3 MM · X2D"
+        self.parca = parca
+        m = parca.taban.extrude(self.TABAN) + parca.harf.extrude(self.HARF).translate((0, 0, self.TABAN))
+        self.parts = [("beyaz yazı", m, A.WHITE)]
+        self.height = self.TABAN + self.HARF
+        self.instances = [(*merkez, 0)]
+        self.nozzle_map = {A.WHITE: 1}
+        self.filament_profiles = {A.WHITE: A.GENERIC_PLA}
+        self.object_settings = {"enable_support": "0", "ironing_type": "no ironing"}
+        self.project_overrides = {"curr_bed_type": "Textured PEI Plate", "enable_prime_tower": "0"}
+
+    def solids(self):
+        return self.parts
+
+
 def onizleme(t, path):
     W, Hh = 1600, 960
     cv = Image.new("RGB", (W, Hh), (236, 239, 244))
@@ -425,6 +447,16 @@ def main(args):
     onizleme(t, os.path.join(OUT, "yazilar_onizleme.png"))
     ok, msg = t.kontrol()
     print(msg, "->", "TAMAM" if ok else "SORUN")
+    if "--tek-beyaz" in args:                                # yalnız "Duygularım Darmadağın" beyaz, 3 mm
+        t = TekBeyaz(next(p for p in parcalar if p.ad == "Azer Bülbül"))
+        m = t.parts[0][1]
+        b = m.bounding_box()
+        print(f"tek beyaz: {b[3] - b[0]:.1f} × {b[4] - b[1]:.1f} × {b[5] - b[2]:.1f} mm, "
+              f"tek parça: {len(m.decompose()) == 1}")
+        template = zipfile.ZipFile(A.TEMPLATE)
+        path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
+        print(os.path.relpath(path, A.ROOT))
+        return
     if "--onizleme" not in args:
         template = zipfile.ZipFile(A.TEMPLATE)
         path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
