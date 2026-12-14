@@ -180,7 +180,7 @@ class TekBeyaz:
     "arka tarafını yapma sadece yazı kalsın"): tabansız, yalnız harfler 3,0 mm; kule yok."""
     KALIN = 3.0
 
-    def __init__(self, parca, merkez=(128.0, 128.0), font=None, key="duygularim_beyaz_3mm"):
+    def __init__(self, parca, merkez=(128.0, 128.0), font=None, key="duygularim_beyaz_3mm", satirlar=None):
         self.key = key
         self.title = "HOPARLÖR YAZISI · " + " / ".join(parca.satirlar).upper() + " · BEYAZ 3 MM · X2D"
         self.parca = parca
@@ -193,6 +193,11 @@ class TekBeyaz:
             b, hb = h.bounds(), harf.bounds()
             k = (hb[2] - hb[0]) / (b[2] - b[0])              # Kaushan'lı yazıyla aynı en
             harf = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
+            if satirlar:                                     # aynı harf boyuyla başka satır düzeni (alt alta)
+                h = A.union(*[F.text(t, cap, 0.0, -i * cap * SATIR * 1.45) for i, t in enumerate(satirlar)])
+                b = h.bounds()
+                harf = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
+                self.title = "HOPARLÖR YAZISI · " + " / ".join(satirlar).upper() + " · BEYAZ 3 MM · X2D"
         m = harf.extrude(self.KALIN)
         self.parts = [("beyaz yazı", m, A.WHITE)]
         self.height = self.KALIN
@@ -459,7 +464,9 @@ def main(args):
     if "--tek-beyaz" in args:                                # yalnız "Duygularım Darmadağın" beyaz, 3 mm
         p = next(p for p in parcalar if p.ad == "Azer Bülbül")
         template = zipfile.ZipFile(A.TEMPLATE)
-        for t in (TekBeyaz(p), TekBeyaz(p, font="DancingScript-Bold.ttf", key="duygularim_beyaz_3mm_bitisik")):
+        for t in (TekBeyaz(p), TekBeyaz(p, font="DancingScript-Bold.ttf", key="duygularim_beyaz_3mm_bitisik"),
+                  TekBeyaz(p, font="DancingScript-Bold.ttf", key="duygularim_beyaz_3mm_bitisik_alt_alta",
+                           satirlar=["Duygularım", "Darmadağın", "Anlayamazsın"])):
             m = t.parts[0][1]
             b = m.bounding_box()
             print(f"{t.key}: {b[3] - b[0]:.1f} × {b[4] - b[1]:.1f} × {b[5] - b[2]:.1f} mm, "
