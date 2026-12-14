@@ -176,17 +176,26 @@ class Tabla:
 
 
 class TekBeyaz:
-    """Tek yazı, tek renk beyaz (kullanıcı: "sadece beyaz renk olsun ama çok ince olmasın 3 mm olsun"):
-    yazının hattını izleyen taban 2,0 mm + üstünde 1,0 mm kabarık harfler = 3,0 mm, tek parça; kule yok."""
-    TABAN, HARF = 2.0, 1.0
+    """Tek yazı, tek renk beyaz (kullanıcı: "sadece beyaz renk olsun ama çok ince olmasın 3 mm olsun",
+    "arka tarafını yapma sadece yazı kalsın"): tabansız, yalnız harfler 3,0 mm; kule yok."""
+    KALIN = 3.0
 
-    def __init__(self, parca, merkez=(128.0, 128.0)):
-        self.key = "duygularim_beyaz_3mm"
+    def __init__(self, parca, merkez=(128.0, 128.0), font=None, key="duygularim_beyaz_3mm"):
+        self.key = key
         self.title = "HOPARLÖR YAZISI · " + " / ".join(parca.satirlar).upper() + " · BEYAZ 3 MM · X2D"
         self.parca = parca
-        m = parca.taban.extrude(self.TABAN) + parca.harf.extrude(self.HARF).translate((0, 0, self.TABAN))
+        harf = parca.harf
+        if font is not None:                                 # bitişik el yazısı: her kelime tek parça
+            F = A.Font(font)
+            cap = 10.0
+            satir = [F.text(t, cap, 0.0, -i * cap * SATIR * 1.45) for i, t in enumerate(parca.satirlar)]
+            h = A.union(*satir)
+            b, hb = h.bounds(), harf.bounds()
+            k = (hb[2] - hb[0]) / (b[2] - b[0])              # Kaushan'lı yazıyla aynı en
+            harf = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
+        m = harf.extrude(self.KALIN)
         self.parts = [("beyaz yazı", m, A.WHITE)]
-        self.height = self.TABAN + self.HARF
+        self.height = self.KALIN
         self.instances = [(*merkez, 0)]
         self.nozzle_map = {A.WHITE: 1}
         self.filament_profiles = {A.WHITE: A.GENERIC_PLA}
@@ -448,14 +457,15 @@ def main(args):
     ok, msg = t.kontrol()
     print(msg, "->", "TAMAM" if ok else "SORUN")
     if "--tek-beyaz" in args:                                # yalnız "Duygularım Darmadağın" beyaz, 3 mm
-        t = TekBeyaz(next(p for p in parcalar if p.ad == "Azer Bülbül"))
-        m = t.parts[0][1]
-        b = m.bounding_box()
-        print(f"tek beyaz: {b[3] - b[0]:.1f} × {b[4] - b[1]:.1f} × {b[5] - b[2]:.1f} mm, "
-              f"tek parça: {len(m.decompose()) == 1}")
+        p = next(p for p in parcalar if p.ad == "Azer Bülbül")
         template = zipfile.ZipFile(A.TEMPLATE)
-        path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
-        print(os.path.relpath(path, A.ROOT))
+        for t in (TekBeyaz(p), TekBeyaz(p, font="DancingScript-Bold.ttf", key="duygularim_beyaz_3mm_bitisik")):
+            m = t.parts[0][1]
+            b = m.bounding_box()
+            print(f"{t.key}: {b[3] - b[0]:.1f} × {b[4] - b[1]:.1f} × {b[5] - b[2]:.1f} mm, "
+                  f"parça sayısı: {len(m.decompose())}, en küçük: {min(q.volume() for q in m.decompose()):.2f} mm³")
+            path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
+            print(os.path.relpath(path, A.ROOT))
         return
     if "--onizleme" not in args:
         template = zipfile.ZipFile(A.TEMPLATE)
