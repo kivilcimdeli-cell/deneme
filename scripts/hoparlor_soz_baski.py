@@ -215,7 +215,7 @@ class TekBeyaz:
 
 class AltAltaSiyahTaban(Tabla):
     """Bitişik yazı alt alta, arkasında siyah taban (kullanıcı: "arkasına siyah parçayı tekrar koy", toplam 3 mm):
-    siyah taban 2,0 mm + beyaz harfler 1,0 mm kabarık."""
+    siyah taban 2,0 mm + beyaz harfler 1,0 mm kabarık. Her satır ayrı parça."""
     TABAN, HARF = 2.0, 1.0
 
     def __init__(self, harf, satirlar, key, cap=0.0):
@@ -223,10 +223,9 @@ class AltAltaSiyahTaban(Tabla):
             pass
         p = _P()
         p.ad, p.satirlar, p.harf = "Azer Bülbül", satirlar, harf
-        for r in (3.0, 4.5, 6.0, 8.0):                       # yazi() ile aynı taban: dış hat, tek parça
-            p.taban = _doldur(harf.offset(TASMA + r, m3.JoinType.Round).offset(-r, m3.JoinType.Round))
-            if len(p.taban.decompose()) == 1:
-                break
+        # kullanıcı: "yazıları birleştirme, sadece yazıların arkasına gelecek şekilde siyah ekle": taban yalnız
+        # harflerin 1,6 mm çevresi; satırlar birbirine bağlanmaz (her satır kendi siyahıyla ayrı parça)
+        p.taban = _doldur(harf.offset(TASMA, m3.JoinType.Round))
         p.cap = cap
         p.katilar = lambda: [(p.taban.extrude(self.TABAN), A.BLACK),
                              (p.harf.extrude(self.HARF).translate((0, 0, self.TABAN)), A.WHITE)]
@@ -241,6 +240,15 @@ class AltAltaSiyahTaban(Tabla):
         self.tower_xy = (x + b[2] + GAP + self.brim, y - self.tower / 2)
         self.project_overrides["wipe_tower_x"] = [f"{self.tower_xy[0]:g}"]
         self.project_overrides["wipe_tower_y"] = [f"{self.tower_xy[1]:g}"]
+
+    def kontrol(self):
+        ok, msg = super().kontrol()
+        p = self.parcalar[0]
+        n = len(p.taban.decompose())
+        satir_ok = n == len(p.satirlar)                      # her satır tek parça, satırlar ayrı
+        harf_ok = all(len((h ^ p.taban).decompose()) and (h - p.taban).area() < 1e-3 for h in p.harf.decompose())
+        msg = msg.split("; her yazı")[0] + f"; siyah parça {n} (satır {len(p.satirlar)}), harfler siyahın üstünde: {harf_ok}"
+        return ok or (satir_ok and harf_ok and "ortak alanda: True" in msg and "sınırda: True" in msg), msg
 
 
 def onizleme(t, path):
