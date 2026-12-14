@@ -198,6 +198,8 @@ class TekBeyaz:
                 b = h.bounds()
                 harf = h.translate((-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)).scale((k, k))
                 self.title = "HOPARLÖR YAZISI · " + " / ".join(satirlar).upper() + " · BEYAZ 3 MM · X2D"
+        self.harf_kesit = harf
+        self.cap = cap * k if font is not None else parca.cap
         m = harf.extrude(self.KALIN)
         self.parts = [("beyaz yazı", m, A.WHITE)]
         self.height = self.KALIN
@@ -209,6 +211,36 @@ class TekBeyaz:
 
     def solids(self):
         return self.parts
+
+
+class AltAltaSiyahTaban(Tabla):
+    """Bitişik yazı alt alta, arkasında siyah taban (kullanıcı: "arkasına siyah parçayı tekrar koy", toplam 3 mm):
+    siyah taban 2,0 mm + beyaz harfler 1,0 mm kabarık."""
+    TABAN, HARF = 2.0, 1.0
+
+    def __init__(self, harf, satirlar, key, cap=0.0):
+        class _P:
+            pass
+        p = _P()
+        p.ad, p.satirlar, p.harf = "Azer Bülbül", satirlar, harf
+        for r in (3.0, 4.5, 6.0, 8.0):                       # yazi() ile aynı taban: dış hat, tek parça
+            p.taban = _doldur(harf.offset(TASMA + r, m3.JoinType.Round).offset(-r, m3.JoinType.Round))
+            if len(p.taban.decompose()) == 1:
+                break
+        p.cap = cap
+        p.katilar = lambda: [(p.taban.extrude(self.TABAN), A.BLACK),
+                             (p.harf.extrude(self.HARF).translate((0, 0, self.TABAN)), A.WHITE)]
+        p.olcu = lambda: Parca.olcu(p)
+        super().__init__([p], merkez=(110.0, 128.0))
+        self.key = key
+        self.title = "DUYGULARIM DARMADAĞIN · ALT ALTA · SİYAH TABAN + BEYAZ · 3 MM · X2D"
+        self.height = self.TABAN + self.HARF
+        self.tower, self.brim = tower_size(n_fil=2, prime=45.0, change_len=10.0, height=self.height)
+        b = self.kutu()
+        x, y, _ = self.instances[0]
+        self.tower_xy = (x + b[2] + GAP + self.brim, y - self.tower / 2)
+        self.project_overrides["wipe_tower_x"] = [f"{self.tower_xy[0]:g}"]
+        self.project_overrides["wipe_tower_y"] = [f"{self.tower_xy[1]:g}"]
 
 
 def onizleme(t, path):
@@ -473,6 +505,15 @@ def main(args):
                   f"parça sayısı: {len(m.decompose())}, en küçük: {min(q.volume() for q in m.decompose()):.2f} mm³")
             path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
             print(os.path.relpath(path, A.ROOT))
+        alt = ["Duygularım", "Darmadağın", "Anlayamazsın"]
+        tb = TekBeyaz(p, font="DancingScript-Bold.ttf", satirlar=alt)
+        t = AltAltaSiyahTaban(tb.harf_kesit, alt, "duygularim_alt_alta_siyah_taban_3mm", tb.cap)
+        ok, msg = t.kontrol()
+        b = t.kutu()
+        print(f"{t.key}: {b[2] - b[0]:.1f} × {b[3] - b[1]:.1f} × {t.height:.1f} mm; {msg} ->", "TAMAM" if ok else "SORUN")
+        path, _, _ = A.write_design(t, {n: template.read(n) for n in template.namelist()}, OUT)
+        print(os.path.relpath(path, A.ROOT))
+        onizleme(t, os.path.join(OUT, "duygularim_alt_alta_siyah_taban_onizleme.png"))
         return
     if "--onizleme" not in args:
         template = zipfile.ZipFile(A.TEMPLATE)
