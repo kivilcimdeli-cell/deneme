@@ -122,10 +122,10 @@ def wordmark_fit(cap, w, x=0.0, y=0.0, v="sia", align="c"):
 
 
 def stack(R, v="sia"):
-    """Dişli üstte (çap 2R), altında KILIÇ OTO (dişlinin 2,3 katı genişlikte)."""
+    """Dişli üstte (çap 2R), altında KILIÇ OTO (dişlinin 1,75 katı genişlikte: dişli belirgin)."""
     items = k_mark(2 * R, 0, 0, v)
     b = G.bounds(items)
-    wm, c = wordmark_fit(0.6 * R, (b[2] - b[0]) * 2.3, v=v)
+    wm, c = wordmark_fit(0.5 * R, (b[2] - b[0]) * 1.75, v=v)
     gap = max(0.16 * R, 1.0)
     return items + G.place(wm, 0, b[1] - gap, valign="t")
 
@@ -342,7 +342,7 @@ def m07(v):
     dis = gear(3.4, n=8, cx=-W / 2 + 6.9, cy=-4.6) - A.circle(1.3, -W / 2 + 6.9, -4.6)
     c.front += [(band, band_col), (dis, V[v]["body"] if v != "bey" else WHT)]
     c.front += kart_logo((-W / 2 + 14.6, -H / 2 + 2.2, W / 2 - 2.6, H / 2 - 2.2), v, cap_max=4.4)
-    arka(c, v, -4.0, 0.0, 34.0)
+    arka(c, v, -4.6, 0.0, 36.0, isim_cap=3.6, phone_cap=4.2, min_cap=3.0)
     return c
 
 
@@ -388,13 +388,13 @@ def m10(v):
     shape = rounded(A.polygon([(Rh * math.cos(k * math.pi / 3), Rh * math.sin(k * math.pi / 3)) for k in range(6)]),
                     3.0)
     hole = (-Rh + 6.8, 0.0)
-    c = card("somun", "Somun", "Altıgen somun biçimi; içte altıgen çizgi, dişli ve KILIÇ / OTO yan yana. Arkada ADİL "
-             "KILIÇ ve telefon.", shape, hole, body=V[v]["body"])
+    c = card("somun", "Somun", "Altıgen somun biçimi; içte altıgen çizgi, büyük dişli ve KILIÇ OTO. Arkada "
+             "ADİL KILIÇ ve telefon.", shape, hole, body=V[v]["body"])
     inner = A.outline(shape, 0.9, inset=1.8) - A.circle(HOLE_R + 3.0, *hole)
     c.front += [(inner, V[v]["cizgi"])]
-    c.front += fit(lambda R: line(R, v), (-12.0, -10.0, 15.0, 10.0))[0]
+    c.front += fit(lambda R: stack(R, v), (-10.6, -12.4, 13.6, 12.4))[0]
     c.back += [(A.outline(shape, 0.9, inset=1.8) - A.circle(HOLE_R + 3.0, -hole[0], hole[1]), V[v]["cizgi"])]
-    arka(c, v, -2.8, 0.0, 32.0, isim_cap=3.6, phone_cap=4.0, min_cap=3.0)
+    arka(c, v, -1.8, -0.6, 27.0, isim_cap=3.4, phone_cap=4.2, min_cap=3.0)
     return c
 
 
@@ -410,14 +410,15 @@ for _fn, _rs in MODELS:
 # ---------------------------------------------------------------- sayfalar
 
 def header(dr, im, W, title, sub):
-    dr.rectangle((0, 0, W, 260), fill=(22, 22, 24))
+    bas = Image.new("RGB", (W, 260), (22, 22, 24))            # başlık alanı: dişliler bu alanın dışına taşmaz
+    bd = ImageDraw.Draw(bas)
     for k in range(4):                                         # sağda silik dişliler
         cx, cy, R = W - 150 - k * 230, 130 + (60 if k % 2 else -40), 120 - k * 14
         g = gear(R, n=12, phase=k * 0.2)
-        pts = [[(cx + u, cy - w) for u, w in p] for p in g.to_polygons()]
-        for p in pts:
-            dr.polygon(p, fill=(34, 34, 37))
-        dr.ellipse((cx - R * 0.5, cy - R * 0.5, cx + R * 0.5, cy + R * 0.5), fill=(22, 22, 24))
+        for p in g.to_polygons():
+            bd.polygon([(cx + u, cy - w) for u, w in p], fill=(34, 34, 37))
+        bd.ellipse((cx - R * 0.5, cy - R * 0.5, cx + R * 0.5, cy + R * 0.5), fill=(22, 22, 24))
+    im.paste(bas, (0, 0))
     logo = A.fit_into(G.paint(line(10.0), (22, 22, 24), 14.0, pad=1.0).convert("RGBA"), 760, 130)
     im.paste(logo, (70, 36))
     dr.text((72, 186), title, font=K.fnt(34), fill=(240, 240, 238))
