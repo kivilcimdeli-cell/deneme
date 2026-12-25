@@ -90,7 +90,11 @@ def k_mark(H, cx=0.0, cy=0.0, v="sia"):
     R = H / 2
     ring = gear(R, n=10, cx=cx, cy=cy, phase=math.pi / 2) - A.circle(0.6 * R, cx, cy)
     cap = 0.68 * R
-    k = kalin(font_ad().text("K", cap, cx + 0.03 * R, cy), cap)
+    for _ in range(12):                                    # K ile halka arası en az 0,7 mm (küçük boyda K küçülür)
+        k = kalin(font_ad().text("K", cap, cx + 0.03 * R, cy), cap)
+        if (k.offset(0.7, J) ^ ring).area() < 1e-4:
+            break
+        cap *= 0.94
     return [(ring, v["disli"]), (k, v["k"])]
 
 
@@ -274,7 +278,7 @@ def m04(v):
     hole = (0.0, 14.4)
     c = card("disli_rozet", "Dişli rozet", "Dişli çark biçimi; içte halka, ortada logo. Arkada ADİL KILIÇ ve telefon.",
              shape, hole, body=V[v]["body"])
-    ring = (A.circle(19.3) - A.circle(18.5)) - A.circle(HOLE_R + 3.0, *hole)
+    ring = rounded((A.circle(19.3) - A.circle(18.5)) - A.circle(HOLE_R + 3.0, *hole), 0.38)
     c.front += [(ring, V[v]["cizgi"])]
     c.front += fit(lambda r: stack(r, v), (-13.4, -12.0, 13.4, 10.0))[0]
     c.back += [(ring, V[v]["cizgi"])]
@@ -283,31 +287,30 @@ def m04(v):
 
 
 def m05(v):
-    hx, hr = -25.0 + 7.8, 7.8                     # halka ağzı (yıldız uç) merkezi ve yarıçapı
-    hw = 6.6                                      # sap yarı genişliği
+    hx, hr = -25.0 + 8.2, 8.2                     # halka ağzı (yıldız uç) merkezi ve yarıçapı
+    hw = 7.0                                      # sap yarı genişliği (iki satır yazı sığsın)
     ex = 25.0 - hw
     shape = rounded(A.union(A.circle(hr, hx, 0.0), A.rect(hx, -hw, ex, hw), A.circle(hw, ex, 0.0))
                     .offset(1.4, J).offset(-1.4, J), 0.4)
     rr = 3.7
     hexa = A.polygon([(hx + rr * math.cos(k * math.pi / 3), rr * math.sin(k * math.pi / 3)) for k in range(6)])
     c = card("anahtar", "Yıldız anahtar", "Anahtar (yıldız uç) biçimi; altıgen ağız halka deliği olur. Sapta KILIÇ "
-             "OTO, arkada ADİL KILIÇ ve telefon.", shape, None, body=V[v]["body"], holes=hexa)
-    x0, x1 = hx + hr + 0.6, ex + hw - 2.2
-    wm, _ = wordmark_fit(5.0, x1 - x0, (x0 + x1) / 2, 0.0, v)
-    c.front += wm
+             "OTO ve ADİL KILIÇ, arkada telefon.", shape, None, body=V[v]["body"], holes=hexa)
+    x0, x1 = hx + hr + 0.8, ex + 1.2                      # yuvarlak uçta yazı kırpılmasın
+    wm, wc = wordmark_fit(3.6, x1 - x0, (x0 + x1) / 2, 0.0, v)
+    ad, ic = isim(3.0, (x0 + x1) / 2, 0.0, x1 - x0)
+    wb, ab = G.bounds(wm), ad.bounds()                   # Ç çengeli dahil gerçek sınırlarla
+    gap = 1.0
+    tot = (wb[3] - wb[1]) + gap + (ab[3] - ab[1])
+    c.front += G.place(wm, (x0 + x1) / 2, tot / 2, valign="t")
+    c.front += [(ad.translate((0, -tot / 2 - ab[1])), V[v]["txt"])]
     ring = A.circle(rr + 2.2, hx, 0.0) - A.circle(rr + 1.4, hx, 0.0)
     c.front += [(ring, V[v]["acc"])]
-    bx0, bx1 = -(ex + hw - 1.6), -(hx + hr + 0.6)           # arka görünüşte sap solda
-    bx = (bx0 + bx1) / 2
+    bx0, bx1 = -(ex + 5.2), -(hx + rr + 1.6)                # arka görünüşte sap solda; tek satır telefon (baş da kullanılır)
     f = G.outfit()
-    pc = f.fit_cap(PHONE, 3.8, bx1 - bx0, 0.15)             # telefon tek satır (sapın boyu)
-    ph = f.text(PHONE, pc, bx, 0.0, tracking=0.15)
-    ad, ic = isim(3.0, bx, 0.0, bx1 - bx0)
-    gap = 1.5
-    tot = ic + gap + pc
-    ad = ad.translate((0, tot / 2 - ic / 2))
-    ph = ph.translate((0, -tot / 2 + pc / 2))
-    c.back += [(ad, V[v]["acc"]), (ph, V[v]["txt"])]
+    pc = f.fit_cap(PHONE, 4.0, bx1 - bx0, 0.15)
+    c.back += [(f.text(PHONE, pc, (bx0 + bx1) / 2, 0.0, tracking=0.15), V[v]["txt"])]
+    c.back += [(A.rrect(bx1 - bx0 - 4.0, 0.8, 0.4, (bx0 + bx1) / 2, -pc / 2 - 1.6), V[v]["acc"])]
     c.min_phone = pc
     return c
 
@@ -369,7 +372,7 @@ def m09(v):
         b = G.bounds(items)
         f, cap = font_ad(), 0.58 * R
         a = kalin(f.text("KILIÇ", cap, 0, b[1] - 0.2 * R - cap / 2, tracking=cap * 0.08), cap)
-        o = kalin(f.text("OTO", cap, 0, b[1] - 0.2 * R - cap * 2.0, tracking=cap * 0.2), cap)
+        o = kalin(f.text("OTO", cap, 0, b[1] - 0.2 * R - cap * 2.3, tracking=cap * 0.2), cap)
         return items + [(a, V[v]["ad"]), (o, V[v]["oto"])]
     c.front += fit(dik, (-W / 2 + 4.6, -H / 2 + 4.2, W / 2 - 4.6, H / 2 - 12.6))[0]
     ad, ic = isim(3.2, 0.0, H / 2 - 14.4, W - 8.0)
