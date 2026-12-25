@@ -491,7 +491,7 @@ def footer(im, page_txt=None):
     iletisim(dr, W / 2 + 30, H - 58, 25)
 
 
-def kapak(path):
+def kapak(path, hepsi=None, alt="KILIÇ OTO için 25 tasarım · 3D baskı, kendi atölyemizde", baslik="Anahtarlık önerileri"):
     """Kapak: BOYDE logosu, başlık (müşteri adı yalnız yazıyla), hepsi bir arada görünüm, iletişim."""
     W, H = 1654, 2339
     im = Image.new("RGB", (W, H), B_INK)
@@ -502,9 +502,9 @@ def kapak(path):
     lg = boyde_logo("yatay_koyu", 620, 150)
     im.paste(lg, (90, 90), lg)
     dr.text((94, 270), B_SOZ, font=bfont(30, 500), fill=B_GRAY)
-    dr.text((90, 420), "Anahtarlık önerileri", font=bfont(78, 700), fill=B_PAPER)
-    dr.text((94, 520), "KILIÇ OTO için 25 tasarım · 3D baskı, kendi atölyemizde", font=bfont(34, 500), fill=B_SAND)
-    ov = Image.open(os.path.join(OUT_DIR, "hepsi.png")).convert("RGB")
+    dr.text((90, 420), baslik, font=bfont(78, 700), fill=B_PAPER)
+    dr.text((94, 520), alt, font=bfont(34, 500), fill=B_SAND)
+    ov = Image.open(hepsi or os.path.join(OUT_DIR, "hepsi.png")).convert("RGB")
     ov = ov.crop((0, 80, ov.width, ov.height))                  # üst başlık satırı atılır
     ov = A.fit_into(ov, W - 208, H - 270 - 640)
     oy, ox = 634, (W - ov.width) // 2
