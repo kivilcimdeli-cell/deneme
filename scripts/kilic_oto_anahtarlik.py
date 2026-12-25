@@ -317,17 +317,21 @@ def m05(v):
 
 def m06(v):
     W, H = 50.0, 32.0
-    c = card("seritli_kart", "Şeritli kart", "Yatay kart; logo üstte, altta renkli şerit içinde telefon.",
-             A.rrect(W, H, 4.0), (W / 2 - 5.5, H / 2 - 5.5), body=V[v]["body"])
-    by = -H / 2 + 1.4 + 4.2
-    band = A.rrect(W - 2.8, 8.4, 2.6, 0.0, by)
-    ph = small(PHONE, 4.0, 0.0, by, tracking=0.5, max_w=W - 10)
-    kalan = band - ph
+    c = card("seritli_kart", "Şeritli kart", "Yatay kart; üstte dişli, altta renkli şerit içinde KILIÇ OTO. Arkada "
+             "ADİL KILIÇ ve telefon.", A.rrect(W, H, 4.0), (W / 2 - 5.5, H / 2 - 5.5), body=V[v]["body"])
+    by = -H / 2 + 1.4 + 4.6
+    band = A.rrect(W - 2.8, 9.2, 2.6, 0.0, by)
+    f = font_ad()
+    cap = min(5.0, f.fit_cap("KILIÇ OTO", 5.0, W - 12, 0.4))
+    yz = kalin(f.text("KILIÇ OTO", cap, 0.0, by + 0.5, tracking=0.4), cap)
+    kalan = band - yz
     ince = kalan - kalan.offset(-0.31, J).offset(0.31, J)       # şeritte 0,6 mm'den ince kalan çentikler doldurulur
-    ph = A.union(ph, *[q for q in ince.decompose() if q.area() > 0.2]).offset(0.02, J)
+    yz = A.union(yz, *[q for q in ince.decompose() if q.area() > 0.2]).offset(0.02, J)
     band_col = RED if v != "kir" else BLK
-    c.front += [(band, band_col), (ph, WHT)]
-    c.front += kart_logo((-W / 2 + 3.6, by + 4.6, W / 2 - 3.6, H / 2 - 2.0), v)
+    c.front += [(band, band_col), (yz, WHT)]
+    top = by + 4.6 + 1.6
+    H_d = H / 2 - 2.0 - top
+    c.front += k_mark(H_d, 0.0, top + H_d / 2, v)
     arka(c, v, 0.0, -1.6, 38.0)
     return c
 
@@ -335,12 +339,11 @@ def m06(v):
 def m07(v):
     W, H = 50.0, 28.0
     hole = (-W / 2 + 6.9, H / 2 - 6.6)
-    c = card("yan_seritli_kart", "Yan şeritli kart", "Yatay kart; solda delikli renkli şerit ve küçük dişliler, sağda "
-             "logo.", A.rrect(W, H, 4.0), hole, body=V[v]["body"])
+    c = card("yan_seritli_kart", "Yan şeritli kart", "Yatay kart; solda delikli renkli şerit, sağda logo. Arkada ADİL "
+             "KILIÇ ve telefon.", A.rrect(W, H, 4.0), hole, body=V[v]["body"])
     band_col = RED if v != "kir" else BLK
     band = A.rrect(11.0, H - 2.8, 2.6, -W / 2 + 6.9, 0.0) - A.circle(HOLE_R + 1.4, *hole)
-    dis = gear(3.4, n=8, cx=-W / 2 + 6.9, cy=-4.6) - A.circle(1.3, -W / 2 + 6.9, -4.6)
-    c.front += [(band, band_col), (dis, V[v]["body"] if v != "bey" else WHT)]
+    c.front += [(band, band_col)]
     c.front += kart_logo((-W / 2 + 14.6, -H / 2 + 2.2, W / 2 - 2.6, H / 2 - 2.2), v, cap_max=4.4)
     arka(c, v, -4.6, 0.0, 36.0, isim_cap=3.6, phone_cap=4.2, min_cap=3.0)
     return c
@@ -348,13 +351,10 @@ def m07(v):
 
 def m08(v):
     W, H = 30.0, 48.0
-    c = card("dikey_kart", "Dikey kart", "Dikey kart; üstte delik, büyük dişli ve KILIÇ OTO. Arkada ADİL KILIÇ, "
-             "telefon ve küçük dişli.", A.rrect(W, H, 4.0), (0.0, H / 2 - 5.6), body=V[v]["body"])
+    c = card("dikey_kart", "Dikey kart", "Dikey kart; üstte delik, büyük dişli ve KILIÇ OTO. Arkada ADİL KILIÇ ve "
+             "telefon.", A.rrect(W, H, 4.0), (0.0, H / 2 - 5.6), body=V[v]["body"])
     c.front += kart_logo((-W / 2 + 2.6, -H / 2 + 3.0, W / 2 - 2.6, H / 2 - 11.0), v, cap_max=4.6)
-    ad, ic = isim(3.4, 0.0, H / 2 - 13.6, W - 5.0)
-    ph, bot = phone_lines(0.0, H / 2 - 21.0, W - 5.0, 4.4)
-    c.back += [(ad, V[v]["txt"]), (rule(-9.0, 9.0, H / 2 - 18.0), V[v]["acc"]), (ph, V[v]["txt"])]
-    c.back += place(k_mark(12.0, v=v), 0.0, (bot + (-H / 2 + 3.0)) / 2)
+    arka(c, v, 0.0, -3.0, W - 5.0, isim_cap=3.6, phone_cap=4.6)
     return c
 
 
@@ -362,7 +362,8 @@ def m09(v):
     W, H = 32.0, 48.0
     tag = A.rrect(W, H, 7.0)
     hole = (0, H / 2 - 6.4)
-    c = card("kunye", "Künye", "Künye biçimi; iki yüzde de ince çerçeve, dişli ve iki satır KILIÇ / OTO.",
+    c = card("kunye", "Künye", "Künye biçimi; iki yüzde de ince çerçeve, önde dişli ve iki satır KILIÇ / OTO, arkada "
+             "ADİL KILIÇ ve telefon.",
              tag, hole, body=V[v]["body"])
     frame = A.outline(tag, 0.9, inset=1.7) - A.circle(HOLE_R + 3.4, *hole)
     c.front += [(frame, V[v]["cizgi"])]
@@ -375,11 +376,8 @@ def m09(v):
         o = kalin(f.text("OTO", cap, 0, b[1] - 0.2 * R - cap * 2.3, tracking=cap * 0.2), cap)
         return items + [(a, V[v]["ad"]), (o, V[v]["oto"])]
     c.front += fit(dik, (-W / 2 + 4.6, -H / 2 + 4.2, W / 2 - 4.6, H / 2 - 12.6))[0]
-    ad, ic = isim(3.2, 0.0, H / 2 - 14.4, W - 8.0)
-    ph, bot = phone_lines(0.0, H / 2 - 21.6, W - 8.0, 4.4)
-    c.back += [(frame, V[v]["cizgi"]), (ad, V[v]["txt"]), (rule(-9.0, 9.0, H / 2 - 18.6), V[v]["acc"]),
-               (ph, V[v]["txt"])]
-    c.back += place(k_mark(11.0, v=v), 0.0, (bot + (-H / 2 + 4.0)) / 2)
+    c.back += [(frame, V[v]["cizgi"])]
+    arka(c, v, 0.0, -3.4, W - 8.0, isim_cap=3.4, phone_cap=4.6)
     return c
 
 
