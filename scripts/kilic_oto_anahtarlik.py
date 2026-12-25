@@ -207,12 +207,12 @@ def rule(x0, x1, y, t=0.8):
     return A.rect(x0, y - t / 2, cx - 2.7, y + t / 2) + A.rect(cx + 2.7, y - t / 2, x1, y + t / 2) + somun(cx, y)
 
 
-def arka(c, v, cx, cy, w, isim_cap=3.6, phone_cap=4.4):
+def arka(c, v, cx, cy, w, isim_cap=3.6, phone_cap=4.4, min_cap=3.2):
     """Arka yüz (arka görünüş koordinatlarında): ADİL KILIÇ, somunlu çizgi, telefon. Blok dikeyde cy'ye ortalanır."""
     vv = V[v]
     ad, ic = isim(isim_cap, cx, -isim_cap / 2, w)
     ry = -ic - 3.0
-    ph, bot = phone_lines(cx, ry - 3.0, w, phone_cap)
+    ph, bot = phone_lines(cx, ry - 3.0, w, phone_cap, min_cap)
     parts = [(ad, vv["txt"]), (rule(cx - min(w, 30) / 2, cx + min(w, 30) / 2, ry), vv["acc"]), (ph, vv["txt"])]
     dy = cy - bot / 2
     c.back += [(cs.translate((0, dy)), col) for cs, col in parts]
@@ -250,7 +250,7 @@ def m02(v):
     c = card("yatay_logo", "Yatay logo", "İnce yatay kart; solda delik, dişli ve iki satır KILIÇ / OTO yan yana.",
              A.rrect(W, H, 4.0), (-W / 2 + 5.5, 0.0), body=V[v]["body"])
     c.front += fit(lambda R: line(R, v), (-W / 2 + 10.6, -H / 2 + 2.6, W / 2 - 3.0, H / 2 - 2.6))[0]
-    arka(c, v, -3.2, 0.0, 34.0)
+    arka(c, v, -3.6, 0.0, 36.0, isim_cap=3.4, phone_cap=4.2, min_cap=3.0)
     return c
 
 
@@ -264,7 +264,7 @@ def m03(v):
     c.front += [(frame - A.circle(HOLE_R + 3.2, *hole), V[v]["cizgi"])]
     c.front += kart_logo((-W / 2 + 4.8, -H / 2 + 3.6, W / 2 - 4.8, H / 2 - 3.6), v, cap_max=4.6)
     c.back += [(frame - A.circle(HOLE_R + 3.2, -hole[0], hole[1]), V[v]["cizgi"])]
-    arka(c, v, 0.0, -1.2, 34.0)
+    arka(c, v, 0.0, -1.0, 39.0, isim_cap=3.6, phone_cap=4.2, min_cap=3.0)
     return c
 
 
@@ -274,21 +274,21 @@ def m04(v):
     hole = (0.0, 14.4)
     c = card("disli_rozet", "Dişli rozet", "Dişli çark biçimi; içte halka, ortada logo. Arkada ADİL KILIÇ ve telefon.",
              shape, hole, body=V[v]["body"])
-    ring = (A.circle(17.6) - A.circle(16.7)) - A.circle(HOLE_R + 3.0, *hole)
+    ring = (A.circle(19.3) - A.circle(18.5)) - A.circle(HOLE_R + 3.0, *hole)
     c.front += [(ring, V[v]["cizgi"])]
-    c.front += fit(lambda r: stack(r, v), (-11.6, -12.6, 11.6, 9.4))[0]
+    c.front += fit(lambda r: stack(r, v), (-13.4, -12.0, 13.4, 10.0))[0]
     c.back += [(ring, V[v]["cizgi"])]
-    arka(c, v, 0.0, -2.2, 26.0, phone_cap=4.0)
+    arka(c, v, 0.0, -2.4, 31.0, isim_cap=3.6, phone_cap=4.0, min_cap=3.0)
     return c
 
 
 def m05(v):
-    hx, hr = -25.0 + 8.6, 8.6                     # halka ağzı (yıldız uç) merkezi ve yarıçapı
+    hx, hr = -25.0 + 7.8, 7.8                     # halka ağzı (yıldız uç) merkezi ve yarıçapı
     hw = 6.6                                      # sap yarı genişliği
     ex = 25.0 - hw
     shape = rounded(A.union(A.circle(hr, hx, 0.0), A.rect(hx, -hw, ex, hw), A.circle(hw, ex, 0.0))
                     .offset(1.4, J).offset(-1.4, J), 0.4)
-    rr = 4.1
+    rr = 3.7
     hexa = A.polygon([(hx + rr * math.cos(k * math.pi / 3), rr * math.sin(k * math.pi / 3)) for k in range(6)])
     c = card("anahtar", "Yıldız anahtar", "Anahtar (yıldız uç) biçimi; altıgen ağız halka deliği olur. Sapta KILIÇ "
              "OTO, arkada ADİL KILIÇ ve telefon.", shape, None, body=V[v]["body"], holes=hexa)
@@ -297,12 +297,18 @@ def m05(v):
     c.front += wm
     ring = A.circle(rr + 2.2, hx, 0.0) - A.circle(rr + 1.4, hx, 0.0)
     c.front += [(ring, V[v]["acc"])]
-    bx0, bx1 = -(ex + hw - 2.0), -(hx + hr + 0.8)           # arka görünüşte sap solda
-    ad, ic = isim(3.4, (bx0 + bx1) / 2, 2.6, bx1 - bx0)
-    ph, _ = phone_lines((bx0 + bx1) / 2, 0.4, bx1 - bx0, 4.0, min_cap=3.0)
-    ph = ph.translate((0, -0.6 - ph.bounds()[3] + 0.4))
-    ad = ad.translate((0, 0.8 - ad.bounds()[1]))
-    c.back += [(ad, V[v]["txt"]), (ph, V[v]["acc"] if v != "kir" else WHT)]
+    bx0, bx1 = -(ex + hw - 1.6), -(hx + hr + 0.6)           # arka görünüşte sap solda
+    bx = (bx0 + bx1) / 2
+    f = G.outfit()
+    pc = f.fit_cap(PHONE, 3.8, bx1 - bx0, 0.15)             # telefon tek satır (sapın boyu)
+    ph = f.text(PHONE, pc, bx, 0.0, tracking=0.15)
+    ad, ic = isim(3.0, bx, 0.0, bx1 - bx0)
+    gap = 1.5
+    tot = ic + gap + pc
+    ad = ad.translate((0, tot / 2 - ic / 2))
+    ph = ph.translate((0, -tot / 2 + pc / 2))
+    c.back += [(ad, V[v]["acc"]), (ph, V[v]["txt"])]
+    c.min_phone = pc
     return c
 
 
@@ -385,7 +391,7 @@ def m10(v):
     c.front += [(inner, V[v]["cizgi"])]
     c.front += fit(lambda R: line(R, v), (-12.0, -10.0, 15.0, 10.0))[0]
     c.back += [(A.outline(shape, 0.9, inset=1.8) - A.circle(HOLE_R + 3.0, -hole[0], hole[1]), V[v]["cizgi"])]
-    arka(c, v, -2.6, 0.0, 26.0, phone_cap=4.0)
+    arka(c, v, -2.8, 0.0, 32.0, isim_cap=3.6, phone_cap=4.0, min_cap=3.0)
     return c
 
 
