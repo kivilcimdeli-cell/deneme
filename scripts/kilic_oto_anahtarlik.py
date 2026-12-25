@@ -325,8 +325,14 @@ def m06(v):
     by = -H / 2 + 1.4 + 4.6
     band = A.rrect(W - 2.8, 9.2, 2.6, 0.0, by)
     f = font_ad()
-    cap = min(5.0, f.fit_cap("KILIÇ OTO", 5.0, W - 12, 0.4))
-    yz = kalin(f.text("KILIÇ OTO", cap, 0.0, by + 0.5, tracking=0.4), cap)
+    cap = 5.0
+    while True:
+        yz = kalin(f.text("KILIÇ OTO", cap, 0.0, 0.0, tracking=0.4), cap)
+        yb = yz.bounds()
+        if yb[3] - yb[1] <= 9.2 - 2 * 1.1:
+            break
+        cap -= 0.1
+    yz = yz.translate((0, by - (yb[1] + yb[3]) / 2))
     kalan = band - yz
     ince = kalan - kalan.offset(-0.31, J).offset(0.31, J)       # şeritte 0,6 mm'den ince kalan çentikler doldurulur
     yz = A.union(yz, *[q for q in ince.decompose() if q.area() > 0.2]).offset(0.02, J)
@@ -458,22 +464,17 @@ def iletisim(dr, cx, y, size=26, col=B_PAPER, ikon_col=B_ORANGE):
 
 
 def header(dr, im, W, title, sub):
-    """BOYDE LABS başlığı: solda BOYDE logosu ve sözü, sağda müşteri (KILIÇ OTO logosu), altta turuncu çizgi."""
+    """BOYDE LABS başlığı: solda logo ve sözü, sağda katman çizgileri. Müşteri logosu konmaz (kullanıcı istemedi)."""
     dr.rectangle((0, 0, W, 262), fill=B_INK)
     for k in range(5):                                          # katman çizgileri (logodaki katmanlara gönderme)
         y = 70 + k * 26
-        dr.rounded_rectangle((W - 700 + k * 40, y, W - 40, y + 12), 6, fill=(28, 29, 33))
+        dr.rounded_rectangle((W - 700 + k * 46, y, W - 70, y + 12), 6, fill=(34, 35, 40) if k else B_ORANGE)
     lg = boyde_logo("yatay_koyu", 420, 96)
     im.paste(lg, (70, 38), lg)
     dr.text((72, 150), B_SOZ, font=bfont(22, 500), fill=B_GRAY)
     dr.text((72, 214), title, font=bfont(36, 700), fill=B_PAPER, anchor="lm")
     dr.text((72 + dr.textlength(title, font=bfont(36, 700)) + 20, 216), sub, font=bfont(26, 600), fill=B_ORANGE,
             anchor="lm")
-    bx0, by0, bx1, by1 = W - 600, 34, W - 70, 228                # müşteri kutusu
-    dr.rounded_rectangle((bx0, by0, bx1, by1), 26, fill=(30, 31, 35), outline=(46, 47, 52), width=2)
-    dr.text((bx0 + 28, by0 + 22), "MÜŞTERİ", font=bfont(18, 600), fill=B_GRAY)
-    kl = A.fit_into(G.paint(line(10.0), (30, 31, 35), 14.0, pad=0.6).convert("RGBA"), bx1 - bx0 - 70, by1 - by0 - 74)
-    im.paste(kl, (bx0 + 28, by0 + 58))
     dr.rectangle((0, 256, W, 262), fill=B_ORANGE)
 
 
@@ -491,7 +492,7 @@ def footer(im, page_txt=None):
 
 
 def kapak(path):
-    """Kapak: BOYDE logosu, KILIÇ OTO için 25 öneri, hepsi bir arada görünüm, iletişim."""
+    """Kapak: BOYDE logosu, başlık (müşteri adı yalnız yazıyla), hepsi bir arada görünüm, iletişim."""
     W, H = 1654, 2339
     im = Image.new("RGB", (W, H), B_INK)
     dr = ImageDraw.Draw(im)
@@ -502,18 +503,11 @@ def kapak(path):
     im.paste(lg, (90, 90), lg)
     dr.text((94, 270), B_SOZ, font=bfont(30, 500), fill=B_GRAY)
     dr.text((90, 420), "Anahtarlık önerileri", font=bfont(78, 700), fill=B_PAPER)
-    dr.text((94, 520), "Size özel 25 tasarım · 3D baskı, kendi atölyemizde", font=bfont(34, 500), fill=B_SAND)
-    kb = (90, 610, W - 90, 860)                                 # müşteri logosu açık kartta
-    dr.rounded_rectangle(kb, 34, fill=B_PAPER)
-    dr.text((kb[0] + 40, kb[1] + 30), "MÜŞTERİ", font=bfont(22, 600), fill=B_GRAY)
-    kl = A.fit_into(G.paint(line(10.0, "bey"), B_PAPER, 16.0, pad=0.6).convert("RGBA"), 900, 150)
-    im.paste(kl, (kb[0] + 40, kb[1] + 72))
-    dr.text((kb[2] - 40, kb[1] + 112), "ADİL KILIÇ", font=bfont(34, 700), fill=B_INK, anchor="rm")
-    dr.text((kb[2] - 40, kb[1] + 160), PHONE, font=bfont(30, 500), fill=(90, 92, 98), anchor="rm")
+    dr.text((94, 520), "KILIÇ OTO için 25 tasarım · 3D baskı, kendi atölyemizde", font=bfont(34, 500), fill=B_SAND)
     ov = Image.open(os.path.join(OUT_DIR, "hepsi.png")).convert("RGB")
     ov = ov.crop((0, 80, ov.width, ov.height))                  # üst başlık satırı atılır
-    ov = A.fit_into(ov, W - 180, H - 900 - 260)
-    oy, ox = 920, (W - ov.width) // 2
+    ov = A.fit_into(ov, W - 208, H - 270 - 640)
+    oy, ox = 634, (W - ov.width) // 2
     dr.rounded_rectangle((ox - 14, oy - 14, ox + ov.width + 14, oy + ov.height + 14), 30, fill=(244, 245, 247))
     im.paste(ov, (ox, oy))
     dr.rounded_rectangle((90, H - 220, W - 90, H - 80), 30, fill=(30, 31, 35))
