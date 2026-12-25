@@ -7,8 +7,11 @@ kırmızı). Renkler: siyah gövde (kırmızı dişli, beyaz yazı), kırmızı 
 Arka yüz: ADİL KILIÇ, ortasında somun olan çizgi ve telefon 0546 624 02 47.
 
 Baskı kontrolleri GALERİ IŞIK'takilerle aynı (galeri_isik_anahtarlik.check).
-Çıktı : anahtarlik/kilic_oto/<nn>_<model>_<renk>.png, hepsi.png, logo.png, musteri_1..3.png, musteri_katalog.pdf
-Kullanım: python3 scripts/kilic_oto_anahtarlik.py [anahtar ...]
+Müşteri sayfaları ve kapak BOYDE LABS kimliğiyle: logo, "Katman katman, size özel.", telefon/WhatsApp, Instagram
+@boydelabs ve shopier.com/boyde.
+Çıktı : anahtarlik/kilic_oto/<nn>_<model>_<renk>.png, hepsi.png, logo.png, musteri_0_kapak.png, musteri_1..3.png,
+        musteri_katalog.pdf (kapak + 3 sayfa)
+Kullanım: python3 scripts/kilic_oto_anahtarlik.py [anahtar ...]   |   ... sayfa (yalnız sayfalar ve PDF)
 """
 import math
 import os
@@ -407,35 +410,133 @@ for _fn, _rs in MODELS:
 
 # ---------------------------------------------------------------- sayfalar
 
+# BOYDE LABS kimliği (boyde_labs/README.md): mürekkep zemin, BOYDE turuncusu yalnız vurgu, Space Grotesk
+B_INK, B_PAPER, B_ORANGE, B_SAND, B_GRAY = (18, 19, 22), (244, 241, 234), (255, 90, 31), (230, 224, 212), (139, 142, 148)
+B_TEL, B_INSTA, B_WEB = "0546 475 45 08", "@boydelabs", "shopier.com/boyde"
+B_SOZ = "Katman katman, size özel."
+B_LOGO = os.path.join(A.ROOT, "boyde_labs", "logo")
+
+
+def bfont(size, w=700):
+    from PIL import ImageFont
+    fn = {400: "SpaceGrotesk_400Regular.ttf", 500: "SpaceGrotesk_500Medium.ttf", 600: "SpaceGrotesk_600SemiBold.ttf",
+          700: "SpaceGrotesk_700Bold.ttf"}[w]
+    return ImageFont.truetype(os.path.join(A.FONT_DIR, fn), size)
+
+
+def boyde_logo(kind, w, h):
+    im = Image.open(os.path.join(B_LOGO, f"boyde_{kind}.png")).convert("RGBA")
+    return A.fit_into(im, w, h)
+
+
+def ikon(dr, kind, x, y, s, col):
+    """Basit çizgi ikonlar (s piksel kare, sol üst x, y): telefon, kamera (Instagram), çanta (mağaza)."""
+    t = max(2, s // 11)
+    if kind == "tel":
+        dr.rounded_rectangle((x + s * 0.24, y, x + s * 0.76, y + s), s * 0.12, outline=col, width=t)
+        dr.ellipse((x + s * 0.45, y + s * 0.8, x + s * 0.55, y + s * 0.9), fill=col)
+    elif kind == "insta":
+        dr.rounded_rectangle((x, y, x + s, y + s), s * 0.28, outline=col, width=t)
+        dr.ellipse((x + s * 0.27, y + s * 0.27, x + s * 0.73, y + s * 0.73), outline=col, width=t)
+        dr.ellipse((x + s * 0.7, y + s * 0.16, x + s * 0.82, y + s * 0.28), fill=col)
+    else:
+        dr.rounded_rectangle((x + s * 0.08, y + s * 0.32, x + s * 0.92, y + s), s * 0.1, outline=col, width=t)
+        dr.arc((x + s * 0.3, y + s * 0.02, x + s * 0.7, y + s * 0.6), 180, 360, fill=col, width=t)
+
+
+def iletisim(dr, cx, y, size=26, col=B_PAPER, ikon_col=B_ORANGE):
+    """Tek satır iletişim: telefon/WhatsApp · Instagram · Shopier (ortası cx)."""
+    f = bfont(size, 600)
+    items = [("tel", f"{B_TEL}  WhatsApp"), ("insta", B_INSTA), ("magaza", B_WEB)]
+    s, g, sep = int(size * 1.05), int(size * 0.45), int(size * 1.6)
+    widths = [s + g + dr.textlength(t, font=f) for _, t in items]
+    x = cx - (sum(widths) + sep * (len(items) - 1)) / 2
+    for (k, t), w in zip(items, widths):
+        ikon(dr, k, int(x), int(y - s / 2), s, ikon_col)
+        dr.text((x + s + g, y), t, font=f, fill=col, anchor="lm")
+        x += w + sep
+
+
 def header(dr, im, W, title, sub):
-    bas = Image.new("RGB", (W, 260), (22, 22, 24))            # başlık alanı: dişliler bu alanın dışına taşmaz
-    bd = ImageDraw.Draw(bas)
-    for k in range(4):                                         # sağda silik dişliler
-        cx, cy, R = W - 150 - k * 230, 130 + (60 if k % 2 else -40), 120 - k * 14
-        g = gear(R, n=12, phase=k * 0.2)
-        for p in g.to_polygons():
-            bd.polygon([(cx + u, cy - w) for u, w in p], fill=(34, 34, 37))
-        bd.ellipse((cx - R * 0.5, cy - R * 0.5, cx + R * 0.5, cy + R * 0.5), fill=(22, 22, 24))
-    im.paste(bas, (0, 0))
-    logo = A.fit_into(G.paint(line(10.0), (22, 22, 24), 14.0, pad=1.0).convert("RGBA"), 760, 130)
-    im.paste(logo, (70, 36))
-    dr.text((72, 186), title, font=K.fnt(34), fill=(240, 240, 238))
-    dr.text((72 + dr.textlength(title, font=K.fnt(34)) + 20, 194), sub, font=K.fnt(24), fill=RED)
-    dr.rectangle((0, 256, W, 262), fill=RED)
+    """BOYDE LABS başlığı: solda BOYDE logosu ve sözü, sağda müşteri (KILIÇ OTO logosu), altta turuncu çizgi."""
+    dr.rectangle((0, 0, W, 262), fill=B_INK)
+    for k in range(5):                                          # katman çizgileri (logodaki katmanlara gönderme)
+        y = 70 + k * 26
+        dr.rounded_rectangle((W - 700 + k * 40, y, W - 40, y + 12), 6, fill=(28, 29, 33))
+    lg = boyde_logo("yatay_koyu", 420, 96)
+    im.paste(lg, (70, 38), lg)
+    dr.text((72, 150), B_SOZ, font=bfont(22, 500), fill=B_GRAY)
+    dr.text((72, 214), title, font=bfont(36, 700), fill=B_PAPER, anchor="lm")
+    dr.text((72 + dr.textlength(title, font=bfont(36, 700)) + 20, 216), sub, font=bfont(26, 600), fill=B_ORANGE,
+            anchor="lm")
+    bx0, by0, bx1, by1 = W - 600, 34, W - 70, 228                # müşteri kutusu
+    dr.rounded_rectangle((bx0, by0, bx1, by1), 26, fill=(30, 31, 35), outline=(46, 47, 52), width=2)
+    dr.text((bx0 + 28, by0 + 22), "MÜŞTERİ", font=bfont(18, 600), fill=B_GRAY)
+    kl = A.fit_into(G.paint(line(10.0), (30, 31, 35), 14.0, pad=0.6).convert("RGBA"), bx1 - bx0 - 70, by1 - by0 - 74)
+    im.paste(kl, (bx0 + 28, by0 + 58))
+    dr.rectangle((0, 256, W, 262), fill=B_ORANGE)
+
+
+def footer(im, page_txt=None):
+    """BOYDE iletişim şeridi: seçim notu, telefon/WhatsApp, Instagram, Shopier ve BOYDE simgesi."""
+    W, H = im.size
+    dr = ImageDraw.Draw(im)
+    dr.rectangle((0, H - 150, W, H), fill=(244, 244, 242))
+    dr.rounded_rectangle((50, H - 140, W - 50, H - 24), 24, fill=B_INK)
+    sm = boyde_logo("simge_koyu", 70, 70)
+    im.paste(sm, (84, H - 82 - sm.height // 2), sm)
+    dr.text((W / 2 + 30, H - 108), page_txt or "Beğendiğiniz modelin numarasını bize yazmanız yeterli.",
+            font=bfont(28, 700), fill=B_ORANGE, anchor="mm")
+    iletisim(dr, W / 2 + 30, H - 58, 25)
+
+
+def kapak(path):
+    """Kapak: BOYDE logosu, KILIÇ OTO için 25 öneri, hepsi bir arada görünüm, iletişim."""
+    W, H = 1654, 2339
+    im = Image.new("RGB", (W, H), B_INK)
+    dr = ImageDraw.Draw(im)
+    for k in range(7):                                          # katman şeritleri
+        y = 120 + k * 34
+        dr.rounded_rectangle((W - 820 + k * 46, y, W - 60, y + 16), 8, fill=(28, 29, 33) if k else B_ORANGE)
+    lg = boyde_logo("yatay_koyu", 620, 150)
+    im.paste(lg, (90, 90), lg)
+    dr.text((94, 270), B_SOZ, font=bfont(30, 500), fill=B_GRAY)
+    dr.text((90, 420), "Anahtarlık önerileri", font=bfont(78, 700), fill=B_PAPER)
+    dr.text((94, 520), "Size özel 25 tasarım · 3D baskı, kendi atölyemizde", font=bfont(34, 500), fill=B_SAND)
+    kb = (90, 610, W - 90, 860)                                 # müşteri logosu açık kartta
+    dr.rounded_rectangle(kb, 34, fill=B_PAPER)
+    dr.text((kb[0] + 40, kb[1] + 30), "MÜŞTERİ", font=bfont(22, 600), fill=B_GRAY)
+    kl = A.fit_into(G.paint(line(10.0, "bey"), B_PAPER, 16.0, pad=0.6).convert("RGBA"), 900, 150)
+    im.paste(kl, (kb[0] + 40, kb[1] + 72))
+    dr.text((kb[2] - 40, kb[1] + 112), "ADİL KILIÇ", font=bfont(34, 700), fill=B_INK, anchor="rm")
+    dr.text((kb[2] - 40, kb[1] + 160), PHONE, font=bfont(30, 500), fill=(90, 92, 98), anchor="rm")
+    ov = Image.open(os.path.join(OUT_DIR, "hepsi.png")).convert("RGB")
+    ov = ov.crop((0, 80, ov.width, ov.height))                  # üst başlık satırı atılır
+    ov = A.fit_into(ov, W - 180, H - 900 - 260)
+    oy, ox = 920, (W - ov.width) // 2
+    dr.rounded_rectangle((ox - 14, oy - 14, ox + ov.width + 14, oy + ov.height + 14), 30, fill=(244, 245, 247))
+    im.paste(ov, (ox, oy))
+    dr.rounded_rectangle((90, H - 220, W - 90, H - 80), 30, fill=(30, 31, 35))
+    dr.text((W / 2, H - 182), "Modeller, ön ve arka yüzleriyle sonraki sayfalarda. Beğendiğinizin numarasını yazın.",
+            font=bfont(28, 600), fill=B_ORANGE, anchor="mm")
+    iletisim(dr, W / 2, H - 122, 27)
+    im.save(path, optimize=True)
+    return path
 
 
 def customer_pages(concepts, per_page=10, start_page=1, total=None):
     total = total or len(CONCEPTS)
     G.header = header
-    G.ORANGE = RED
+    G.ORANGE = B_ORANGE
     G.OUT_DIR = OUT_DIR
     paths = G.customer_pages(concepts, per_page, start_page, total, kart_bg=(232, 234, 238))
     for p in paths:
         im = Image.open(p)
         dr = ImageDraw.Draw(im)
-        dr.rectangle((60, 284, 1640, 330), fill=(244, 244, 242))
-        dr.text((70, 290), "Siyah, kırmızı ve beyaz gövde · en çok 50 × 50 mm · arka yüzde ADİL KILIÇ ve telefon "
-                           "numarası", font=K.fnt(24), fill=(40, 40, 44))
+        dr.rectangle((60, 280, 1640, 334), fill=(244, 244, 242))
+        dr.text((70, 307), "KILIÇ OTO için · siyah, kırmızı ve beyaz gövde · en çok 50 × 50 mm · arka yüzde ADİL "
+                           "KILIÇ ve telefon", font=bfont(24, 500), fill=(40, 40, 44), anchor="lm")
+        footer(im)
         im.save(p, optimize=True)
     return paths
 
@@ -471,6 +572,9 @@ def main():
     if only == ["logo"]:
         logo_sheet(os.path.join(OUT_DIR, "logo.png"))
         return
+    if only == ["sayfa"]:                                     # yalnız müşteri sayfaları, kapak ve PDF
+        sayfalar(list(range(1, len(CONCEPTS) + 1)))
+        return
     todo = [i for i, fn in enumerate(CONCEPTS, 1) if not only or any(o in fn().key for o in only)]
     with Pool(3) as pool:
         rows = pool.map(build, todo)
@@ -479,15 +583,22 @@ def main():
         bad = sum(b for _, b in rows)
         if not only:
             logo_sheet(os.path.join(OUT_DIR, "logo.png"))
-            for eski in os.listdir(OUT_DIR):
-                if eski.startswith("musteri_") and eski.endswith(".png"):
-                    os.remove(os.path.join(OUT_DIR, eski))
-            jobs = [("genel", todo)] + [(k // 10 + 1, todo[k:k + 10]) for k in range(0, len(todo), 10)]
-            pages = pool.map(build_pages, jobs)
-            pdf = [Image.open(p).convert("RGB") for ps in pages[1:] for p in ps]
-            pdf[0].save(os.path.join(OUT_DIR, "musteri_katalog.pdf"), save_all=True, append_images=pdf[1:],
-                        resolution=200)
+    if not only:
+        sayfalar(todo)
     print("sorunlu:", bad)
+
+
+def sayfalar(todo):
+    from multiprocessing import Pool
+    for eski in os.listdir(OUT_DIR):
+        if eski.startswith("musteri_") and eski.endswith(".png"):
+            os.remove(os.path.join(OUT_DIR, eski))
+    jobs = [("genel", todo)] + [(k // 10 + 1, todo[k:k + 10]) for k in range(0, len(todo), 10)]
+    with Pool(3) as pool:
+        pages = pool.map(build_pages, jobs)
+    kp = kapak(os.path.join(OUT_DIR, "musteri_0_kapak.png"))
+    pdf = [Image.open(kp).convert("RGB")] + [Image.open(p).convert("RGB") for ps in pages[1:] for p in ps]
+    pdf[0].save(os.path.join(OUT_DIR, "musteri_katalog.pdf"), save_all=True, append_images=pdf[1:], resolution=200)
 
 
 if __name__ == "__main__":
