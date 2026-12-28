@@ -59,14 +59,14 @@ def ve_kontur():
         return json.load(f)
 
 
-def d_harfi(H, ayrinti):
+def d_harfi(H, ayrinti, cizgi=0.8):
     """D; ince ögeler mm'ye göre kalınlaşır (çizgi ≥ 0,75, boşluk ≥ 0,7 mm)."""
     mm = HP / H                                                  # 1 mm kaç piksel
     ic = of(D_IC, -max(0.0, 0.72 * mm - 21) / HP)              # üst ve alt ince kol en az 0,72 mm
     d = D_DIS - ic
     if ayrinti == 0:
         return d
-    t, g = max(26, 0.8 * mm), max(26, 0.75 * mm)
+    t, g = max(26, cizgi * mm), max(26, 0.75 * mm)
     lx = 440.0 if ayrinti == 1 else 425.0                        # lambanın yeri
     r = max(62, 1.75 * mm)
     ust = 70.0 if ayrinti == 1 else 150.0
@@ -93,16 +93,16 @@ def d_harfi(H, ayrinti):
     return d
 
 
-def logo(H, ayrinti=None):
-    """D&K, yükseklik H mm, ortada. Döner (D, &, K) birleşik kesit."""
+def logo(H, ayrinti=None, cizgi=0.8):
+    """D&K, yükseklik H mm, ortada; cizgi: en ince çizgi (mm; baskıda kabartma için 1,0)."""
     if ayrinti is None:
         ayrinti = 2 if H >= 13.0 else 1 if H >= 9.5 else 0
-    d = d_harfi(H, ayrinti).scale((H, H))
-    w = max(44, 0.8 * HP / H) / 2 * 0.7071                       # K'nin ince kolu en az 0,8 mm
+    d = d_harfi(H, ayrinti, cizgi).scale((H, H))
+    w = max(44, cizgi * HP / H) / 2 * 0.7071                       # K'nin ince kolu en az 0,8 mm
     kol = yol((1150 - w, 428 - w), (1455 - w, 125 - w), (1455 + w, 125 + w), (1150 + w, 428 + w))
     ara = max(0.0, 14.0 - H) * 0.07                              # küçük boyda harf araları açılır
     k = (K_ + kol).scale((H, H)).translate((2 * ara, 0))
-    v = of(m3.CrossSection(ve_kontur(), m3.FillRule.EvenOdd).scale((H, H)), max(0.1, (0.76 - 17 / HP * H) / 2)).translate((ara, 0))
+    v = of(m3.CrossSection(ve_kontur(), m3.FillRule.EvenOdd).scale((H, H)), max(0.1, (cizgi - 0.04 - 17 / HP * H) / 2)).translate((ara, 0))
     v = v - of(k, 0.7) - of(D_DIS.scale((H, H)), 0.7)
     r = 0.31                                                     # 0,6 mm'den ince sivri uçlar yuvarlanır
     hepsi = [of(of(q, -r), r) for q in (d, v, k)]
