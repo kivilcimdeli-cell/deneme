@@ -89,7 +89,8 @@ def d_harfi(H, ayrinti, cizgi=0.8):
         a, b = 262 + g, 560.0
         y0, y1 = 478.0, 636 - g
         orta = (a + b) / 2
-        d = d + ((kutu(a, y0, orta - g / 2, y1) + kutu(orta + g / 2, y0, b, y1)) ^ of(ic, -g / HP))
+        govde = kutu(a, y0, orta - g / 2, y1) + kutu(orta + g / 2, y0, b, y1) if H >= 13 else kutu(a, y0, b, y1)
+        d = d + (govde ^ of(ic, -g / HP))                        # küçük boyda tek parça: ufak kapaklar kopmasın
     return d
 
 
