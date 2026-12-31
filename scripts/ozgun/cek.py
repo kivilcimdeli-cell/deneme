@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cizim import ciz  # noqa: E402
 
 FON = {1: "#F9D9C6", 2: "#FBE7AE", 3: "#E6DAF7", 4: "#D3DEEA", 5: "#BFE6E1", 6: "#F3E8D3", 7: "#CFE2C8"}
+UZUN = (5, 29, 31, 36)
 KAT = [(1, 4, 1), (5, 8, 2), (9, 11, 3), (12, 19, 4), (20, 25, 5), (26, 31, 6), (32, 36, 7)]
 
 
@@ -36,7 +37,9 @@ def main():
             s = dict(sahneler[j])
             P = s.pop("P")
             w = W if j == 0 else int(W * 0.7)
-            H = int(w * (0.66 if j == 0 else 0.8))
+            H = int(w * (0.581 if j == 0 and k in UZUN else 0.66 if j == 0 else 0.8))
+            if j == 0 and k in UZUN:                          # uzun ürünler: sayfa kadrajıyla aynı oran, payı geniş
+                s["bosluk"] = 1.2
             ciz(P, os.path.join(cikti, f"{k:02d}_{j}.jpg"), w, H, zemin=s.pop("zemin", FON[kategori(k)]), spp=spp, is_parcacigi=max(1, 4 // n), **s)
             print(f"{k:02d}_{j} {sum(len(p.F) for p in P)} yüz {time.time() - t:.0f} s", file=sys.stderr, flush=True)
         except Exception as e:  # noqa: BLE001
