@@ -28,6 +28,8 @@ def main():
     onceki, sahneler = None, None
     for k, j in isler:
         t = time.time()
+        if os.path.exists(os.path.join(cikti, f"{k:02d}_{j}.jpg")):
+            continue
         try:
             if onceki != k:
                 sahneler, onceki = urun(k), k

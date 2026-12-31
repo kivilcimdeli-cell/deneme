@@ -45,7 +45,7 @@ def kedi_bas(renk, kulak="pembe", hal="gulen"):
     P = [ag("Kedi başı", erit(2.5, g, *k), (-14, -10, 0), (14, 10, 27), renk, 0.38)]
     P += [ag("Kulak içi", don(kesisim(silindir((0, 0, 0), 2.6, 5.4, 0.8, 0.5), lambda x, y, z: np.abs(y + 1.9) - 1.0), T(s * 7.2, 1, 16.2) @ R("y", s * 17)), (-14, -4, 14), (14, 4, 26), kulak, 0.25) for s in (-1, 1)]
     P += yuz(g, (0, 10.5), 5.0, hal, taban=3, yanak="gul" if renk == "turuncu" else "turuncu")
-    return P
+    return P + simge(g, 9.0, (0, 10.5), "arka", "kagit" if renk != "kagit" else "murekkep", taban=2)
 
 
 def esnek_kedi(renk="turuncu", ikinci="kagit", kapali=False, ad=None):
@@ -57,7 +57,8 @@ def esnek_kedi(renk="turuncu", ikinci="kagit", kapali=False, ad=None):
     P = []
     for i, (x, y, a) in enumerate(N):
         k = 1.0 - 0.45 * i / n
-        P += tasi([bogum(8.6, 15.5 * k, 12 * k, renk if i % 3 else ikinci)], T(x, y, 0), R("z", a + 180))
+        b = [bogum(8.6, 15.5 * k, 12 * k, renk if i % 3 else ikinci)]
+        P += tasi(b, T(x, y, 0), R("z", a + 180))
     x, y, a = N[0]
     b = tasi(kedi_bas(renk), R("x", 0))
     P += tasi(b, T(x, y, 0), R("z", a - 90 + (0 if kapali else 0)), T(0, -8.0, 0.5))
@@ -69,13 +70,8 @@ def esnek_kedi(renk="turuncu", ikinci="kagit", kapali=False, ad=None):
 def u11():
     a, b = esnek_kedi(), esnek_kedi("koyugri", "lila")
     c = esnek_kedi("lila", "kagit", True)
-    r = tasi(a, R("x", 180))
-    ters = tasi(r, T(0, 0, -sinir(r)[0][2]))
-    tek = tasi([bogum(8.6, 15.5, 12, "turuncu")], S(2.2)) + tasi([bogum(8.6, 15.0, 12, "kagit")], T(26, 0, 0), S(2.2))
-    g = kutu((0, 0, 13.2), (16.2, 34, 26.4), 11)
-    tek += simge(g, 11, (0, 0.5), "ust", "kagit", taban=10)
-    del ters
-    return [dict(P=diz((a, -46, 8, -6), (b, -40, -34, -4)), az=-24, el=40), dict(P=c, az=-6, el=44), dict(P=tek, az=-28, el=34)]
+    tek = diz((kedi_bas("turuncu"), -17, 0, 12), (kedi_bas("koyugri"), 17, 6, 172))
+    return [dict(P=diz((a, -46, 8, -6), (b, -40, -34, -4)), az=-24, el=40), dict(P=c, az=-6, el=44), dict(P=tek, az=-4, el=16)]
 
 
 # ---------------------------------------------------------------- 12 katman topu
@@ -474,6 +470,7 @@ def u21():
 def aksolotl(renk="pembe", solungac="gul", ek=True, isik=False):
     g = elips((0, 0, 10.5), (17, 12.5, 10.5))
     P = [ag("Baş", g, (-17.2, -13, 0), (17.2, 13, 21.2), renk, 0.42)] + yuz(g, (0, 11), 8.4, "mutlu", taban=2, yanak="turuncu", ara=1.15)
+    P += simge(g, 7.0, (0, -4.0), "ust", "murekkep" if renk == "kagit" else "kagit", taban=12)
     for s in (-1, 1):
         for i, (u, z) in enumerate(((52, 15), (22, 11.5), (-8, 8))):
             t = math.radians(u)
@@ -559,6 +556,7 @@ def yilan(renkler, f=None, n=16, rakam="kagit"):
     B = [ag("Yılan başı", h, (-19.5, -9.6, 0), (1.5, 9.6, 11.6), renkler[0], 0.36)]
     B += [ag("Göz", kesisim(sis(h, 0.4), elips((-13.2, s * 5.4, 9.2), (1.8, 1.5, 3))), (-16, -8, 6), (-10, 8, 12), "murekkep", 0.2) for s in (-1, 1)]
     B += [ag("Göz ışığı", kesisim(sis(h, 0.6), elips((-13.9, s * 5.4 + 0.4, 9.8), (0.6, 0.6, 3))), (-16, -8, 6), (-10, 8, 12), "beyaz", 0.12) for s in (-1, 1)]
+    B += simge(h, 6.4, (-7.0, 0), "ust", "kagit" if renkler[0] != "kagit" else "murekkep", taban=6, turuncu="murekkep" if renkler[0] == "turuncu" else "turuncu")
     B += [ag("Dil", uzat(cokgen2([[(-19, -0.8), (-23, -0.8), (-26, -2.6), (-24.4, 0), (-26, 2.6), (-23, 0.8), (-19, 0.8)]]), 3.4, 4.6, 0.3), (-27, -3, 3), (-18, 3, 5), "gul", 0.2)]
     P += tasi(B, T(x, y, 0), R("z", a), T(-3.4, 0, 0))
     x, y, a = N[-1]
