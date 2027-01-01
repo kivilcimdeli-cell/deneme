@@ -20,3 +20,6 @@ python3 scripts/sevgili/katalog.py
 
 54 hazır ürün, 12 mağaza; bağlantılar `piyasa_kaynaklari.md`. PDF mağaza görselleri içerdiği için repoya konmaz
 (`.gitignore`) ve müşteriye gösterilmez. Üretici: `scripts/sevgili/piyasa_katalog.py`. Seçilen ürün kopyalanmaz, yeniden çizilir.
+
+İkinci liste (P55–P108, 54 ürün, tamamı yabancı 7 mağaza): aynı betik `yurtdisi` ile çalışır, çıktı `yurtdisi_ornekleri.pdf`
+(repoya konmaz), bağlantılar `yurtdisi_kaynaklari.md`.
