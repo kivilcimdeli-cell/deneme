@@ -46,7 +46,7 @@ U = {
       "Üç kısa kelime", "164 × 152 × 10 mm", "Kalp ve çerçeve ayrı renk", ("Dokuz parça", "Ayaklı, siyah ve gül kurusu")),
 }
 SIRA = [1, 3, 4, 2, 8, 9, 10, 11, 12, 6, 7, 5, 16, 15, 13, 14]
-REHBER = [("Ona ne alsam bilmiyorum", "En güvenli üçlü: isim, ışık, çiçek.", (1, 6, 14)), ("Erkek arkadaşım için", "Masada, arabada, cepte kullanacağı şeyler.", (13, 8, 9)),
+REHBER = [("Ona ne alsam bilmiyorum", "En güvenli üçlü: ışık, çiçek, takı tabağı.", (1, 6, 14)), ("Erkek arkadaşım için", "Masada, arabada, cepte kullanacağı şeyler.", (13, 8, 9)),
           ("Evlenme teklif edeceğim", "Soruyu siz sorun, cümleyi ürün kursun.", (5, 16, 4)), ("Ayrı şehirlerdeyiz", "Mesafeyi küçültmez ama güzelleştirir.", (10, 12, 8)), ("Küçük ama düşünülmüş", "Bütçeyi zorlamadan kişiye özel.", (8, 15, 14))]
 
 CSS = """
