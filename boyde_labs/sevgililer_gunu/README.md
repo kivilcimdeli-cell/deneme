@@ -15,3 +15,8 @@ pip install bpy==5.3.1 manifold3d uharfbuzz fonttools segno scipy      # Python 
 python3 scripts/sevgili/cek.py boyde_labs/sevgililer_gunu/gorsel 1400 26 0/1     # var olanı atlar; 4 süreç: 0/4 … 3/4
 python3 scripts/sevgili/katalog.py
 ```
+
+## Piyasa örnekleri (iç seçim kataloğu)
+
+54 hazır ürün, 12 mağaza; bağlantılar `piyasa_kaynaklari.md`. PDF mağaza görselleri içerdiği için repoya konmaz
+(`.gitignore`) ve müşteriye gösterilmez. Üretici: `scripts/sevgili/piyasa_katalog.py`. Seçilen ürün kopyalanmaz, yeniden çizilir.

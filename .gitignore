@@ -19,3 +19,5 @@ boyde_labs/trendyol/kaynak_plaka/*.npz
 boyde_labs/agac_susu/gercek/_doku/
 boyde_labs/agac_susu/3mf/_onbellek/
 hoparlor_kapagi/sarki_sozleri/foto/
+# mağaza görselleri içerir, yalnız iç kullanım
+boyde_labs/sevgililer_gunu/piyasa_ornekleri.pdf
