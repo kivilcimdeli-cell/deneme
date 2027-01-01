@@ -23,3 +23,7 @@ python3 scripts/sevgili/katalog.py
 
 İkinci liste (P55–P108, 54 ürün, tamamı yabancı 7 mağaza): aynı betik `yurtdisi` ile çalışır, çıktı `yurtdisi_ornekleri.pdf`
 (repoya konmaz), bağlantılar `yurtdisi_kaynaklari.md`.
+
+Dördüncü liste (Y01–Y36): ilk üç katalog beğenilmedi, yerine dört yeni yön (sürprizli mekanik, solmayan çiçek, tasarım
+lamba ve vazo, ucuz küçük ürün). Her üründe bulunan satış izi yazar. Üretici `scripts/sevgili/dort_yon.py <görsel klasörü>`,
+çıktı `dort_yon_ornekleri.pdf` (repoya konmaz), bağlantılar `dort_yon_kaynaklari.md`.

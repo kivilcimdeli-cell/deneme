@@ -46,3 +46,15 @@ Bir satıcı rehberine göre "heart keychain" araması ayda yaklaşık 3.600, Ş
 ## Takvim önerisi
 
 14 Şubat 2027 pazar. Yayın Ocak'ın ilk yarısı, yoğun sipariş 1–7 Şubat, kargolu son sipariş için öneri 8 Şubat.
+
+## Satış izi araştırması (1 Ocak 2027)
+
+Ürün başına satış adedi hiçbir sitede açık değil; aşağıdakiler dolaylı iz. Etsy, MakerWorld ve Trendyol sayıları arama
+sonuçlarından geldi, sayfalar açılıp doğrulanamadı.
+
+- Litofan lamba: satan mağazanın toplamı 9.800, yorum 2.300 ([Etsy](https://www.etsy.com/listing/1289420843/custom-lithophane-lamp-personalized-3d)).
+- 3D baskı masa lambası: Olee3DArt mağazası 17.800 satış ([Etsy](https://www.etsy.com/ie/listing/1782833590/boho-mediterranean-table-lamp-3d-printed)), 3DPLamp 2.800 ([Etsy](https://www.etsy.com/shop/3DPLamp)).
+- Gül demeti 25 $, yanında 695 ([Etsy](https://www.etsy.com/market/3d_printed_bouquet)); kalpli gül modeli yaklaşık 24.000 indirme ([MakerWorld](https://makerworld.com/en/models/2157365-eternal-love-rose-heart-edition-valentine-s-day)).
+- Açılan gül kutusu 17,99 $, yanında 128; MakerWorld'de yüzük/hediye kutusu sayacı 6.500.
+- Mini şişe anahtarlık: satıcı beyanı 25.000–30.000 adet ([3D Print Co](https://www.3dprintco.com/product-page/mini-bottle-keychain)).
+- Trendyol'da 3D baskı çiçek buketi olarak yalnız bir boyama seti göründü (499 TL); kumaş ve saten buketler 339–788 TL.
