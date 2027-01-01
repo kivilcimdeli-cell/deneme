@@ -63,6 +63,8 @@ def main():
 
     def ol(k):
         w, d, h = json.load(open(os.path.join(kay, f"{k:02d}.json")))
+        if k == 39:
+            w = 200      # çizimde bir çubuk yarı çekili, ölçü kapalı hâlin
         if 36 <= k <= 49 and k not in (38, 47, 48):
             a, b = (w, d) if k == 46 else (w, h)
             return f"{a} × {b} mm"
@@ -75,7 +77,7 @@ def main():
         return f'<div class="alt"><img src="file://{LOGO}/boyde_yatay_acik.svg"><span>{TEL} · {INSTA} · {len(P) + 1}</span></div>'
     kap = "".join(f'<img src="{im(k)}" style="width:66mm;height:38mm">' for k in (1, 42, 17, 30, 34, 41, 24, 37, 32, 7, 45, 16))
     P.append(f'''<section class="s" style="background:#17161A;color:#fff"><img class="a" src="file://{LOGO}/boyde_yatay_koyu.svg" style="left:9mm;top:12mm;height:19mm"><h1 class="a" style="top:42mm;font-size:45pt;line-height:1.02">50 farklı<br>isimlik</h1>
-      <p class="a" style="top:81mm;font-size:13.5pt;color:#c9c8cc;width:150mm;line-height:1.4">Masa, kapı ve daha fazlası. Adınız, unvanınız ve logonuzla size özel basılır.</p>
+      <p class="a" style="top:81mm;font-size:13.5pt;color:#c9c8cc;width:125mm;line-height:1.4">Masa, kapı ve daha fazlası. Adınız, unvanınız ve logonuzla size özel basılır.</p>
       <div class="a" style="left:3mm;top:104mm;width:204mm;display:grid;grid-template-columns:repeat(3,66mm);gap:3mm">{kap}</div>
       <div class="a" style="right:12mm;bottom:10mm;display:flex;justify-content:space-between;font-size:11pt;color:#c9c8cc"><span>{TEL}</span><span>{INSTA}</span></div></section>''')
     md = []
