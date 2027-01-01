@@ -398,7 +398,10 @@ def plak(renk="siyah", et="bordo", sarki="İlk Dansımız", ad="Elif & Mert", ki
     kl.append(p("Başlık", cik(sigdir(sarki, 9.5, "zarif", 92).translate((0, 37)), 0.7, 5), yz))
     kl.append(p("Alt", cik(yazi2("bizim şarkımız", 3.6, "sans", ara=0.8).translate((0, 22)), 0.7, 5), yz))
     q, n = qr2("https://www.shopier.com/boyde", 46)
-    kl.append(p("Karekod", cik(q.translate((0, -10)), 0.7, 5), "siyah" if kilif in ("krem", "beyaz", "pudra") else "krem"))
+    koyu = kilif not in ("krem", "beyaz", "pudra")                 # karekod hep açık zemine koyu basılır: ters renk okunmuyor
+    if koyu:
+        kl.append(p("Karekod zemini", cik(kutu2(56, 56, 3).translate((0, -10)), 0.8, 5), "krem"))
+    kl.append(p("Karekod", cik(q.translate((0, -10)), 0.7, 5.8 if koyu else 5), "siyah"))
     cz = cizgi2([(-44, -47), (44, -47)], 1.3) + daire(2.6).translate((-8, -47))  # noqa: F405
     kl.append(p("Çalma çizgisi", cik(cz, 0.7, 5), yz))
     P = tasi(kl, T(-16, 0, 72), R("x", 80)) + tasi(pl, T(66, 11, 72), R("x", 80))  # noqa: F405
