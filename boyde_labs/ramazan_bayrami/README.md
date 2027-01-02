@@ -5,6 +5,7 @@ Ramazan 8 Şubat Pazartesi başlıyor, arife 8 Mart, bayram 9–11 Mart (haber s
 - `ramazan_bayrami_katalogu.pdf`: müşteriye verilen katalog, 30 ürün. `urunler.md`: numara, ölçü, açıklama. `gorsel/`: tek tek görseller.
 - Modeller: `scripts/bayram30/bayram.py` (hepsi bizim çizimimiz). Denetim ve çizim: `python3 scripts/bayram30/dene.py <klasör> <genişlik, 0 = ölçü> <örnek> 0/1 16`
 - Katalog: `python3 scripts/bayram30/katalog.py <çekim klasörü>`
+- Piyasadaki Ramazan takvimleri (iç kullanım, 54 örnek): `takvim_kaynaklari.md`; PDF mağaza görselleri içerdiği için depoya girmez. Üretim: `python3 scripts/bayram30/takvim_piyasa.py <görsel klasörü>`
 
 ## Ürünleri neye göre seçtik
 
