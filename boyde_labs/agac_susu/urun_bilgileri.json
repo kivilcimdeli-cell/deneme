@@ -1,0 +1,144 @@
+{
+ "noel_baba": {
+  "urun": "Noel Baba",
+  "en": 32.2,
+  "boy": 50.2,
+  "kalinlik": 6.0,
+  "net_g": 3.9,
+  "renkler": [
+   "Kırmızı",
+   "Ten",
+   "Beyaz",
+   "Siyah"
+  ]
+ },
+ "kardan_adam": {
+  "urun": "Kardan Adam",
+  "en": 32.1,
+  "boy": 50.1,
+  "kalinlik": 5.6,
+  "net_g": 3.0,
+  "renkler": [
+   "Beyaz",
+   "Kırmızı",
+   "Turuncu",
+   "Siyah"
+  ]
+ },
+ "cam_agaci": {
+  "urun": "Çam Ağacı",
+  "en": 33.5,
+  "boy": 50.1,
+  "kalinlik": 6.4,
+  "net_g": 3.1,
+  "renkler": [
+   "Yeşil",
+   "Kahve",
+   "Altın",
+   "Kırmızı"
+  ]
+ },
+ "ren_geyigi": {
+  "urun": "Ren Geyiği",
+  "en": 35.3,
+  "boy": 50.3,
+  "kalinlik": 6.3,
+  "net_g": 4.1,
+  "renkler": [
+   "Kahve",
+   "Bej",
+   "Siyah",
+   "Kırmızı"
+  ]
+ },
+ "atkili_ayicik": {
+  "urun": "Atkılı Ayıcık",
+  "en": 35.3,
+  "boy": 50.3,
+  "kalinlik": 6.0,
+  "net_g": 3.9,
+  "renkler": [
+   "Kahve",
+   "Bej",
+   "Siyah",
+   "Kırmızı"
+  ]
+ },
+ "kutup_ayisi": {
+  "urun": "Kutup Ayısı",
+  "en": 35.3,
+  "boy": 50.3,
+  "kalinlik": 5.4,
+  "net_g": 3.8,
+  "renkler": [
+   "Beyaz",
+   "Kırmızı",
+   "Siyah"
+  ]
+ },
+ "zencefilli_kurabiye": {
+  "urun": "Kurabiye Adam",
+  "en": 40.0,
+  "boy": 50.2,
+  "kalinlik": 5.8,
+  "net_g": 3.6,
+  "renkler": [
+   "Zencefil",
+   "Beyaz",
+   "Siyah",
+   "Kırmızı"
+  ]
+ },
+ "penguen": {
+  "urun": "Penguen",
+  "en": 34.8,
+  "boy": 50.2,
+  "kalinlik": 5.9,
+  "net_g": 3.9,
+  "renkler": [
+   "Siyah",
+   "Beyaz",
+   "Kırmızı",
+   "Turuncu"
+  ]
+ },
+ "yilbasi_topu": {
+  "urun": "Noel Topu",
+  "en": 46.7,
+  "boy": 50.1,
+  "kalinlik": 5.5,
+  "net_g": 4.1,
+  "renkler": [
+   "Kırmızı",
+   "Altın",
+   "Beyaz",
+   "Siyah"
+  ]
+ },
+ "yildiz": {
+  "urun": "Yıldız",
+  "en": 42.0,
+  "boy": 50.2,
+  "kalinlik": 5.9,
+  "net_g": 3.7,
+  "renkler": [
+   "Altın",
+   "Kırmızı",
+   "Beyaz",
+   "Siyah"
+  ]
+ },
+ "hediye_kutusu": {
+  "urun": "Hediye Kutusu",
+  "en": 43.6,
+  "boy": 50.2,
+  "kalinlik": 6.2,
+  "net_g": 4.2,
+  "renkler": [
+   "Yeşil",
+   "Kırmızı",
+   "Beyaz",
+   "Siyah"
+  ]
+ }
+}

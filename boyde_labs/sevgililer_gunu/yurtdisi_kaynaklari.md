@@ -1,0 +1,58 @@
+# Yurt dışı örnekleri: kaynak bağlantıları (1 Ocak 2027)
+
+| No | Ürün | Fiyat | Mağaza | Tür | Sayfa |
+|---|---|---|---|---|---|
+| P55 | Çift figür anahtarlık | 29,95 $'dan | GiftLab, ABD doları | Zor 3D baskı | [aç](https://www.giftlab.com/products/custom-made-3d-mini-keychain-figure-with-your-face-perfect-for-gifting) |
+| P56 | Şişeli çift anahtarlığı | 29,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/personalized-photo-mini-figure-keychain-custom-cartoon-doll-gift-for-her-gift-for-loved-one-birthday-valentines-day) |
+| P57 | Kalp raflı buzdolabı figürü | 39,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/custom-3d-figure-doll-personalized-fridge-magnet-heart-shaped-display-mini-figure-fridge-decor-romantic-gift-for-lovers) |
+| P58 | Kabartma Sevgililer plaketi | 29,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/custom-figurine-3d-printed-sculpted-photo-couple-gift-custom-photo-decoration-romantic-personalized-valentines-day-anniversary-decor-for-couples) |
+| P59 | Cam fanusta çift | 51,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/custom-3d-action-figure-night-lamp-from-your-photo-glass-display-dome-personalized-engraved-base-unique-gift-for-boyfriend-girlfriend-or-anniversary) |
+| P60 | Müge çiçekli fanus | 39,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/custom-3d-figure-night-light-with-lily-of-the-valley-glass-dome-personalized-photo-gift-for-mom-wife-anniversary-bedroom-lamp-9) |
+| P61 | Vitrin kutusunda çift | 45,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/custom-3d-couple-figure-glass-dollhouse-personalized-scene-display-case-unique-home-decor-anniversary-gift-4) |
+| P62 | Cam küre gece lambası | 49,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/custom-3d-action-figure-night-lamp-from-your-photo-glass-display-dome-auto-sensor-home-decor-for-boyfriend-girlfriend-or-anniversary) |
+| P63 | Oyuncak kutulu çift | 25,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/personalized-3d-action-figure-turn-your-photo-into-a-unique-gifts-for-lover) |
+| P64 | Kalp biçimli ay lamba | 15,95 $'dan | PhotoMoonLamp, ABD doları | 3D baskı + LED | [aç](https://photomoonlamp.com/products/custom-photo-lamp-personalized-heart-night-light-christmas-gifts-3d-printed) |
+| P65 | Kalp fotoğraf lambası | 35,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/personalized-couple-photo-led-night-light-for-valentines-day-gift-custom-name-engraved-wooden-base-with-heart-neon-frame-6) |
+| P66 | Kristal kalp | 85,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/copy-of-personalized-3d-aquarium-dolphin-led-light-home-decoration-lamp-with-custom-name-night-light-childrens-led-light-valentines-gift) |
+| P67 | Çift kalp ışık kutusu | 75,95 $ | GiftLab, ABD doları | 3D baskı + LED | [aç](https://www.giftlab.com/products/custom-photo-heart-box-lamp-personalized-engraved-picture-frame-night-light-bedroom-decor) |
+| P68 | Kalp balonlu lamba | 25,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/personalized-3d-illusion-lamp-valentine-gift-for-her-custom-acrylic-lamp-valentines-day-gift-for-love-3d-night-light-gift-for-wife) |
+| P69 | Serçe parmak sözü | 25,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/custom-name-heart-mirror-light-couple-pinky-promise-led-decor-lamp-romantic-christmas-gift) |
+| P70 | Sokak tabelası ışığı | 29,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/valentines-day-gift-custom-street-sign-led-mirror-light-personalized-name-plate-wall-decor-wedding-anniversary-gift-for-couples) |
+| P71 | İki burç bir arada | 29,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/zodiac-mirror-lamp-christmas-gift-for-your-lover-6) |
+| P72 | Yıldız projektörü | 35,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/personalized-star-projector-night-light-for-valentines-day-gift-custom-photo-name-engraved-romantic-led-lamp-8) |
+| P73 | Fotoğraflı iki isim | 29,99 $ | Relastory, ABD doları | 3D baskı | [aç](https://www.relastory.com/dual-name-illusion-love-3d-printed-as-sweet-gifts-whcpa013b.html) |
+| P74 | Altın renkli iki isim | 27,99 $ | Relastory, ABD doları | 3D baskı | [aç](https://www.relastory.com/personalized-dual-name-illusion-love-3d-printed-sweet-gift-whcpa010.html) |
+| P75 | Kristal içinde iki isim | 29,99 $ | Relastory, ABD doları | Uyarlamak gerekir | [aç](https://www.relastory.com/personalized-3d-crystal-double-name-illusion-sign-couple-gift-rsdd001.html) |
+| P76 | Aynı kalbin iki yarısı | 29,95 $ | Relastory, ABD doları | Uyarlamak gerekir | [aç](https://www.relastory.com/personalized-two-halves-of-the-same-heart-map-light-box-for-couple-cglb007rs.html) |
+| P77 | Tanıştığınız gecenin ayı | 42,99 $ | Relastory, ABD doları | Uyarlamak gerekir | [aç](https://www.relastory.com/custom-definition-frame-with-real-moon-phase-for-anniversary-ksa001.html) |
+| P78 | Kabartma şehir haritası | 195 RON'dan | Urban Frames, Romanya | 3D baskı | [aç](https://urban-frames.ro/products/) |
+| P79 | Sapı isim olan gül | 11,99 € | Pinedecor, Avrupa | Uyarlamak gerekir | [aç](https://pinedecor.com/en/decoration/74-personalized-wooden-rose-custom-name-flower-gift.html) |
+| P80 | Baş harfli ışık kutusu | 29,95 $ | PhotoMoonLamp, ABD doları | 3D baskı + LED | [aç](https://photomoonlamp.com/products/custom-letter-night-light-monogrammed-box-gifts-for-her) |
+| P81 | Neon isim lambası | 79,95 $ | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/custom-name-pink-adjustable-lamp-personalized-love-heart-neon-sign-childrens-room-decor) |
+| P82 | Sarılan ayılar yapbozu | 15,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/valentines-day-gifts-custom-names-wooden-bears-family-block-puzzle-home-decor-gifts) |
+| P83 | Kedi çifti yapbozu | 15,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/valentines-day-gifts-personalized-wooden-cats-custom-family-member-names-puzzle-home-decor-gifts) |
+| P84 | Tilki çifti yapbozu | 19,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/valentines-day-gifts-wooden-fox-family-puzzle-custom-names) |
+| P85 | Avuç içinde kalp | 15,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/valentines-day-gifts-custom-names-wooden-heart-family-puzzle-home-decor) |
+| P86 | Aşk ağacı | 19,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/valentines-day-gifts-wooden-family-tree-puzzle-custom-names-home-decor) |
+| P87 | Panda çifti anahtarlık | 10,99 € | Pinedecor, Avrupa | Uyarlamak gerekir | [aç](https://pinedecor.com/en/keychains/119-matching-panda-keychain-set-personalized-interlocking-gift.html) |
+| P88 | İsimli aşk kutusu | 19,99 € | Pinedecor, Avrupa | Uyarlamak gerekir | [aç](https://pinedecor.com/en/other/40-50-personalized-wooden-love-box-engraved-names-keepsake-2-sizes.html) |
+| P89 | İki kademeli mumluk | 29,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/valentines-day-to-my-best-lover-custom-candlestick-wooden-gift) |
+| P90 | Kedili takı ağacı | 15,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/cat-jewelry-stand-for-women-elegant-tree-shaped-organizer-for-necklaces-earrings-rings-perfect-gift-for-mothers-day-birthday-or-christmas-5) |
+| P91 | Mini plak çalar | 19,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/personalized-mini-vinyl-record-player-for-him-with-auto-play-music-usb-charging-photo-and-warm-light) |
+| P92 | Fotoğraflı müzik kutusu | 19,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/custom-digital-music-box-any-song-tune-or-voice) |
+| P93 | Çalan şarkı plakası | 25,95 $ | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/personalized-gift-song-plaque-custom-music-photo-frame-with-song-playback-anniversary-birthday-christmas-gift-for-couples-5) |
+| P94 | Kaset buzdolabı mıknatısı | 19,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/nfc-cassette-shaped-music-fridge-magnet-nfc-enabled-auto-play-song-acrylic-decor-no-phone-needed-gift-for-couples) |
+| P95 | Müzikli figür sahnesi | 25,95 $'dan | My3DFigure, ABD doları | Zor 3D baskı | [aç](https://my3dfigure.com/products/personalized-3d-photo-music-box-custom-action-figure-with-built-in-music-player-unique-gift-for-her-or-him) |
+| P96 | Kollu fotoğraf kutusu | 29,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/custom-music-flipbook-frame-animation-machine-mechanical-hand-cranked-photo-album-personalized-gift-for-her) |
+| P97 | Bizim müzemiz | 25,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/museum-of-us-frame-personalized-couples-gift-for-her-cute-miniature-museum-gifts-meaningful-gift-valentines-day-anniversary-gift-8) |
+| P98 | Katlanan foto küp | 15,95 $ | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/giftlab-magic-photo-cube-foldable-picture-cube-birthday-gifts) |
+| P99 | Fotoğraflı zekâ küpü | 19,95 $ | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/wooden-photo-rubics-cube-multiphoto-colorful-rubics-cube-valentines-gifts) |
+| P100 | Fanusta gül ve silüet | 29,95 $ | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/custom-photo-line-drawing-eternal-rose-flower-led-night-light-romantic-simulation-eternal-rose-flower-glass-cover-for-anniversary-and-motheres-day) |
+| P101 | Film şeritli gül | 37,95 $'dan | PhotoMoonLamp, ABD doları | Uyarlamak gerekir | [aç](https://photomoonlamp.com/products/custom-rose-flower-photo-album-with-film-black-base-gift-for-her) |
+| P102 | Bonsai takvimi | 50 lari | 3D Vinci, Gürcistan | 3D baskı | [aç](https://3dvinci.space/products/3d-prints/bonsai-tree-calendar/) |
+| P103 | Takvimli anahtarlık | 19,95 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/personalized-calendar-keychain-significant-date-marker-gifts-for-dad) |
+| P104 | Bloklardan sevgili | 39,95 $ | GiftLab, ABD doları | Zor 3D baskı | [aç](https://www.giftlab.com/products/valentines-day-gifts-customizable-1-person-custom-brick-with-frame-figures-small-particle-block-toy) |
+| P105 | Piksel çift portresi | 65,95 $'dan | GiftLab, ABD doları | 3D baskı | [aç](https://www.giftlab.com/products/custom-photo-mosaic-pixel-picture-frame-personalized-pixel-brick-portrait-unique-gifts) |
+| P106 | Devre kartı portresi | 52,99 $ | Relastory, ABD doları | Uyarlamak gerekir | [aç](https://www.relastory.com/the-great-wave-pcb-circuit-board-art-rsba03.html) |
+| P107 | Formalı gece lambası | 34,99 € | Pinedecor, Avrupa | Uyarlamak gerekir | [aç](https://pinedecor.com/en/led-night-lamps/121-custom-football-jersey-night-light.html) |
+| P108 | Yüzlü zar | 9,99 $'dan | GiftLab, ABD doları | Uyarlamak gerekir | [aç](https://www.giftlab.com/products/custom-face-photo-dice-fun-gifts-for-him-6) |
